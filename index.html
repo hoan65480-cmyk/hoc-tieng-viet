@@ -1346,7 +1346,7 @@ function diag(){
   const SAY="Cho tôi xem thực đơn", cue=h("div",{style:"font-size:20px;font-weight:700;min-height:32px"});
   function info(){
     const vs=("speechSynthesis" in window?speechSynthesis.getVoices():[]).filter(v=>/^vi/i.test(v.lang));
-    log("版本 diag-4 · "+new Date().toISOString());
+    log("版本 diag-5 · "+new Date().toISOString());
     log(navigator.userAgent);
     log("越南语声音 "+vs.length+" 个："+vs.map(v=>v.name+"["+v.lang+(v.localService?",本机":",联网")+(v.default?",默认":"")+"]").join("、"));
     log("正在使用："+(tts.voice?tts.voice.name:"（未选定）")+" · 语音识别："+(SR?"有":"无"));
@@ -1372,23 +1372,25 @@ function diag(){
     });
   }
   let shared=null, lastEnd=0;
-  function runRec(rec, name, after){
+  function runRec(rec, name, after, opt){
+    opt=opt||{};
     const s0=performance.now(), at=()=>Math.round(performance.now()-s0)+"ms ";
     log("距上次识别结束 "+(lastEnd?Math.round(s0-lastEnd)+" 毫秒":"（本页第一次）"));
-    rec.lang="vi-VN"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
+    rec.lang="vi-VN"; rec.interimResults=opt.interim!==false; rec.maxAlternatives=5; if(!opt.natural) rec.continuous=false;
     let quiet=null, hard=null, ended=false;
     for(const ev of ["start","audiostart","soundstart","speechstart","speechend","soundend","audioend","nomatch"]) rec["on"+ev]=()=>{ log(at()+ev); if(ev==="audiostart"){ cue.textContent="现在读：Cảm ơn"; cue.style.color="var(--good)"; } };
     rec.onresult=e=>{ const rs=Array.from(e.results), last=rs[rs.length-1];
       log(at()+"result "+(last.isFinal?"最终":"临时")+"："+rs.map(r=>r[0].transcript).join(" | "));
+      if(opt.natural) return;
       clearTimeout(quiet); quiet=setTimeout(()=>{ log(at()+"应用判定说完了，主动停止"); try{ rec.stop(); }catch(e){} }, last.isFinal?300:1600); };
     rec.onerror=e=>log(at()+"error "+e.error);
     rec.onend=()=>{ if(ended) return; ended=true; clearTimeout(quiet); clearTimeout(hard); lastEnd=performance.now(); log(at()+"end"); cue.textContent="本次结束。请做下一步。"; cue.style.color="var(--muted)"; if(after) after(); };
-    hard=setTimeout(()=>{ log(at()+"满 9 秒没结果，强制停止"); try{ rec.stop(); }catch(e){} },9000);
+    hard=setTimeout(()=>{ log(at()+"满 "+(opt.natural?15:9)+" 秒没结束，强制停止"); try{ rec.stop(); }catch(e){} },opt.natural?15000:9000);
     try{ rec.start(); log(at()+"已调用开始"); }catch(e){ log("开始失败 "+e); cue.textContent="开始失败"; }
   }
   function recTest(mode){
     if(!SR){ log("这里没有语音识别"); return; }
-    const names={new:"方式一 直接识别",tts:"方式二 先播一声再识别",reuse:"方式三 复用识别器",frame:"方式四 放在新的内嵌页里识别",gap:"方式五 距上次满 5 秒再识别"};
+    const names={new:"方式一 直接识别",tts:"方式二 先播一声再识别",reuse:"方式三 复用识别器",frame:"方式四 放在新的内嵌页里识别",gap:"方式五 距上次满 5 秒再识别",orig:"方式六 最早版本的做法（不要临时结果，不主动停止）",nat:"方式七 要临时结果，但不主动停止"};
     log("—— "+names[mode]+" ——");
     cue.textContent="准备中，先别读…"; cue.style.color="var(--warn)";
     if(mode==="tts"){
@@ -1401,6 +1403,7 @@ function diag(){
       }catch(e){ start("异常"); }
       return;
     }
+    if(mode==="orig"||mode==="nat"){ let rec; try{ rec=new SR(); }catch(e){ log("创建识别失败 "+e); return; } runRec(rec,mode,null,{natural:true,interim:mode==="nat"}); return; }
     try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
     if(mode==="frame"){
       const f=document.createElement("iframe"); f.style.cssText="position:absolute;width:1px;height:1px;border:0;opacity:0"; f.setAttribute("allow","microphone"); document.body.append(f);
@@ -1419,8 +1422,8 @@ function diag(){
   }
   statusEl=null; app.replaceChildren();
   app.append(h("button",{class:"back",onclick:()=>{ history.replaceState(null,"",location.pathname); home(); }},"‹ 全部课程"), h("h2",null,"语音检测"),
-    h("p",{class:"note"},"先下拉刷新一次页面。每次点按钮后，等出现绿色的「现在读」再读 Cảm ơn，然后等到显示「本次结束」马上点下一个，中间不要停。按这个顺序点 7 次：方式一、方式四、方式四、方式四、方式五、方式五、方式五。全部做完点「复制结果」发给开发者。"),
-    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>recTest("new")},"方式一"), h("button",{class:"btn pri",onclick:()=>recTest("tts")},"方式二"), h("button",{class:"btn pri",onclick:()=>recTest("reuse")},"方式三"), h("button",{class:"btn pri",onclick:()=>recTest("frame")},"方式四"), h("button",{class:"btn pri",onclick:()=>recTest("gap")},"方式五"),
+    h("p",{class:"note"},"先下拉刷新一次页面。每次点按钮后，等出现绿色的「现在读」再读 Cảm ơn，读完不用点任何东西，等它自己显示「本次结束」，再点下一个。按这个顺序点 11 次：方式六 4 次、方式七 4 次、方式一 3 次。全部做完点「复制结果」发给开发者。"),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>recTest("new")},"方式一"), h("button",{class:"btn pri",onclick:()=>recTest("tts")},"方式二"), h("button",{class:"btn pri",onclick:()=>recTest("reuse")},"方式三"), h("button",{class:"btn pri",onclick:()=>recTest("frame")},"方式四"), h("button",{class:"btn pri",onclick:()=>recTest("gap")},"方式五"), h("button",{class:"btn pri",onclick:()=>recTest("orig")},"方式六"), h("button",{class:"btn pri",onclick:()=>recTest("nat")},"方式七"),
       h("button",{class:"btn",onclick:speedTest},"朗读测速"), h("button",{class:"btn",onclick:()=>speak(SAY)},"听"), h("button",{class:"btn",onclick:()=>speak(SAY,true)},"慢速"),
       h("button",{class:"btn",onclick:e=>{ const b=e.currentTarget, t=out.join("\n");
         try{ navigator.clipboard.writeText(t).then(()=>{ b.textContent="已复制"; },()=>{ b.textContent="复制失败，请截图"; }); }catch(x){ b.textContent="复制失败，请截图"; } }},"复制结果")),
