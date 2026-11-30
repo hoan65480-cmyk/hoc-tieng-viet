@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>越南语起步</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 布局思路：手机单栏。首页是课程路线，课内每个词条一行，练习结果在词条下方原地展开。 */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --ink:#17231f; --muted:#5d6b66; --line:#d9dfdb;
+  --accent:#0d6b57; --accent-ink:#ffffff; --accent-soft:#e1f0eb;
+  --good:#1a7f45; --warn:#b26a00; --bad:#c0392b;
+  --good-soft:#e3f4e9; --warn-soft:#fbefd8; --bad-soft:#fbe5e2;
+  --vi:"Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101614; --surface:#18211e; --ink:#e8efec; --muted:#9aa9a3; --line:#2b3733;
+    --accent:#4fc3a5; --accent-ink:#06231c; --accent-soft:#1b332d;
+    --good:#5fd08a; --warn:#f0b450; --bad:#ff8a7a;
+    --good-soft:#173324; --warn-soft:#3a2d12; --bad-soft:#3d1c18;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101614; --surface:#18211e; --ink:#e8efec; --muted:#9aa9a3; --line:#2b3733;
+  --accent:#4fc3a5; --accent-ink:#06231c; --accent-soft:#1b332d;
+  --good:#5fd08a; --warn:#f0b450; --bad:#ff8a7a;
+  --good-soft:#173324; --warn-soft:#3a2d12; --bad-soft:#3d1c18;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--zh);font-size:16px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+h1{font-size:22px}
+h2{font-size:19px}
+h3{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.08em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.vi{font-family:var(--vi)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top small{color:var(--muted)}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.pill.ok{color:var(--good);background:var(--good-soft);border-color:transparent}
+.pill.no{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.note{font-size:14px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.note b{color:var(--ink)}
+.stage{display:flex;flex-direction:column;gap:8px}
+.lesson{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lesson .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.lesson.done .num{background:var(--accent);color:var(--accent-ink)}
+.lesson .t{flex:1;min-width:0}
+.lesson .t b{display:block}
+.lesson .t span{font-size:13px;color:var(--muted)}
+.lesson .go{color:var(--muted);flex:none}
+.back{align-self:flex-start;background:none;border:none;padding:6px 0;color:var(--accent);font-weight:600}
+.intro{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.intro table{border-collapse:collapse;width:100%;font-size:14px}
+.intro td,.intro th{border-bottom:1px solid var(--line);padding:6px 6px 6px 0;text-align:left;vertical-align:top}
+.intro th{color:var(--muted);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.item .w{font-family:var(--vi);font-size:22px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.item .m{color:var(--ink)}
+.item .n{font-size:13.5px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-size:14.5px;min-height:38px}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.rec{background:var(--bad);color:#fff;border-color:transparent;font-weight:600}
+.btn[disabled]{opacity:.5;cursor:default}
+.res{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.syls{display:flex;flex-wrap:wrap;gap:6px}
+.syl{font-family:var(--vi);font-size:18px;font-weight:600;padding:2px 9px;border-radius:8px}
+.syl.ok{background:var(--good-soft);color:var(--good)}
+.syl.tone{background:var(--warn-soft);color:var(--warn)}
+.syl.bad{background:var(--bad-soft);color:var(--bad)}
+.score{font-weight:700;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:150px;display:block;background:var(--bg);border-radius:8px}
+audio{width:100%;height:36px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend i.d{border-top:3px dashed var(--muted)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.q .w{font-family:var(--vi);font-size:26px;font-weight:700;overflow-wrap:anywhere}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 14px;min-height:44px}
+.opt.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tonechart{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tonechart figure{margin:0;background:var(--bg);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tonechart svg{width:100%;height:48px}
+.tonechart figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
+.tonechart figcaption b{font-family:var(--vi);color:var(--ink);font-size:15px;display:block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<input type="file" id="filePick" accept="audio/*,video/*" hidden>
+
+<script>
+"use strict";
+/* ============ 课程数据 ============ */
+const TONES = {
+  ngang:{vi:"ngang", zh:"平声", mark:"不加符号", ex:"ma", cmp:"像普通话一声，但略低，保持平直", f:t=>0, base:1},
+  huyen:{vi:"huyền", zh:"玄声", mark:"à 左撇", ex:"mà", cmp:"从低处缓缓下降，像叹气。比四声低、柔、慢", f:t=>-3.5*t, base:-1.5},
+  sac:{vi:"sắc", zh:"锐声", mark:"á 右撇", ex:"má", cmp:"像普通话二声，往上扬", f:t=>t<.3?0:6*(t-.3)/.7, base:0},
+  hoi:{vi:"hỏi", zh:"问声", mark:"ả 小问号", ex:"mả", cmp:"像普通话三声，先降再略回升", f:t=>t<.6?-5*t/.6:-5+3*(t-.6)/.4, base:0},
+  nga:{vi:"ngã", zh:"跌声", mark:"ã 波浪", ex:"mã", cmp:"上扬途中喉咙顿一下再冲高，普通话里没有", f:t=>t<.4?-1.5*t/.4:-1.5+7.5*(t-.4)/.6, base:0},
+  nang:{vi:"nặng", zh:"重声", mark:"ạ 下加点", ex:"mạ", cmp:"又低又短，急降后喉咙卡住，像被打断的四声", f:t=>-5*t, base:-1}
+};
+
+const LESSONS = [
+ {id:"tones", stage:"发音基础", title:"六个声调", sub:"越南语的灵魂，先练这个",
+  intro:`<p>越南语和汉语一样靠声调区分意思。普通话有 4 个声调，越南语（河内音）有 <b>6 个</b>。同一个 <span class="vi">ma</span> 换声调就是 6 个不同的词。</p><div id="toneChart" class="tonechart"></div><p>练法：先点「听」，再点「录音看声调」跟读一遍，对比你的音高曲线和虚线标准形状。</p>`,
+  items:[
+   {vi:"ma",zh:"鬼",note:"平声：平直，别像一声那么高"},
+   {vi:"mà",zh:"但是；而",note:"玄声：低降"},
+   {vi:"má",zh:"脸颊；妈（南方）",note:"锐声：上扬，像二声"},
+   {vi:"mả",zh:"坟墓",note:"问声：降了再略升，像三声"},
+   {vi:"mã",zh:"马；代码",note:"跌声：中间喉咙一顿再升高"},
+   {vi:"mạ",zh:"秧苗",note:"重声：短促下沉，戛然而止"},
+   {vi:"bà",zh:"奶奶；老太太"},{vi:"cá",zh:"鱼"},{vi:"hỏi",zh:"问"},{vi:"sẽ",zh:"将要"},{vi:"chị",zh:"姐姐"},{vi:"ba",zh:"三"}
+  ]},
+ {id:"vowels", stage:"发音基础", title:"元音", sub:"12 个元音字母，带帽子的要分清",
+  intro:`<p>越南语用拉丁字母，但元音上的「帽子」「胡须」表示不同的音，和声调符号是两回事。</p><div class="scroll"><table><tr><th>字母</th><th>怎么读（给中国人）</th></tr>
+  <tr><td class="vi">a / ă</td><td>a 是长「啊」；ă 是很短的「啊」</td></tr>
+  <tr><td class="vi">â / ơ</td><td>ơ 是拼音 e「鹅」；â 是它的短音</td></tr>
+  <tr><td class="vi">e / ê</td><td>e 嘴张大，像「爱」的开头；ê 是拼音 ei 里的 e</td></tr>
+  <tr><td class="vi">o / ô</td><td>o 嘴张大，像粤语「哦」；ô 是拼音 o「喔」，嘴更圆更小</td></tr>
+  <tr><td class="vi">u / ư</td><td>u 是「乌」；ư 是发「乌」时把嘴唇咧开不圆</td></tr>
+  <tr><td class="vi">i / y</td><td>都读「衣」</td></tr></table></div>`,
+  items:[
+   {vi:"ba",zh:"三",note:"a：长音「啊」"},{vi:"ăn",zh:"吃",note:"ă：短促的 a"},
+   {vi:"cần",zh:"需要",note:"â：短的「鹅」音"},{vi:"mơ",zh:"梦",note:"ơ：拼音 e"},
+   {vi:"xe",zh:"车",note:"e：口张大"},{vi:"tên",zh:"名字",note:"ê：口略闭"},
+   {vi:"to",zh:"大",note:"o：口张大"},{vi:"cô",zh:"姑姑；女老师",note:"ô：口圆而小"},
+   {vi:"thu",zh:"秋天",note:"u：乌"},{vi:"thư",zh:"信",note:"ư：咧嘴的「乌」"},
+   {vi:"đi",zh:"去",note:"i：衣"},{vi:"mưa",zh:"雨",note:"ưa：ư 滑向 a"}
+  ]},
+ {id:"cons", stage:"发音基础", title:"辅音", sub:"哪些和拼音一样，哪些是陷阱",
+  intro:`<p>以河内音为准。中国人最容易错的是 <b>t / th</b> 和 <b>đ / d</b>：字母长得像拼音，读法却对调了。</p><div class="scroll"><table><tr><th>字母</th><th>读法</th></tr>
+  <tr><td class="vi">t</td><td>拼音 d（不送气）</td></tr>
+  <tr><td class="vi">th</td><td>拼音 t（送气）</td></tr>
+  <tr><td class="vi">đ</td><td>浊音 d，声带先振动，像英语 d</td></tr>
+  <tr><td class="vi">d / gi / r</td><td>北方都读英语 z</td></tr>
+  <tr><td class="vi">c / k / q</td><td>拼音 g（不送气）</td></tr>
+  <tr><td class="vi">kh</td><td>拼音 h，摩擦重一点</td></tr>
+  <tr><td class="vi">ph</td><td>拼音 f</td></tr>
+  <tr><td class="vi">x / s</td><td>北方都读拼音 s</td></tr>
+  <tr><td class="vi">ch / tr</td><td>北方都接近拼音 j</td></tr>
+  <tr><td class="vi">nh</td><td>像「尼」的声母，舌面贴上腭</td></tr>
+  <tr><td class="vi">ng / ngh</td><td>把「昂」的韵尾 ng 放到开头</td></tr>
+  <tr><td class="vi">-c -t -p -ch</td><td>词尾只做口型不发出来，像粤语入声</td></tr></table></div>`,
+  items:[
+   {vi:"tôi",zh:"我",note:"t = 拼音 d"},{vi:"thích",zh:"喜欢",note:"th = 拼音 t；词尾 ch 不出声"},
+   {vi:"đi",zh:"去",note:"đ：浊音 d"},{vi:"da",zh:"皮肤",note:"d：北方读 z"},
+   {vi:"gì",zh:"什么",note:"gi：北方读 z"},{vi:"ra",zh:"出",note:"r：北方读 z"},
+   {vi:"không",zh:"不；零",note:"kh = 拼音 h"},{vi:"phở",zh:"越南河粉",note:"ph = f"},
+   {vi:"xin",zh:"请",note:"x = s"},{vi:"chào",zh:"你好；打招呼",note:"ch 近似拼音 j"},
+   {vi:"trà",zh:"茶",note:"tr 北方同 ch"},{vi:"nhà",zh:"家；房子",note:"nh：舌面鼻音"},
+   {vi:"ngon",zh:"好吃",note:"ng 在开头"},{vi:"nghe",zh:"听",note:"ngh 同 ng"},
+   {vi:"học",zh:"学",note:"词尾 c 不出声"},{vi:"đẹp",zh:"漂亮",note:"词尾 p 闭嘴即止"}
+  ]},
+ {id:"greet", stage:"日常会话", title:"问候与礼貌", sub:"见面、道谢、道歉",
+  intro:`<p>越南语按对方年龄和性别选称呼：比你大的男性叫 <span class="vi">anh</span>，大的女性叫 <span class="vi">chị</span>，比你小的叫 <span class="vi">em</span>，同龄朋友用 <span class="vi">bạn</span>。拿不准时说 <span class="vi">Xin chào</span> 最稳。</p>`,
+  items:[
+   {vi:"Xin chào",zh:"你好"},{vi:"Chào anh",zh:"你好（对年长男性）"},{vi:"Chào chị",zh:"你好（对年长女性）"},
+   {vi:"Cảm ơn",zh:"谢谢",note:"汉越词「感恩」"},{vi:"Không có gì",zh:"不客气"},
+   {vi:"Xin lỗi",zh:"对不起；劳驾"},{vi:"Không sao",zh:"没关系"},
+   {vi:"Tạm biệt",zh:"再见",note:"汉越词「暂别」"},{vi:"Hẹn gặp lại",zh:"回头见"},
+   {vi:"Vâng",zh:"是的；好的（北方礼貌应答）"},{vi:"Bạn khỏe không?",zh:"你好吗？"},{vi:"Tôi khỏe",zh:"我很好"}
+  ]},
+ {id:"intro", stage:"日常会话", title:"自我介绍", sub:"我是谁、听不懂怎么办",
+  intro:`<p>句型很像中文：主语 + 动词 + 宾语，动词不变形。疑问句常在句尾加 <span class="vi">không</span>，相当于「…吗」。</p>`,
+  items:[
+   {vi:"Tôi tên là Minh",zh:"我叫 Minh",note:"把 Minh 换成你的名字"},{vi:"Bạn tên là gì?",zh:"你叫什么名字？"},
+   {vi:"Tôi là người Trung Quốc",zh:"我是中国人",note:"Trung Quốc = 中国"},
+   {vi:"Tôi đến từ Trung Quốc",zh:"我来自中国"},
+   {vi:"Rất vui được gặp bạn",zh:"很高兴认识你"},
+   {vi:"Tôi đang học tiếng Việt",zh:"我正在学越南语"},
+   {vi:"Tôi biết một chút tiếng Việt",zh:"我会一点越南语"},
+   {vi:"Tôi không hiểu",zh:"我不懂"},
+   {vi:"Bạn nói chậm một chút được không?",zh:"你能说慢一点吗？"},
+   {vi:"Bạn có nói tiếng Trung không?",zh:"你会说中文吗？"}
+  ]},
+ {id:"nums", stage:"日常会话", title:"数字与钱", sub:"0 到一百万，看懂价格",
+  intro:`<p>越南盾面额大，口语常以「千」为单位。<span class="vi">năm mươi nghìn</span> 是五万盾，日常常简说成 <span class="vi">năm mươi</span>。注意 15 读 <span class="vi">mười lăm</span>，5 在十位后变音。</p>`,
+  items:[
+   {vi:"không",zh:"0"},{vi:"một",zh:"1"},{vi:"hai",zh:"2"},{vi:"ba",zh:"3"},{vi:"bốn",zh:"4"},{vi:"năm",zh:"5"},
+   {vi:"sáu",zh:"6"},{vi:"bảy",zh:"7"},{vi:"tám",zh:"8"},{vi:"chín",zh:"9"},{vi:"mười",zh:"10"},
+   {vi:"mười lăm",zh:"15"},{vi:"hai mươi",zh:"20",note:"整十用 mươi，不带玄声"},
+   {vi:"một trăm",zh:"100"},{vi:"một nghìn",zh:"1000"},{vi:"năm mươi nghìn",zh:"五万（50,000）"},{vi:"một triệu",zh:"一百万"}
+  ]},
+ {id:"shop", stage:"日常会话", title:"购物砍价", sub:"问价、还价、付款",
+  intro:`<p><span class="vi">được không?</span> 放在句尾是「行吗」，万能的商量语气。<span class="vi">quá</span> 放在形容词后是「太…了」。</p>`,
+  items:[
+   {vi:"Cái này bao nhiêu tiền?",zh:"这个多少钱？"},{vi:"Đắt quá!",zh:"太贵了！"},
+   {vi:"Bớt một chút được không?",zh:"便宜一点行吗？"},{vi:"Tôi muốn mua cái này",zh:"我想买这个"},
+   {vi:"Có màu khác không?",zh:"有别的颜色吗？"},{vi:"Tôi lấy cái này",zh:"我要这个"},
+   {vi:"Tính tiền",zh:"结账"},{vi:"Trả bằng tiền mặt",zh:"付现金"},
+   {vi:"Chuyển khoản được không?",zh:"可以转账吗？"},{vi:"Cho tôi hóa đơn",zh:"请给我发票",note:"汉越词「货单」"}
+  ]},
+ {id:"food", stage:"日常会话", title:"吃饭点餐", sub:"粉、咖啡、不要香菜",
+  intro:`<p><span class="vi">Cho tôi…</span> 是「给我…」，点什么都能用。叫服务员喊 <span class="vi">Em ơi!</span>，对方年长就喊 <span class="vi">Anh ơi! / Chị ơi!</span></p>`,
+  items:[
+   {vi:"Em ơi!",zh:"服务员！（对年轻人）"},{vi:"Cho tôi xem thực đơn",zh:"给我看一下菜单",note:"汉越词「食单」"},
+   {vi:"Cho tôi một bát phở bò",zh:"给我一碗牛肉粉"},{vi:"Một cốc cà phê sữa đá",zh:"一杯冰奶咖啡"},
+   {vi:"Không cay",zh:"不要辣"},{vi:"Không cho rau mùi",zh:"不放香菜"},
+   {vi:"Một chai nước",zh:"一瓶水"},{vi:"Hai cốc bia",zh:"两杯啤酒"},
+   {vi:"Ngon quá!",zh:"太好吃了！"},{vi:"Tính tiền nhé",zh:"结账吧"}
+  ]},
+ {id:"way", stage:"日常会话", title:"出行问路", sub:"打车、方向、找厕所",
+  intro:`<p><span class="vi">… ở đâu?</span> 是「…在哪」，地点放前面，语序和中文相反。</p>`,
+  items:[
+   {vi:"Nhà vệ sinh ở đâu?",zh:"厕所在哪？",note:"汉越词「卫生」"},{vi:"Tôi muốn đi sân bay",zh:"我要去机场"},
+   {vi:"Đi thẳng",zh:"直走"},{vi:"Rẽ trái",zh:"左转"},{vi:"Rẽ phải",zh:"右转"},
+   {vi:"Dừng ở đây",zh:"停在这里"},{vi:"Bao xa?",zh:"多远？"},{vi:"Gần đây",zh:"附近；最近"},
+   {vi:"Xa quá",zh:"太远了"},{vi:"Mất bao lâu?",zh:"要多久？"}
+  ]},
+ {id:"people", stage:"日常会话", title:"称呼与家人", sub:"越南语没有通用的「你」，按辈分叫",
+  intro:`<p>越南人用亲属称呼代替「你、我」。对年长男性你自称 <span class="vi">em</span>、称对方 <span class="vi">anh</span>；对方比你小就反过来。<span class="vi">tôi</span> 是中性的「我」，对陌生人和正式场合最安全。</p>`,
+  items:[
+   {vi:"tôi",zh:"我（中性）"},{vi:"bạn",zh:"你；朋友"},{vi:"anh",zh:"哥哥；对年长男性的称呼"},{vi:"chị",zh:"姐姐；对年长女性的称呼"},
+   {vi:"em",zh:"弟弟妹妹；对年轻人的称呼"},{vi:"ông",zh:"爷爷；老先生"},{vi:"bà",zh:"奶奶；老太太"},
+   {vi:"bố",zh:"爸爸（北方）"},{vi:"mẹ",zh:"妈妈"},{vi:"con",zh:"孩子"},{vi:"vợ",zh:"妻子"},{vi:"chồng",zh:"丈夫"},
+   {vi:"Đây là vợ tôi",zh:"这是我妻子",note:"「我的」直接把 tôi 放在名词后"},{vi:"Anh ấy là bạn tôi",zh:"他是我朋友",note:"称呼 + ấy = 他／她"}
+  ]},
+ {id:"time", stage:"日常会话", title:"时间与日期", sub:"今天明天、几点、星期几",
+  intro:`<p>星期用序数：星期一是 <span class="vi">thứ hai</span>（第二），因为星期日算第一天。时间词放句首或句尾都行，动词不用变。</p>`,
+  items:[
+   {vi:"hôm nay",zh:"今天"},{vi:"ngày mai",zh:"明天"},{vi:"hôm qua",zh:"昨天"},{vi:"bây giờ",zh:"现在"},
+   {vi:"Mấy giờ rồi?",zh:"几点了？"},{vi:"Tám giờ sáng",zh:"早上八点"},{vi:"buổi sáng",zh:"上午"},{vi:"buổi chiều",zh:"下午"},{vi:"buổi tối",zh:"晚上"},
+   {vi:"thứ hai",zh:"星期一"},{vi:"chủ nhật",zh:"星期日",note:"汉越词「主日」"},{vi:"Hôm nay là thứ mấy?",zh:"今天星期几？"},
+   {vi:"tuần sau",zh:"下周"},{vi:"tháng này",zh:"这个月"},{vi:"năm nay",zh:"今年"}
+  ]},
+ {id:"hotel", stage:"日常会话", title:"住宿", sub:"订房、入住、退房",
+  intro:`<p><span class="vi">bị</span> 表示遇到不好的事，<span class="vi">bị hỏng</span> 就是「坏了」。入住时会要你出示 <span class="vi">hộ chiếu</span>（护照）。</p>`,
+  items:[
+   {vi:"Tôi đã đặt phòng",zh:"我订了房"},{vi:"Còn phòng không?",zh:"还有房吗？"},{vi:"Một đêm bao nhiêu tiền?",zh:"一晚多少钱？"},
+   {vi:"phòng đơn",zh:"单人间"},{vi:"phòng đôi",zh:"双人间"},{vi:"hộ chiếu",zh:"护照",note:"汉越词「护照」"},{vi:"chìa khóa",zh:"钥匙"},
+   {vi:"Mật khẩu wifi là gì?",zh:"无线网密码是什么？",note:"汉越词「密口」"},{vi:"Điều hòa bị hỏng",zh:"空调坏了",note:"汉越词「调和」"},
+   {vi:"Cho tôi gửi hành lý",zh:"让我寄存一下行李"},{vi:"Tôi muốn trả phòng",zh:"我要退房"}
+  ]},
+ {id:"social", stage:"日常会话", title:"聊天交朋友", sub:"年龄、工作、加好友、干杯",
+  intro:`<p>越南人初次见面常问年龄，是为了确定怎么称呼你，不算冒犯。当地人最常用的聊天软件是 Zalo。</p>`,
+  items:[
+   {vi:"Bạn bao nhiêu tuổi?",zh:"你多大了？"},{vi:"Bạn làm nghề gì?",zh:"你做什么工作？"},{vi:"Tôi làm kinh doanh",zh:"我做生意",note:"汉越词「经营」"},
+   {vi:"Bạn có Zalo không?",zh:"你有 Zalo 吗？"},{vi:"Cho tôi xin số điện thoại",zh:"能给我电话号码吗"},
+   {vi:"Đi uống cà phê không?",zh:"去喝咖啡吗？"},{vi:"Chúc sức khỏe!",zh:"祝身体健康！（敬酒）"},
+   {vi:"Việt Nam rất đẹp",zh:"越南很美"},{vi:"Tôi thích món ăn Việt Nam",zh:"我喜欢越南菜"},
+   {vi:"Chúc mừng sinh nhật",zh:"生日快乐"},{vi:"Chúc mừng năm mới",zh:"新年快乐"}
+  ]},
+ {id:"help", stage:"日常会话", title:"求助与看病", sub:"不舒服、丢东西、叫人帮忙",
+  intro:`<p><span class="vi">Tôi bị…</span> 后面接病痛或倒霉事。<span class="vi">đau</span> 是「疼」，后面加部位。</p>`,
+  items:[
+   {vi:"Giúp tôi với!",zh:"帮帮我！"},{vi:"Cứu tôi với!",zh:"救命！"},{vi:"Tôi bị ốm",zh:"我生病了（北方）"},
+   {vi:"Tôi bị đau bụng",zh:"我肚子疼"},{vi:"Tôi bị đau đầu",zh:"我头疼"},{vi:"Bệnh viện ở đâu?",zh:"医院在哪？",note:"汉越词「病院」"},
+   {vi:"hiệu thuốc",zh:"药店"},{vi:"Gọi xe cấp cứu",zh:"叫救护车",note:"汉越词「急救」"},{vi:"Gọi cảnh sát",zh:"叫警察",note:"汉越词「警察」"},
+   {vi:"Tôi bị mất điện thoại",zh:"我手机丢了"},{vi:"Tôi bị lạc đường",zh:"我迷路了"}
+  ]},
+ {id:"patterns", stage:"句型与生意", title:"万能句型", sub:"十几个骨架，换词就能说新句子",
+  intro:`<p>越南语没有时态变位。已经做了在句尾加 <span class="vi">rồi</span>，问「…了吗」在句尾加 <span class="vi">chưa</span>。记住这些骨架，把前面学的词填进去。</p>`,
+  items:[
+   {vi:"Tôi muốn đi",zh:"我想去",note:"Tôi muốn + 动词"},{vi:"Tôi cần cái này",zh:"我需要这个",note:"Tôi cần + 东西"},
+   {vi:"Tôi thích",zh:"我喜欢"},{vi:"Tôi không thích",zh:"我不喜欢",note:"không 放在动词前表示否定"},
+   {vi:"Được",zh:"行；可以"},{vi:"Không được",zh:"不行"},{vi:"Cái này là cái gì?",zh:"这是什么？"},
+   {vi:"Tại sao?",zh:"为什么？"},{vi:"Khi nào?",zh:"什么时候？"},{vi:"Ai?",zh:"谁？"},{vi:"Như thế nào?",zh:"怎么样？"},
+   {vi:"Bạn ăn cơm chưa?",zh:"你吃饭了吗？"},{vi:"Tôi ăn rồi",zh:"我吃过了"},{vi:"Tôi chưa ăn",zh:"我还没吃"}
+  ]},
+ {id:"biz", stage:"句型与生意", title:"生意往来", sub:"问货、谈价、交货、保修",
+  intro:`<p>谈生意的词大多是汉越词，对着汉字很好记：<span class="vi">số lượng</span> 数量、<span class="vi">chất lượng</span> 质量、<span class="vi">bảo hành</span> 保行（保修）、<span class="vi">hợp tác</span> 合作。</p>`,
+  items:[
+   {vi:"Còn hàng không?",zh:"还有货吗？"},{vi:"hàng mới",zh:"新货"},{vi:"hàng cũ",zh:"二手货；旧货"},{vi:"giá buôn",zh:"批发价（北方说法）"},
+   {vi:"Mua nhiều có giảm giá không?",zh:"多买有优惠吗？"},{vi:"Giá tốt nhất là bao nhiêu?",zh:"最低价是多少？"},
+   {vi:"số lượng",zh:"数量"},{vi:"chất lượng",zh:"质量"},{vi:"Tôi cần kiểm tra hàng",zh:"我要验货",note:"汉越词「检查」"},
+   {vi:"Bảo hành bao lâu?",zh:"保修多久？"},{vi:"Khi nào giao hàng?",zh:"什么时候交货？"},{vi:"đặt cọc",zh:"付定金"},
+   {vi:"Gửi cho tôi báo giá",zh:"把报价发给我",note:"汉越词「报价」"},{vi:"Hợp tác vui vẻ",zh:"合作愉快"}
+  ]},
+ {id:"hanviet", stage:"词汇捷径", title:"汉越词", sub:"中国人的捷径：听起来像方言的词",
+  intro:`<p>越南语约六成词汇来自古汉语，叫「汉越词」，读音接近粤语、客家话。记住对应的汉字，词汇量涨得很快。也要留意意思变了的词，比如 <span class="vi">bác sĩ</span> 写作「博士」，意思是医生。</p>`,
+  items:[
+   {vi:"chú ý",zh:"注意"},{vi:"đồng ý",zh:"同意"},{vi:"công ty",zh:"公司"},{vi:"điện thoại",zh:"电话"},
+   {vi:"ngân hàng",zh:"银行"},{vi:"đại học",zh:"大学"},{vi:"lịch sử",zh:"历史"},{vi:"văn hóa",zh:"文化"},
+   {vi:"kinh tế",zh:"经济"},{vi:"thành công",zh:"成功"},{vi:"chuẩn bị",zh:"准备"},{vi:"hải quan",zh:"海关"},
+   {vi:"hợp đồng",zh:"合同"},{vi:"thị trường",zh:"市场"},{vi:"quốc gia",zh:"国家"},{vi:"kết hôn",zh:"结婚"},
+   {vi:"sinh viên",zh:"大学生",note:"汉字「生员」"},{vi:"bác sĩ",zh:"医生",note:"汉字「博士」，意思变了"}
+  ]}
+];
+
+/* ============ 小工具 ============ */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  if(attrs) for(const k in attrs){
+    if(k==="class") e.className = attrs[k];
+    else if(k==="html") e.innerHTML = attrs[k];
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else if(attrs[k]!==false && attrs[k]!=null) e.setAttribute(k, attrs[k]);
+  }
+  for(const k of kids.flat()) if(k!=null) e.append(k.nodeType?k:document.createTextNode(k));
+  return e;
+}
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("viqibu")||"{}"); }catch(e){ return this.mem||{}; } },
+  set(v){ this.mem=v; try{ localStorage.setItem("viqibu", JSON.stringify(v)); }catch(e){} }
+};
+const TONE_MARKS = {"́":"sac","̀":"huyen","̉":"hoi","̃":"nga","̣":"nang"};
+function toneOf(s){ for(const c of s.normalize("NFD")) if(TONE_MARKS[c]) return TONE_MARKS[c]; return "ngang"; }
+function stripTone(s){ return s.normalize("NFD").replace(/[̣́̀̉̃]/g,"").normalize("NFC"); }
+function stripAll(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d"); }
+const DIGITS = {"0":"không","1":"một","2":"hai","3":"ba","4":"bốn","5":"năm","6":"sáu","7":"bảy","8":"tám","9":"chín","10":"mười","15":"mười lăm","20":"hai mươi","100":"một trăm"};
+function syllables(s){
+  return s.toLowerCase().normalize("NFC").replace(/[.,!?;:"“”…()\/]/g," ").split(/\s+/).filter(Boolean)
+    .flatMap(w => DIGITS[w] ? DIGITS[w].split(" ") : [w]);
+}
+
+/* ============ 听：朗读 ============ */
+const tts = {voice:null, voices:[], claude:null};
+function loadVoices(){
+  if(!("speechSynthesis" in window)) return;
+  tts.voices = speechSynthesis.getVoices()||[];
+  tts.voice = tts.voices.find(v=>/^vi(\b|[-_])/i.test(v.lang)) || null;
+  renderStatus();
+}
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+if(window.claude && typeof window.claude.use==="function"){
+  window.claude.use("tts").then(t=>{ tts.claude=t; renderStatus(); }).catch(()=>{});
+}
+function ttsState(){
+  if(tts.voice) return "ok";
+  if(tts.claude) return "ok";
+  if(!("speechSynthesis" in window)) return "no";
+  return tts.voices.length ? "no" : "maybe";
+}
+function speak(text, slow){
+  const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
+  if(native){
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "vi-VN"; if(tts.voice) u.voice = tts.voice;
+      u.rate = slow ? 0.55 : 0.9;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }else if(tts.claude){
+    tts.claude.speak(text, {language:"vi", rate: slow?0.7:1}).catch(()=>{});
+  }
+}
+
+/* ============ 校对一：语音识别 ============ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let srBlocked = false;
+function compare(target, heard){
+  const T = syllables(target), H = syllables(heard);
+  const cost = (a,b)=> a===b?0 : stripTone(a)===stripTone(b)?0.4 : stripAll(a)===stripAll(b)?0.6 : 1;
+  const n=T.length, m=H.length, d=[];
+  for(let i=0;i<=n;i++){ d[i]=[i]; }
+  for(let j=1;j<=m;j++) d[0][j]=j;
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++)
+    d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost(T[i-1],H[j-1]));
+  const out=new Array(n); let i=n, j=m;
+  while(i>0){
+    if(j>0 && Math.abs(d[i][j]-(d[i-1][j-1]+cost(T[i-1],H[j-1])))<1e-9){
+      const c=cost(T[i-1],H[j-1]);
+      out[i-1]={t:T[i-1], h:H[j-1], k:c===0?"ok":c<1?"tone":"bad", c}; i--; j--;
+    }else if(j>0 && Math.abs(d[i][j]-(d[i][j-1]+1))<1e-9){ j--; }
+    else { out[i-1]={t:T[i-1], h:null, k:"bad", c:1}; i--; }
+  }
+  const score = n ? Math.round(100*(1 - out.reduce((s,o)=>s+o.c,0)/n)) : 0;
+  return {out, score, dist:d[n][m]};
+}
+function showCompare(res, item, heardAlts){
+  let best=null;
+  for(const a of heardAlts){ const r=compare(item.vi,a); r.heard=a; if(!best||r.dist<best.dist) best=r; }
+  res.replaceChildren();
+  res.append(h("div",null,"得分 ",h("span",{class:"score"},best.score+" / 100")));
+  res.append(h("div",{class:"syls"}, best.out.map(o=>h("span",{class:"syl "+o.k},o.t))));
+  res.append(h("div",{class:"n"},"手机听到的是：",h("span",{class:"vi"},best.heard||"（没听清）")));
+  const tips=[];
+  for(const o of best.out){
+    if(o.k==="tone" && o.h){
+      const a=toneOf(o.t), b=toneOf(o.h);
+      if(a!==b) tips.push(`「${o.t}」应读${TONES[a].zh}（${TONES[a].cmp}），你读成了${TONES[b].zh}。`);
+      else tips.push(`「${o.t}」元音不准，听起来像「${o.h}」，注意字母上的帽子。`);
+    }else if(o.k==="bad"){
+      tips.push(o.h?`「${o.t}」被听成了「${o.h}」，听一遍慢速再试。`:`「${o.t}」没被听到，读清楚每个音节。`);
+    }
+  }
+  if(!tips.length) tips.push("全部读对，当地人能听懂。");
+  for(const t of tips.slice(0,4)) res.append(h("div",null,t));
+  res.hidden=false;
+}
+function recognize(item, btn, res){
+  if(!SR) return;
+  let rec; try{ rec=new SR(); }catch(e){ return; }
+  rec.lang="vi-VN"; rec.interimResults=false; rec.maxAlternatives=5;
+  const label=btn.textContent; let got=false;
+  btn.textContent="正在听，请读…"; btn.classList.add("rec"); btn.disabled=true;
+  const done=()=>{ btn.textContent=label; btn.classList.remove("rec"); btn.disabled=false; };
+  rec.onresult=e=>{ got=true; const alts=[]; for(const a of e.results[0]) alts.push(a.transcript); showCompare(res,item,alts); };
+  rec.onerror=e=>{
+    got=true; res.replaceChildren(); res.hidden=false;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      srBlocked=true; renderStatus();
+      res.append(h("div",null,"这里用不了麦克风识别（页面被嵌在别的应用里，或没给麦克风权限）。请改用「录音看声调」，或把本页放到自己的网址后用手机浏览器打开。"));
+    }else if(e.error==="no-speech"){ res.append(h("div",null,"没听到声音，靠近手机再读一次。")); }
+    else if(e.error==="network"){ res.append(h("div",null,"识别服务连不上。安卓 Chrome 的识别要访问谷歌服务，请检查网络，或改用「录音看声调」。")); }
+    else res.append(h("div",null,"识别失败（"+e.error+"），请再试一次。"));
+  };
+  rec.onend=()=>{ done(); if(!got){ res.replaceChildren(h("div",null,"没听清，再读一次。")); res.hidden=false; } };
+  try{ rec.start(); }catch(e){ done(); }
+}
+
+/* ============ 校对二：录音 + 音高曲线 ============ */
+let actx=null;
+function getCtx(){ if(!actx){ const C=window.AudioContext||window.webkitAudioContext; actx=new C(); } return actx; }
+function decode(buf){ const c=getCtx(); return new Promise((ok,no)=>{ try{ const p=c.decodeAudioData(buf,ok,no); if(p&&p.catch) p.catch(no); }catch(e){ no(e); } }); }
+function pitchTrack(audio){
+  const src=audio.getChannelData(0), k=Math.max(1,Math.floor(audio.sampleRate/8000)), sr=audio.sampleRate/k;
+  const N=Math.min(Math.floor(src.length/k), Math.floor(sr*10)), x=new Float32Array(N);
+  for(let i=0;i<N;i++){ let s=0; for(let j=0;j<k;j++) s+=src[i*k+j]; x[i]=s/k; }
+  const W=Math.round(sr*0.04), hop=Math.round(sr*0.01), lo=Math.floor(sr/420), hi=Math.ceil(sr/70);
+  const frames=[]; let maxR=0;
+  for(let p=0;p+W+hi<N;p+=hop){ let e=0; for(let i=0;i<W;i++) e+=x[p+i]*x[p+i]; const r=Math.sqrt(e/W); frames.push({p,r,f:0}); if(r>maxR) maxR=r; }
+  if(maxR<0.004) return {frames:[],hop:0.01,quiet:true};
+  for(const fr of frames){
+    if(fr.r<maxR*0.12) continue;
+    const p=fr.p; let e0=0; for(let i=0;i<W;i++) e0+=x[p+i]*x[p+i];
+    let best=0; const cs=new Float32Array(hi+1);
+    for(let L=lo;L<=hi;L++){ let s=0,e1=0; for(let i=0;i<W;i++){ const b=x[p+i+L]; s+=x[p+i]*b; e1+=b*b; } const c=s/Math.sqrt(e0*e1+1e-12); cs[L]=c; if(c>best) best=c; }
+    if(best<0.55) continue;
+    let pick=0;
+    for(let L=lo+1;L<hi;L++){ if(cs[L]>=best*0.9 && cs[L]>=cs[L-1] && cs[L]>=cs[L+1]){ pick=L; break; } }
+    if(pick) fr.f=sr/pick;
+  }
+  const f=frames.map(o=>o.f);
+  for(let i=0;i<f.length;i++){ if(!f[i]) continue; const w=[]; for(let j=i-2;j<=i+2;j++) if(f[j]) w.push(f[j]); w.sort((a,b)=>a-b); frames[i].f=w[w.length>>1]; }
+  for(let i=0;i<frames.length;i++){ if(frames[i].f && !(frames[i-1]&&frames[i-1].f) && !(frames[i+1]&&frames[i+1].f)) frames[i].f=0; }
+  return {frames,hop:0.01};
+}
+function contour(track){
+  const pts=[]; track.frames.forEach((fr,i)=>{ if(fr.f) pts.push({t:i*track.hop,f:fr.f}); });
+  if(pts.length<6) return null;
+  const sorted=pts.map(p=>p.f).sort((a,b)=>a-b), med=sorted[sorted.length>>1];
+  const keep=pts.filter(p=>p.f>med/1.9 && p.f<med*1.9);
+  for(const p of keep) p.st=12*Math.log2(p.f/med);
+  return {pts:keep, med, t0:keep[0].t, t1:keep[keep.length-1].t};
+}
+function resample(c,n){
+  const out=[], P=c.pts; let j=0;
+  for(let i=0;i<n;i++){ const t=c.t0+(c.t1-c.t0)*i/(n-1); while(j<P.length-2 && P[j+1].t<t) j++; const a=P[j], b=P[Math.min(j+1,P.length-1)]; const u=b.t>a.t?Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t))):0; out.push(a.st+(b.st-a.st)*u); }
+  const m=out.reduce((s,v)=>s+v,0)/n; return out.map(v=>v-m);
+}
+function tplCurve(key,n){ const o=[]; for(let i=0;i<n;i++) o.push(TONES[key].f(i/(n-1))); const m=o.reduce((s,v)=>s+v,0)/n; return o.map(v=>v-m); }
+function toneMatch(c){
+  const n=20, u=resample(c,n), dur=c.t1-c.t0, r={};
+  for(const k in TONES){ const t=tplCurve(k,n); let s=0; for(let i=0;i<n;i++) s+=(u[i]-t[i])**2; let d=Math.sqrt(s/n);
+    if(k==="nang") d+=Math.max(0,dur-0.28)*5; else if(dur<0.16) d+=0.8;
+    r[k]=d; }
+  return r;
+}
+function drawContour(cv, c, toneKey){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, hh=cv.clientHeight;
+  cv.width=w*dpr; cv.height=hh*dpr; const g=cv.getContext("2d"); g.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement), col=n=>css.getPropertyValue(n).trim();
+  const pad=14, R=8, X=t=>pad+(w-2*pad)*((t-c.t0)/Math.max(0.05,c.t1-c.t0)), Y=st=>hh/2 - (hh/2-pad)*Math.max(-R,Math.min(R,st))/R;
+  g.strokeStyle=col("--line"); g.lineWidth=1; g.beginPath(); g.moveTo(pad,hh/2); g.lineTo(w-pad,hh/2); g.stroke();
+  g.fillStyle=col("--muted"); g.font="11px sans-serif"; g.fillText("高",2,pad+2); g.fillText("低",2,hh-pad+6);
+  const mean=c.pts.reduce((s,p)=>s+p.st,0)/c.pts.length;
+  if(toneKey){
+    const n=40, t=tplCurve(toneKey,n); g.setLineDash([6,5]); g.strokeStyle=col("--muted"); g.lineWidth=3; g.beginPath();
+    for(let i=0;i<n;i++){ const x=pad+(w-2*pad)*i/(n-1), y=Y(t[i]); i?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); g.setLineDash([]);
+  }
+  g.strokeStyle=col("--accent"); g.lineWidth=3; g.lineJoin="round"; g.lineCap="round"; g.beginPath(); let prev=null;
+  for(const p of c.pts){ const x=X(p.t), y=Y(p.st-(toneKey?mean:0)); if(prev!==null && p.t-prev<0.08) g.lineTo(x,y); else g.moveTo(x,y); prev=p.t; }
+  g.stroke();
+}
+async function analyzeBlob(blob, item, res){
+  res.replaceChildren(h("div",null,"正在分析…")); res.hidden=false;
+  let audio;
+  try{ audio=await decode(await blob.arrayBuffer()); }
+  catch(e){ res.replaceChildren(h("div",null,"这个文件读不出声音。请换成录音或视频文件再试。")); return; }
+  const track=pitchTrack(audio), c=track.quiet?null:contour(track);
+  res.replaceChildren();
+  const url=URL.createObjectURL(blob);
+  if(!c){ res.append(h("div",null,"没有检测到清楚的人声。靠近话筒、声音大一点再录。"), h("audio",{controls:"",src:url})); return; }
+  const single=!/\s/.test(item.vi.trim()), key=single?toneOf(item.vi):null;
+  if(key){
+    const r=toneMatch(c), order=Object.keys(r).sort((a,b)=>r[a]-r[b]), top=order[0];
+    const sim=Math.max(0,Math.min(100,Math.round(100-r[key]*16)));
+    res.append(h("div",null,"与"+TONES[key].zh+"（"+TONES[key].vi+"）的相似度 ",h("span",{class:"score"},sim+" / 100")));
+    if(top===key || r[key]-r[top]<0.35) res.append(h("div",null,"音高走向对了。"+(sim<70?"幅度可以再明显些。":"")));
+    else res.append(h("div",null,"你的曲线更像"+TONES[top].zh+"（"+TONES[top].vi+"）。目标："+TONES[key].cmp+"。"));
+  }else{
+    res.append(h("div",null,"这是你整句话的音高走向。对着标准音听，看每个音节的升降是否一致。"));
+  }
+  const cv=h("canvas"); res.append(cv);
+  res.append(h("div",{class:"legend"}, h("span",null,h("i"),"你的音高"), key?h("span",null,h("i",{class:"d"}),"标准形状"):null));
+  res.append(h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(item.vi)},"听标准音")));
+  res.append(h("audio",{controls:"",src:url}));
+  res.append(h("div",{class:"n"},"曲线由手机自动测出，喉音重、环境吵时会不准，仅作参考。"));
+  drawContour(cv,c,key);
+}
+let recState=null, micBlocked=false, pickTarget=null;
+function askFile(item,res){ pickTarget={item,res}; const f=$("#filePick"); f.value=""; f.click(); }
+$("#filePick").addEventListener("change",e=>{ const f=e.target.files[0]; if(f&&pickTarget) analyzeBlob(f,pickTarget.item,pickTarget.res); });
+function fileFallback(item,res,why){
+  res.replaceChildren(
+    h("div",null,why),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>askFile(item,res)},"录一段并上传")),
+    h("div",{class:"n"},"安卓会直接打开录音机。苹果手机选「拍照或录像」录一小段视频即可，只分析声音。")
+  ); res.hidden=false;
+}
+async function record(item, btn, res){
+  if(recState){ recState.stop(); return; }
+  if(micBlocked || !navigator.mediaDevices || !window.MediaRecorder){ fileFallback(item,res,"这里不能直接用麦克风，改为录好后上传："); return; }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ micBlocked=true; renderStatus(); fileFallback(item,res,"这里不能直接用麦克风（页面被嵌在别的应用里，或没给权限），改为录好后上传："); return; }
+  const mr=new MediaRecorder(stream), chunks=[], label=btn.textContent;
+  mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  const timer=setTimeout(()=>recState&&recState.stop(),7000);
+  recState={stop(){ clearTimeout(timer); try{ mr.stop(); }catch(e){} }};
+  mr.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); recState=null; btn.textContent=label; btn.classList.remove("rec");
+    analyzeBlob(new Blob(chunks,{type:mr.mimeType||"audio/webm"}),item,res); };
+  btn.textContent="录音中，点此结束"; btn.classList.add("rec"); mr.start();
+}
+
+/* ============ 界面 ============ */
+const app=$("#app"); let statusEl=null;
+function renderStatus(){
+  if(!statusEl) return;
+  const t=ttsState(), sr=!!SR && !srBlocked;
+  statusEl.replaceChildren(
+    h("span",{class:"pill "+(t==="ok"?"ok":t==="no"?"no":"")}, t==="ok"?"朗读：可用":t==="no"?"朗读：缺越南语语音":"朗读：点「听」试试"),
+    h("span",{class:"pill "+(sr?"ok":"no")}, sr?"语音识别校对：可用":"语音识别校对：此处不可用"),
+    h("span",{class:"pill ok"}, micBlocked?"声调曲线：录好后上传":"声调曲线：可用")
+  );
+  const tip=$("#ttsTip"); if(tip) tip.hidden = t!=="no";
+}
+function home(){
+  const st=store.get(), done=st.done||{}, cnt=LESSONS.filter(l=>done[l.id]).length;
+  app.replaceChildren();
+  app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), h("small",null,"已完成 "+cnt+" / "+LESSONS.length+" 课")));
+  app.append(h("p",{class:"note"},"给中国人的零基础越南语课。先练声调和字母，再学日常会话。每个词都能听标准音、跟读、让手机校对你的发音。"));
+  statusEl=h("div",{class:"status"}); app.append(statusEl);
+  app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"手机没有越南语语音。"),"安卓：设置 → 语言和输入法 → 文字转语音，安装越南语语音数据。苹果：设置 → 辅助功能 → 朗读内容 → 声音 → 越南语。"));
+  let stage=null, box=null;
+  LESSONS.forEach((l,i)=>{
+    if(l.stage!==stage){ stage=l.stage; box=h("div",{class:"stage"},h("h3",null,stage)); app.append(box); }
+    box.append(h("button",{class:"lesson"+(done[l.id]?" done":""),onclick:()=>lesson(l)},
+      h("span",{class:"num"},done[l.id]?"✓":String(i+1)),
+      h("span",{class:"t"},h("b",null,l.title),h("span",null,l.sub+" · "+l.items.length+" 条")),
+      h("span",{class:"go","aria-hidden":"true"},"›")));
+  });
+  renderStatus(); window.scrollTo(0,0);
+}
+function toneFig(k){
+  const T=TONES[k], n=24; let d="";
+  for(let i=0;i<n;i++){ const t=i/(n-1), len=k==="nang"?0.5:1, x=8+84*t*len, y=26-(T.f(t)+T.base)*3.6; d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1); }
+  const fig=h("figure");
+  fig.innerHTML='<svg viewBox="0 0 100 52" aria-hidden="true"><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const cap=h("figcaption",null,h("b",null,T.ex+"  "+T.vi),T.zh+" · "+T.mark);
+  fig.append(cap); fig.title=T.cmp; return fig;
+}
+function lesson(l){
+  app.replaceChildren();
+  app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
+  app.append(h("div",null,h("h2",null,l.title),h("p",{class:"n",style:"color:var(--muted)"},l.sub)));
+  app.append(h("div",{class:"intro",html:l.intro}));
+  const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
+  const list=h("div",{class:"items"}); app.append(list);
+  for(const it of l.items){
+    const res=h("div",{class:"res",hidden:""});
+    const b1=h("button",{class:"btn pri",onclick:()=>speak(it.vi)},"听");
+    const b2=h("button",{class:"btn",onclick:()=>speak(it.vi,true)},"慢速");
+    const b3=SR?h("button",{class:"btn",onclick:e=>recognize(it,e.currentTarget,res)},"跟读校对"):null;
+    const b4=h("button",{class:"btn",onclick:e=>record(it,e.currentTarget,res)},"录音看声调");
+    list.append(h("div",{class:"item"}, h("div",{class:"w",lang:"vi"},it.vi), h("div",{class:"m"},it.zh), it.note?h("div",{class:"n"},it.note):null, h("div",{class:"btns"},b1,b2,b3,b4), res));
+  }
+  app.append(h("button",{class:"btn pri",style:"align-self:stretch;padding:12px",onclick:()=>quiz(l)},"学完了，做小测验"));
+  window.scrollTo(0,0);
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function quiz(l){
+  const qs=shuffle(l.items).slice(0,Math.min(6,l.items.length)); let i=0, right=0;
+  function show(){
+    app.replaceChildren();
+    app.append(h("button",{class:"back",onclick:()=>lesson(l)},"‹ 返回课程"));
+    if(i>=qs.length){
+      const pass=right/qs.length>=0.8;
+      if(pass){ const st=store.get(); st.done=st.done||{}; st.done[l.id]=true; store.set(st); }
+      app.append(h("div",{class:"q"}, h("h2",null,pass?"通过":"再练一练"), h("p",null,"答对 "+right+" / "+qs.length+"。"+(pass?"这一课已标记为完成。":"答对八成才算通过。")),
+        h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:home},"回到课程表"), h("button",{class:"btn",onclick:()=>quiz(l)},"重新测验"))));
+      return;
+    }
+    const q=qs[i], others=shuffle(l.items.filter(x=>x.zh!==q.zh)).filter((x,k,a)=>a.findIndex(y=>y.zh===x.zh)===k).slice(0,3);
+    const opts=shuffle([q,...others]); let answered=false;
+    const next=h("button",{class:"btn pri",hidden:"",onclick:()=>{ i++; show(); }}, i===qs.length-1?"看结果":"下一题");
+    const box=h("div",{class:"opts"}, opts.map(o=>h("button",{class:"opt",onclick:e=>{
+      if(answered) return; answered=true;
+      if(o===q){ right++; e.currentTarget.classList.add("right"); }
+      else{ e.currentTarget.classList.add("wrong"); [...box.children][opts.indexOf(q)].classList.add("right"); }
+      next.hidden=false;
+    }},o.zh)));
+    app.append(h("div",{class:"bar"},h("i",{style:"width:"+(100*i/qs.length)+"%"})));
+    app.append(h("div",{class:"q"}, h("div",{class:"n",style:"color:var(--muted)"},"第 "+(i+1)+" / "+qs.length+" 题 · 这是什么意思？"),
+      h("div",{class:"w",lang:"vi"},q.vi), h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(q.vi)},"听")), box, next));
+    window.scrollTo(0,0);
+  }
+  show();
+}
+home();
+</script>
+</body>
+</html>
