@@ -25,7 +25,7 @@ PATH = os.path.join(ROOT, "index.html")
 BEGIN, END = "/* ZH-T:BEGIN */", "/* ZH-T:END */"
 RUN = re.compile(r"[\u4e00-\u9fff]+")
 # OpenCC 转错或不合台湾日常写法的地方，转换后再按这里改一遍。发现新的错字就加在这里。
-FIXES = [("臺", "台"), ("上覆制", "上複製"), ("延籤", "延簽")]
+FIXES = [("臺", "台"), ("上覆制", "上複製"), ("延籤", "延簽"), ("結束髮生", "結束發生")]
 
 
 def convert(cc, s):
