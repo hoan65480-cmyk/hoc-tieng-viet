@@ -150,8 +150,6 @@ audio{width:100%;height:36px}
 .bub .z{font-size:13.5px;color:var(--muted)}
 .q .w.sm{font-size:21px}
 .wide{align-self:stretch;padding:12px}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(13,107,87,.55)}60%{box-shadow:0 0 0 12px rgba(13,107,87,0)}}
-.btn.pulse{animation:pulse 1.3s infinite}
 :root[lang="zh-Hant"]{--zh:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 @media (min-width:900px){ .opt.who::before{display:none} }
 [hidden]{display:none!important}
@@ -657,7 +655,6 @@ const stats=(()=>{
     }
     write(st);
     if(!on) return;
-    try{ if(sessionStorage.getItem("viqibu_resume")) window.goatcounter={no_onload:true}; }catch(e){}
     const s=document.createElement("script"); s.async=true; s.src="https://gc.zgo.at/count.js";
     s.dataset.goatcounter="https://"+STATS.goat+".goatcounter.com/count";
     s.onload=()=>{ ready=true; queue.splice(0).forEach(send); };
@@ -811,20 +808,10 @@ function showCompare(res, item, heardAlts){
   for(const t of tips.slice(0,4)) res.append(h("div",null,t));
   res.hidden=false;
 }
-let activeRec=null, srUsed=false;
-/* 苹果手机上，同一页面里只有第一次识别可靠（见下面的说明）。实测刷新页面后的第一次是好的，
-   所以本页已经识别过一次时，先记下用户正在练哪一句，刷新页面，回来把那一句的按钮亮出来让用户再点一下。
-   ctx 说明用户在哪：{v:"lesson",id,i} 课文第 i 句，{v:"reh",id,i} 演练第 i 句，{v:"trial",k} 试读页。没有 ctx 的地方（测验里）不刷新。 */
-function recognize(item, btn, res, ctx){
+let activeRec=null;
+function recognize(item, btn, res){
   if(activeRec){ const same=activeRec.btn===btn; activeRec.stop(!same); if(same) return; }
   if(!SR) return;
-  btn.classList.remove("pulse");
-  if(IOS && srUsed && ctx){
-    try{
-      sessionStorage.setItem("viqibu_resume", JSON.stringify(Object.assign({t:Date.now()},ctx)));
-      stats.ev("sr-reload"); btn.textContent="稍等…"; setTimeout(()=>location.reload(), 200); return;
-    }catch(e){}
-  }
   stats.ev("use-check",true);
   try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
   let rec; try{ rec=new SR(); }catch(e){ return; }
@@ -832,7 +819,7 @@ function recognize(item, btn, res, ctx){
   /* 麦克风从点按到真正开始收音要 0.1 到 2 秒（iPhone 上更久），所以先显示“准备中”，收到 audiostart 才提示开口。
      iPhone 的浏览器还有个已知毛病（WebKit bug 321436）：同一页面里后面几次识别常常“开了麦却听不见”，
      既不出结果也不报错。页面这边没有可靠的解法，所以这里做三件事：缩短空等时间、如实告诉用户、给出别的路。 */
-  const label=btn.dataset.label||btn.textContent; let alts=[], lastText="", err=null, ended=false, quiet=null, hard=null, kill=null, silent=false, live=false;
+  const label=btn.textContent; let alts=[], lastText="", err=null, ended=false, quiet=null, hard=null, kill=null, silent=false, live=false;
   const goLive=()=>{ if(live||ended) return; live=true; btn.textContent="正在听… 读完点这里结束"; clearTimeout(hard); hard=setTimeout(()=>stop(false), IOS?6000:9000); };
   btn.textContent="准备中，先别读…"; btn.classList.add("rec");
   function done(){
@@ -874,19 +861,7 @@ function recognize(item, btn, res, ctx){
   rec.onaudiostart=goLive;
   activeRec={rec,btn,stop};
   hard=setTimeout(()=>stop(false),11000); setTimeout(goLive,2500);
-  try{ rec.start(); srUsed=true; }catch(e){ done(); }
-}
-/* 刷新后回到用户刚才练的那一句，把跟读按钮亮出来。 */
-function resume(){
-  let r=null; try{ r=JSON.parse(sessionStorage.getItem("viqibu_resume")||"null"); sessionStorage.removeItem("viqibu_resume"); }catch(e){}
-  if(!r || Date.now()-r.t>20000) return false;
-  const l=LESSONS.find(x=>x.id===r.id); let btn=null;
-  if(r.v==="lesson" && l){ lesson(l,true); const it=document.querySelectorAll(".item")[r.i]; btn=it&&it.querySelector("[data-sr]"); }
-  else if(r.v==="reh" && l && DIALOGS[l.id]){ rehearse(l,r.i); btn=document.querySelector(".q [data-sr]"); }
-  else if(r.v==="trial" && TRACKS[r.k]){ trial(r.k,true); btn=document.querySelector("[data-sr]"); }
-  else return false;
-  if(btn){ btn.dataset.label=btn.textContent; btn.textContent="点这里，开始读"; btn.classList.add("pri","pulse"); btn.scrollIntoView({block:"center"}); }
-  return true;
+  try{ rec.start(); }catch(e){ done(); }
 }
 
 /* ============ 校对二：录音 + 音高曲线 ============ */
@@ -1092,8 +1067,8 @@ function toneFig(k){
   const cap=h("figcaption",null,h("b",null,T.ex+"  "+T.vi),T.zh+" · "+T.mark);
   fig.append(cap); fig.title=T.cmp; return fig;
 }
-function lesson(l, quiet){
-  if(!quiet) stats.ev("open-"+l.id);
+function lesson(l){
+  stats.ev("open-"+l.id);
   app.replaceChildren();
   app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
   app.append(h("div",null,h("h2",null,l.title),h("p",{class:"n",style:"color:var(--muted)"},l.sub)));
@@ -1111,14 +1086,14 @@ function lesson(l, quiet){
       h("p",{class:"fine"},"对方称呼你用的是 anh（对男性）。你是女性的话，实际听到的会是 chị，其余不变。")));
   }
   const list=h("div",{class:"items"}); app.append(list);
-  l.items.forEach((it,idx)=>{
+  for(const it of l.items){
     const res=h("div",{class:"res",hidden:""});
     const b1=h("button",{class:"btn pri",onclick:()=>speak(it.vi)},"听");
     const b2=h("button",{class:"btn",onclick:()=>speak(it.vi,true)},"慢速");
-    const b3=SR?h("button",{class:"btn","data-sr":"",onclick:e=>recognize(it,e.currentTarget,res,{v:"lesson",id:l.id,i:idx})},"跟读校对"):null;
+    const b3=SR?h("button",{class:"btn",onclick:e=>recognize(it,e.currentTarget,res)},"跟读校对"):null;
     const b4=h("button",{class:"btn",onclick:e=>record(it,e.currentTarget,res)},"录音看声调");
     list.append(h("div",{class:"item"}, h("div",{class:"w",lang:"vi"},it.vi), h("div",{class:"m"},it.zh), it.note?h("div",{class:"n"},it.note):null, h("div",{class:"btns"},b1,b2,b3,b4), res));
-  });
+  }
   app.append(h("button",{class:"btn pri",style:"align-self:stretch;padding:12px",onclick:()=>quiz(l)},"学完了，做小测验"));
   window.scrollTo(0,0);
 }
@@ -1127,9 +1102,9 @@ function dialogOf(l){ const d=DIALOGS[l.id]; return d?{scene:d.scene,a:d.a,lines
 function bubble(D,ln){
   return h("div",{class:"bub"+(ln.who==="me"?" me":"")}, h("small",null,ln.who==="me"?"你":D.a), h("span",{class:"v",lang:"vi"},ln.vi), h("span",{class:"z"},ln.zh));
 }
-function rehearse(l, from){
-  const D=dialogOf(l), n=D.lines.length; let i=Math.min(from||0,n-1);
-  if(!from) stats.ev("dlg-"+l.id);
+function rehearse(l){
+  const D=dialogOf(l), n=D.lines.length; let i=0;
+  stats.ev("dlg-"+l.id);
   function step(){
     try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
     app.replaceChildren();
@@ -1155,7 +1130,7 @@ function rehearse(l, from){
         card=h("div",{class:"q"}, h("div",{class:"n",style:"color:var(--muted)"},"轮到你说："+ln.zh),
           h("div",{class:"w sm",lang:"vi"},ln.vi),
           h("div",{class:"btns"},
-            h("button",{class:"btn pri","data-sr":"",onclick:e=>canSR?recognize(ln,e.currentTarget,res,{v:"reh",id:l.id,i}):record(ln,e.currentTarget,res)},canSR?"我来说，让手机听":"我来说，录下来看声调"),
+            h("button",{class:"btn pri",onclick:e=>canSR?recognize(ln,e.currentTarget,res):record(ln,e.currentTarget,res)},canSR?"我来说，让手机听":"我来说，录下来看声调"),
             h("button",{class:"btn",onclick:()=>speak(ln.vi)},"听示范"), h("button",{class:"btn",onclick:()=>speak(ln.vi,true)},"慢速")),
           res, next);
       }
@@ -1166,18 +1141,18 @@ function rehearse(l, from){
   step();
 }
 /* ============ 选完路线后：先试一句，让人第一分钟就体验到发音校对 ============ */
-function trial(k, quiet){
+function trial(k){
   const first=TRACKS[k].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean)[0], canSR=!!SR && !srBlocked;
   const it=canSR ? {vi:"Cảm ơn",zh:"谢谢",note:"汉字是「感恩」。你看，这个词你本来就认识。"}
                  : {vi:"phở",zh:"越南粉",note:"声调是问声：先降再略回升，像普通话三声。很多人读成「佛」。"};
-  if(!quiet) stats.ev("trial");
+  stats.ev("trial");
   const res=h("div",{class:"res",hidden:""});
   statusEl=null; app.replaceChildren();
   app.append(h("div",{class:"top"}, h("h1",null,"越南语起步")));
   app.append(h("div",{class:"q"}, h("div",null,h("h2",null,"先花半分钟试一句"),h("p",{class:"n",style:"color:var(--muted)"},"听一遍，然后开口读，看看手机怎么评价你的发音。")),
     h("div",{class:"w",lang:"vi"},it.vi), h("div",null,it.zh), h("div",{class:"n",style:"color:var(--muted)"},it.note),
     h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(it.vi)},"听"), h("button",{class:"btn",onclick:()=>speak(it.vi,true)},"慢速"),
-      h("button",{class:"btn pri","data-sr":"",onclick:e=>{ stats.ev("trial-try",true); canSR?recognize(it,e.currentTarget,res,{v:"trial",k}):record(it,e.currentTarget,res); }},canSR?"我来读，让手机听":"我来读，录下来看声调")),
+      h("button",{class:"btn pri",onclick:e=>{ stats.ev("trial-try",true); canSR?recognize(it,e.currentTarget,res):record(it,e.currentTarget,res); }},canSR?"我来读，让手机听":"我来读，录下来看声调")),
     res));
   app.append(h("button",{class:"btn pri wide",onclick:()=>lesson(first)},"开始第一课："+first.title),
     h("button",{class:"back",onclick:home},"先看看课程表 ›"));
@@ -1465,7 +1440,6 @@ document.addEventListener("keydown",e=>{
 /* 启动：新用户先看欢迎页选路线；已经有学习记录的老用户直接进课程表。 */
 stats.init(); zhStart();
 if(location.hash==="#diag") diag();
-else if(resume()){}
 else { const st=store.get(); if(!(st.cfg||{}).who && !Object.keys(st.done||{}).length) welcome(); else home(); }
 </script>
 </body>
