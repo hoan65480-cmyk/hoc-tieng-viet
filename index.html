@@ -291,6 +291,50 @@ const LESSONS = [
    {vi:"Bảo hành bao lâu?",zh:"保修多久？"},{vi:"Khi nào giao hàng?",zh:"什么时候交货？"},{vi:"đặt cọc",zh:"付定金"},
    {vi:"Gửi cho tôi báo giá",zh:"把报价发给我",note:"汉越词「报价」"},{vi:"Hợp tác vui vẻ",zh:"合作愉快"}
   ]},
+ {id:"calls", stage:"电话与快递", title:"接打电话", sub:"接起来说什么、听不清、打错了、回头再打",
+  intro:`<p>接电话先说 <span class="vi">Alô</span>。句尾加 <span class="vi">ạ</span> 表示礼貌，对陌生人和长辈都加上。听不懂时别慌，三句救命话：<span class="vi">Tôi nghe không rõ</span>（听不清）、<span class="vi">Nói lại được không?</span>（再说一遍）、<span class="vi">Nhắn tin cho tôi nhé</span>（发文字给我）。</p>`,
+  items:[
+   {vi:"Alô, ai đấy ạ?",zh:"喂，哪位？",note:"đấy 是北方说法"},{vi:"Alô, tôi nghe",zh:"喂，请讲"},{vi:"Tôi là Minh đây",zh:"我是 Minh",note:"换成自己的名字"},
+   {vi:"Tôi nghe không rõ",zh:"我听不清"},{vi:"Nói to hơn một chút",zh:"说大声一点"},{vi:"Nói lại được không?",zh:"能再说一遍吗？"},
+   {vi:"Sóng yếu quá",zh:"信号太差了"},{vi:"Bạn gọi nhầm số rồi",zh:"你打错了"},{vi:"Tôi đang bận, gọi lại sau nhé",zh:"我在忙，一会儿再打吧"},
+   {vi:"Mười phút nữa tôi gọi lại",zh:"十分钟后我打回去"},{vi:"Nhắn tin cho tôi nhé",zh:"给我发消息吧"},{vi:"Tôi nói tiếng Việt chưa giỏi",zh:"我越南语说得还不好"},
+   {vi:"Cho tôi gặp anh Nam",zh:"请帮我找一下 Nam 哥"},{vi:"Anh ấy không có ở đây",zh:"他不在这儿"},{vi:"Vâng, cảm ơn, chào anh",zh:"好的，谢谢，再见"}
+  ]},
+ {id:"topup", stage:"电话与快递", title:"充话费与流量", sub:"充值、买卡、查余额、办套餐",
+  intro:`<p>越南三大运营商是 Viettel、Vinaphone、MobiFone。小卖部和便利店都能充值，直接说金额：<span class="vi">Nạp một trăm nghìn</span>（充十万盾）。<span class="vi">thẻ cào</span> 是刮开输密码的充值卡。</p>`,
+  items:[
+   {vi:"Tôi muốn nạp tiền điện thoại",zh:"我想充话费"},{vi:"Nạp một trăm nghìn",zh:"充十万盾"},{vi:"Số của tôi là không chín tám",zh:"我的号码是 098…",note:"号码一位一位念"},
+   {vi:"thẻ cào",zh:"充值卡"},{vi:"Bán cho tôi một thẻ Viettel năm mươi nghìn",zh:"卖我一张五万的 Viettel 充值卡"},{vi:"nhà mạng",zh:"运营商"},
+   {vi:"Điện thoại hết tiền rồi",zh:"手机没话费了"},{vi:"Tài khoản còn bao nhiêu?",zh:"余额还有多少？"},{vi:"gói cước",zh:"套餐"},
+   {vi:"Tôi muốn đăng ký gói data",zh:"我想办流量套餐",note:"汉越词「登记」"},{vi:"Hết dung lượng rồi",zh:"流量用完了",note:"汉越词「容量」"},
+   {vi:"Gói này một tháng bao nhiêu tiền?",zh:"这个套餐一个月多少钱？"},{vi:"Đăng ký sim cần hộ chiếu không?",zh:"办卡需要护照吗？"},{vi:"Nạp tiền thành công",zh:"充值成功"}
+  ]},
+ {id:"express", stage:"电话与快递", title:"取快递与寄件", sub:"快递员来电、下楼取件、货到付款、寄东西",
+  intro:`<p>越南快递员叫 <span class="vi">shipper</span>，送到前一定会打电话。你最常听到的一句是 <span class="vi">Anh có đơn hàng, xuống nhận nhé</span>（你有快递，下来收一下）。前三条是快递员说的话，先练到能听懂。</p>`,
+  items:[
+   {vi:"Anh có đơn hàng, xuống nhận nhé",zh:"你有个快递，下来收一下",note:"快递员说的"},{vi:"Em đang ở dưới nhà",zh:"我在楼下了",note:"快递员说的"},
+   {vi:"Đơn này thu hộ hai trăm nghìn",zh:"这单代收二十万盾",note:"快递员说的。thu hộ = 代收货款"},
+   {vi:"Tôi xuống ngay",zh:"我马上下来"},{vi:"Đợi tôi năm phút",zh:"等我五分钟"},{vi:"Gửi ở lễ tân giúp tôi",zh:"帮我放在前台"},{vi:"Gửi ở bảo vệ giúp tôi",zh:"帮我放在保安那儿",note:"汉越词「保卫」"},
+   {vi:"Tôi đến lấy hàng",zh:"我来取件"},{vi:"mã vận đơn",zh:"运单号",note:"汉越词「运单」"},{vi:"Tôi đã thanh toán rồi",zh:"我已经付过款了"},
+   {vi:"thanh toán khi nhận hàng",zh:"货到付款"},{vi:"Cho tôi kiểm tra hàng trước",zh:"让我先验一下货"},{vi:"Tôi chưa nhận được hàng",zh:"我还没收到货"},
+   {vi:"Tôi muốn gửi hàng đi Trung Quốc",zh:"我想寄东西到中国"},{vi:"Phí ship bao nhiêu?",zh:"运费多少？"},{vi:"Khi nào hàng đến?",zh:"货什么时候到？"}
+  ]},
+ {id:"orders", stage:"电话与快递", title:"外卖与网购", sub:"下单、地址、少冰少糖、退货退款",
+  intro:`<p>外卖常用 Grab、ShopeeFood，网购常用 Shopee、Lazada、TikTok Shop。点饮料必备：<span class="vi">ít đá</span> 少冰，<span class="vi">ít đường</span> 少糖。</p>`,
+  items:[
+   {vi:"Tôi muốn đặt đồ ăn",zh:"我想点外卖"},{vi:"địa chỉ",zh:"地址",note:"汉越词「地址」"},{vi:"Giao đến địa chỉ này",zh:"送到这个地址"},
+   {vi:"Bao lâu thì giao đến?",zh:"多久能送到？"},{vi:"ít đá",zh:"少冰"},{vi:"ít đường",zh:"少糖"},{vi:"Mang về",zh:"打包带走"},{vi:"Ăn ở đây",zh:"在这儿吃"},
+   {vi:"Đơn của tôi bị thiếu",zh:"我的订单少了东西"},{vi:"Tôi muốn hủy đơn",zh:"我想取消订单"},{vi:"Tôi muốn trả hàng",zh:"我想退货"},
+   {vi:"Đổi cái khác được không?",zh:"能换一个吗？"},{vi:"hoàn tiền",zh:"退款",note:"汉越词「还」钱"}
+  ]},
+ {id:"prices", stage:"电话与快递", title:"听懂报价", sub:"口语里的数字和书上不一样",
+  intro:`<p>越南人报价很快，还爱省略。<span class="vi">rưỡi</span> 是「半」，<span class="vi">chục</span> 是「十」，<span class="vi">mốt / tư / lăm</span> 是 1、4、5 在十位后的变音。常常连「千」都省掉：<span class="vi">ba lăm</span> 就是三万五。每条多听几遍慢速。</p>`,
+  items:[
+   {vi:"ba mươi lăm nghìn",zh:"35,000"},{vi:"ba lăm",zh:"35（口语，常指三万五）"},{vi:"hai mươi mốt",zh:"21",note:"1 在十位后读 mốt"},
+   {vi:"hai mươi tư",zh:"24",note:"4 在十位后常读 tư"},{vi:"năm chục",zh:"50（五十，常指五万）"},{vi:"một trăm hai mươi nghìn",zh:"120,000"},
+   {vi:"hai trăm rưỡi",zh:"250（常指二十五万）"},{vi:"một trăm linh năm",zh:"105",note:"linh 是北方的「零」"},{vi:"một triệu rưỡi",zh:"一百五十万"},
+   {vi:"ba triệu hai",zh:"三百二十万",note:"省略了「十万」"},{vi:"Bao nhiêu ạ?",zh:"多少钱？（礼貌）"},{vi:"Viết ra giúp tôi",zh:"帮我写下来"}
+  ]},
  {id:"verbs", stage:"词汇扩展", title:"常用动词", sub:"22 个最高频的动作，都是单音节",
   intro:`<p>越南语动词永远不变形，没有时态、人称变化。这些单音节动词正好用来练声调：每个都可以点「录音看声调」。</p>`,
   items:[
@@ -362,6 +406,51 @@ const LESSONS = [
    {vi:"nghỉ",zh:"休息；放假"},{vi:"đồng nghiệp",zh:"同事",note:"汉越词「同业」"},{vi:"sếp",zh:"老板；领导"},{vi:"lương",zh:"工资",note:"汉越词「粮」"},
    {vi:"Tôi đến muộn một chút",zh:"我晚到一会儿"},{vi:"Xong rồi",zh:"做完了"},{vi:"Chưa xong",zh:"还没做完"},{vi:"Làm ơn giúp tôi",zh:"劳驾帮我一下"},
    {vi:"nhà máy",zh:"工厂"},{vi:"văn phòng",zh:"办公室",note:"汉越词「文房」"}
+  ]},
+ {id:"market", stage:"生活场景", title:"菜市场与超市", sub:"称斤、要袋子、肉蛋菜",
+  intro:`<p>北方说 <span class="vi">cân</span> 就是公斤，<span class="vi">nửa cân</span> 半公斤。超市 <span class="vi">siêu thị</span> 是汉越词「超市」，菜市场是 <span class="vi">chợ</span>。</p>`,
+  items:[
+   {vi:"siêu thị",zh:"超市"},{vi:"chợ",zh:"菜市场"},{vi:"Cái này bán thế nào?",zh:"这个怎么卖？"},{vi:"Một cân bao nhiêu?",zh:"一公斤多少钱？"},
+   {vi:"Cho tôi nửa cân",zh:"给我半公斤"},{vi:"Cho tôi một cái túi",zh:"给我一个袋子"},{vi:"Có tươi không?",zh:"新鲜吗？"},
+   {vi:"rau",zh:"蔬菜"},{vi:"hoa quả",zh:"水果（北方）",note:"汉越词「花果」"},{vi:"thịt lợn",zh:"猪肉（北方）"},{vi:"thịt bò",zh:"牛肉"},{vi:"thịt gà",zh:"鸡肉"},
+   {vi:"trứng",zh:"蛋"},{vi:"gạo",zh:"大米"},{vi:"Quầy thu ngân ở đâu?",zh:"收银台在哪？",note:"汉越词「收银」"}
+  ]},
+ {id:"hair", stage:"生活场景", title:"理发", sub:"剪短一点、别太短、洗头",
+  intro:`<p>最省事的办法是给理发师看照片，说 <span class="vi">Cắt như thế này</span>（剪成这样）。<span class="vi">Đừng</span> 放在动词前是「别…」。</p>`,
+  items:[
+   {vi:"Tôi muốn cắt tóc",zh:"我想理发"},{vi:"Cắt như thế này",zh:"剪成这样"},{vi:"Cắt ngắn một chút",zh:"剪短一点"},{vi:"Đừng cắt ngắn quá",zh:"别剪太短"},
+   {vi:"Chỉ tỉa thôi",zh:"只修一修"},{vi:"Hai bên cắt ngắn",zh:"两边剪短"},{vi:"gội đầu",zh:"洗头"},{vi:"cạo râu",zh:"刮胡子"},{vi:"nhuộm tóc",zh:"染发"},
+   {vi:"Được rồi, đẹp lắm",zh:"可以了，很好看"}
+  ]},
+ {id:"clinic", stage:"生活场景", title:"药店与看医生", sub:"发烧咳嗽、买药、怎么吃",
+  intro:`<p>症状用 <span class="vi">Tôi bị</span> + 病：<span class="vi">sốt</span> 发烧、<span class="vi">ho</span> 咳嗽、<span class="vi">cảm</span> 感冒。买药时一定问清 <span class="vi">Uống mấy lần một ngày?</span>（一天吃几次）。</p>`,
+  items:[
+   {vi:"Tôi bị sốt",zh:"我发烧了"},{vi:"Tôi bị ho",zh:"我咳嗽"},{vi:"Tôi bị cảm",zh:"我感冒了",note:"汉越词「感」"},{vi:"Tôi bị tiêu chảy",zh:"我拉肚子"},
+   {vi:"Tôi bị dị ứng",zh:"我过敏",note:"汉越词「异应」"},{vi:"Đau ở đây",zh:"这里疼"},{vi:"Từ hôm qua",zh:"从昨天开始"},{vi:"thuốc",zh:"药"},
+   {vi:"Cho tôi thuốc giảm đau",zh:"给我止痛药"},{vi:"Uống mấy lần một ngày?",zh:"一天吃几次？"},{vi:"Uống sau khi ăn",zh:"饭后吃"},
+   {vi:"Tôi cần đi khám bác sĩ",zh:"我需要看医生"},{vi:"khẩu trang",zh:"口罩",note:"汉越词「口装」"}
+  ]},
+ {id:"repair", stage:"生活场景", title:"报修与修东西", sub:"停水停电、漏水、屏幕碎了",
+  intro:`<p>东西坏了用 <span class="vi">bị</span>：<span class="vi">bị hỏng</span> 坏了、<span class="vi">bị tắc</span> 堵了、<span class="vi">bị vỡ</span> 碎了。停电停水用 <span class="vi">mất</span>（失去）。修理师傅叫 <span class="vi">thợ</span>。</p>`,
+  items:[
+   {vi:"Mất điện rồi",zh:"停电了"},{vi:"Mất nước rồi",zh:"停水了"},{vi:"Vòi nước bị rò",zh:"水龙头漏水"},{vi:"Bồn cầu bị tắc",zh:"马桶堵了"},
+   {vi:"Wifi không vào được",zh:"无线网连不上"},{vi:"Màn hình bị vỡ",zh:"屏幕碎了"},{vi:"Tôi muốn thay pin",zh:"我想换电池"},
+   {vi:"Sửa giúp tôi cái này",zh:"帮我修一下这个"},{vi:"Khi nào thợ đến sửa?",zh:"师傅什么时候来修？"},{vi:"Sửa hết bao nhiêu tiền?",zh:"修一下要多少钱？"},
+   {vi:"Bao lâu thì xong?",zh:"多久能修好？"}
+  ]},
+ {id:"chat", stage:"生活场景", title:"邻里寒暄", sub:"去哪呀、好久不见、路上小心",
+  intro:`<p>越南人见面爱问 <span class="vi">Đi đâu đấy?</span>（去哪呀）和 <span class="vi">Ăn cơm chưa?</span>（吃了吗），和中国一样只是打招呼，随口答一句就行。</p>`,
+  items:[
+   {vi:"Anh đi đâu đấy?",zh:"你去哪呀？"},{vi:"Tôi đi làm",zh:"我去上班"},{vi:"Lâu rồi không gặp",zh:"好久不见"},{vi:"Dạo này thế nào?",zh:"最近怎么样？"},
+   {vi:"Vẫn bình thường",zh:"还是老样子",note:"汉越词「平常」"},{vi:"Cuối tuần bạn làm gì?",zh:"周末你做什么？"},{vi:"Hôm nào đi cà phê nhé",zh:"改天一起喝咖啡"},
+   {vi:"Tôi về nhé",zh:"我先走了"},{vi:"Đi cẩn thận nhé",zh:"路上小心",note:"汉越词「谨慎」"},{vi:"Chúc ngủ ngon",zh:"晚安"},{vi:"Chúc một ngày tốt lành",zh:"祝你今天愉快"}
+  ]},
+ {id:"border", stage:"生活场景", title:"出入境与签证", sub:"过关问答、延签、行李",
+  intro:`<p>这一课几乎全是汉越词：<span class="vi">nhập cảnh</span> 入境、<span class="vi">xuất cảnh</span> 出境、<span class="vi">du lịch</span> 游历（旅游）、<span class="vi">công tác</span> 工作（出差）、<span class="vi">hành lý</span> 行李。</p>`,
+  items:[
+   {vi:"nhập cảnh",zh:"入境"},{vi:"xuất cảnh",zh:"出境"},{vi:"cửa khẩu",zh:"口岸"},{vi:"Tôi đến du lịch",zh:"我来旅游"},{vi:"Tôi đến công tác",zh:"我来出差"},
+   {vi:"Tôi ở lại hai tuần",zh:"我待两个星期"},{vi:"Tôi ở khách sạn này",zh:"我住这家酒店",note:"汉越词「客栈」"},{vi:"Tôi muốn gia hạn visa",zh:"我想延签",note:"汉越词「加限」"},
+   {vi:"Tôi không có gì cần khai báo",zh:"我没有要申报的东西"},{vi:"Hành lý của tôi bị mất",zh:"我的行李丢了"},{vi:"Lấy hành lý ở đâu?",zh:"在哪取行李？"}
   ]},
  {id:"hanviet", stage:"词汇捷径", title:"汉越词", sub:"中国人的捷径：听起来像方言的词",
   intro:`<p>越南语约六成词汇来自古汉语，叫「汉越词」，读音接近粤语、客家话。记住对应的汉字，词汇量涨得很快。也要留意意思变了的词，比如 <span class="vi">bác sĩ</span> 写作「博士」，意思是医生。</p>`,
