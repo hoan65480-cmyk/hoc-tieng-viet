@@ -115,6 +115,21 @@ audio{width:100%;height:36px}
 .help{position:fixed;left:12px;right:12px;bottom:12px;max-width:616px;margin:0 auto;background:var(--surface);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-height:70%;overflow:auto}
 .help a{color:var(--accent);font-family:var(--vi);font-weight:600}
 .help .btn{align-self:flex-start}
+.code{width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;word-break:break-all}
+@media (min-width:900px){
+  .wrap{max-width:1080px;padding:28px 32px 80px;gap:20px}
+  h1{font-size:28px}
+  .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stage h3{grid-column:1/-1}
+  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+  .intro{font-size:16px}
+  .intro>p{max-width:70ch}
+  .tonechart{grid-template-columns:repeat(6,1fr)}
+  .q,.bar{max-width:680px;width:100%;align-self:center}
+  .opts{counter-reset:o}
+  .opt::before{counter-increment:o;content:counter(o);display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;margin-right:10px;border-radius:6px;border:1px solid var(--line);font:12px/22px var(--zh);color:var(--muted);vertical-align:middle}
+  .lesson:hover,.btn:hover,.opt:hover,.tile:hover{border-color:var(--accent)}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -507,7 +522,8 @@ const tts = {voice:null, voices:[], claude:null};
 function loadVoices(){
   if(!("speechSynthesis" in window)) return;
   tts.voices = speechSynthesis.getVoices()||[];
-  tts.voice = tts.voices.find(v=>/^vi(\b|[-_])/i.test(v.lang)) || null;
+  const vis = tts.voices.filter(v=>/^vi(\b|[-_])/i.test(v.lang));
+  tts.voice = vis.find(v=>/natural|online/i.test(v.name)) || vis[0] || null;
   renderStatus();
 }
 if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
@@ -528,6 +544,7 @@ function showHelp(text){
     h("div",null,"这台手机多半没装越南语语音。先确认媒体音量已开、没开静音，然后："),
     h("div",null,"安卓：设置 → 搜索「文字转语音」→ 首选引擎选 Google 语音服务 → 安装语音数据 → 越南语。华为、小米等国行手机需要先装「Google 语音服务」。"),
     h("div",null,"苹果：先把机身侧面的静音开关拨到响铃，调大音量。还没声音就打开 设置 → 辅助功能 → 朗读内容 → 声音 → 越南语，下载一个声音。"),
+    h("div",null,"电脑：换用 Edge 浏览器打开本页，它自带越南语声音。Mac 也可以在 系统设置 → 辅助功能 → 朗读内容 → 系统声音 里添加越南语。"),
     h("div",null,"装好之前，可以先在谷歌翻译里听这个词：",h("a",{href:"https://translate.google.com/?sl=vi&tl=zh-CN&op=translate&text="+encodeURIComponent(text),target:"_blank",rel:"noopener"},text)),
     h("button",{class:"btn",onclick:hideHelp},"知道了"));
   b.hidden=false;
@@ -772,7 +789,7 @@ function home(){
   app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), h("small",null,"已完成 "+cnt+" / "+LESSONS.length+" 课")));
   app.append(h("p",{class:"note"},"给中国人的零基础越南语课。先练声调和字母，再学日常会话。每个词都能听标准音、跟读、让手机校对你的发音。"));
   statusEl=h("div",{class:"status"}); app.append(statusEl);
-  app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"手机没有越南语语音。"),"安卓：设置 → 语言和输入法 → 文字转语音，安装越南语语音数据。苹果：设置 → 辅助功能 → 朗读内容 → 声音 → 越南语。"));
+  app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"手机没有越南语语音。"),"安卓：设置 → 语言和输入法 → 文字转语音，安装越南语语音数据。苹果：设置 → 辅助功能 → 朗读内容 → 声音 → 越南语。电脑：用 Edge 浏览器打开本页，它自带越南语声音。"));
   const due=dueList(), total=Object.keys(st.rev||{}).length;
   app.append(h("div",{class:"review"+(due.length?" on":"")},
     h("div",{class:"t"}, h("b",null,due.length?"今日复习：":"今日复习", due.length?h("span",{class:"score"},due.length+" 条到期"):null),
@@ -789,6 +806,9 @@ function home(){
       h("span",{class:"t"},h("b",null,l.title),h("span",null,l.sub+" · "+l.items.length+" 条")),
       h("span",{class:"go","aria-hidden":"true"},"›")));
   });
+  app.append(h("div",{class:"review"},
+    h("div",{class:"t"}, h("b",null,"换设备学习"), h("span",null,"手机和电脑打开同一个网址就能用，但进度各存各的。用进度码可以把这台设备的进度搬过去。")),
+    h("button",{class:"btn",onclick:transfer},"转移进度")));
   renderStatus(); window.scrollTo(0,0);
 }
 function toneFig(k){
@@ -959,6 +979,45 @@ function drill(){
   }
   step();
 }
+/* ============ 在设备间转移进度 ============ */
+function transfer(){
+  app.replaceChildren();
+  app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"), h("h2",null,"把进度搬到另一台设备"));
+  let code=""; try{ code=btoa(unescape(encodeURIComponent(JSON.stringify(store.get())))); }catch(e){}
+  const out=h("textarea",{id:"syncOut",class:"code",readonly:"",rows:"5","aria-label":"进度码"}); out.value=code;
+  const msg1=h("div",{class:"n"});
+  app.append(h("div",{class:"q"}, h("b",null,"第 1 步：在这台设备上复制进度码"),
+    h("p",{class:"n"},"这串字符包含你已完成的课程和复习安排。用微信、备忘录或邮件发给自己。"), out,
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{
+      out.focus(); out.select();
+      try{ navigator.clipboard.writeText(code).then(()=>{ msg1.textContent="已复制。"; },()=>{ msg1.textContent="没能自动复制，请长按上面的文字手动复制。"; }); }
+      catch(e){ msg1.textContent="没能自动复制，请长按上面的文字手动复制。"; }
+    }},"复制进度码")), msg1));
+  const inp=h("textarea",{id:"syncIn",class:"code",rows:"5",placeholder:"把进度码粘贴到这里","aria-label":"粘贴进度码"});
+  const msg2=h("div",{class:"n"});
+  app.append(h("div",{class:"q"}, h("b",null,"第 2 步：在另一台设备上打开本页，粘贴并导入"),
+    h("p",{class:"n"},"导入会替换那台设备上现有的进度。"), inp,
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{
+      try{
+        const v=JSON.parse(decodeURIComponent(escape(atob(inp.value.trim().replace(/\s+/g,"")))));
+        if(!v || typeof v!=="object" || Array.isArray(v)) throw 0;
+        const clean={done:{},rev:{},sd:{}};
+        for(const l of LESSONS){ if(v.done&&v.done[l.id]) clean.done[l.id]=true; if(v.sd&&v.sd[l.id]) clean.sd[l.id]=1; }
+        for(const k in (v.rev||{})) if(ALL[k]){ const e=v.rev[k]; clean.rev[k]={lvl:Math.max(0,Math.min(5,e.lvl|0)),due:Number(e.due)||Date.now()}; }
+        store.set(clean); msg2.textContent="导入成功：已完成 "+Object.keys(clean.done).length+" 课，复习中 "+Object.keys(clean.rev).length+" 条。";
+      }catch(e){ msg2.textContent="这串进度码不完整或不对，请重新复制整段再试。"; }
+    }},"导入进度")), msg2));
+  window.scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{
+  const t=e.target.tagName; if(t==="TEXTAREA"||t==="INPUT"||e.metaKey||e.ctrlKey||e.altKey) return;
+  const opts=[...document.querySelectorAll(".opt")];
+  if(/^[1-4]$/.test(e.key) && opts[e.key-1]){ opts[e.key-1].click(); return; }
+  if(e.key==="Enter" && t!=="BUTTON"){
+    const n=[...document.querySelectorAll(".q > .btn.pri")].filter(b=>!b.hidden).pop();
+    if(n){ e.preventDefault(); n.click(); }
+  }
+});
 home();
 </script>
 </body>
