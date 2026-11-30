@@ -574,7 +574,7 @@ function setCfg(k,v){ const st=store.get(); st.cfg=st.cfg||{}; st.cfg[k]=v; stor
    表由 tools/build_zh_tw.py 用 OpenCC 生成：c 是逐字对照，x 是逐字转会出错、需要整词替换的词。
    改了任何中文（加课、改文案）之后要重新运行那个脚本。 */
 /* ZH-T:BEGIN */
-const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個临臨为為么麼乌烏乐樂习習书書买買于於亲親仅僅从從价價优優会會伞傘传傳体體余餘侧側儿兒关關兴興内內册冊写寫冲衝况況准準几幾击擊刚剛创創别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國图圖圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將尽盡属屬岘峴币幣师師带帶帮幫干幹并並应應开開异異张張强強当當录錄径徑忆憶态態惯慣户戶托託扩擴扫掃扬揚护護报報拦攔拨撥换換据據数數断斷无無旧舊时時显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊满滿灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電盘盤着著码碼础礎确確礼禮种種称稱稳穩签籤简簡类類粤粵粮糧红紅约約线線练練组組终終绍紹经經结結给給络絡统統继繼续續绿綠缓緩网網联聯肤膚脑腦脚腳脸臉腭顎节節苹蘋范範药藥营營蓝藍虚虛装裝见見视視览覽计計订訂认認让讓记記讲講许許设設访訪证證评評识識词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹败敗账賬货貨质質购購贱賤贴貼贵貴费費资資车車转轉轮輪软軟轻輕载載辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀锐銳错錯键鍵长長门門闭閉问問间間队隊阳陽际際险險随隨难難霉黴静靜韵韻页頁顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓马馬驾駕验驗鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","今日复习":"今日複習","先复习再学新课":"先複習再學新課","先花半分钟试一句":"先花半分鐘試一句","出入境与签证":"出入境與簽證","刮胡子":"刮鬍子","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","周末你做什么":"週末你做什麼","在这台设备上复制进度码":"在這台設備上複製進度碼","复习中":"複習中","复习安排":"複習安排","复制失败":"複製失敗","复制结果":"複製結果","复制进度码":"複製進度碼","大约四十分钟":"大約四十分鐘","天回来复习":"天回來複習","宽松":"寬鬆","尽量用本课已经教过的句子":"儘量用本課已經教過的句子","已复制":"已複製","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","或复制结果":"或複製結果","摩托":"摩托","摩托车":"摩托車","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","染发":"染髮","没关系":"沒關係","没能自动复制":"沒能自動複製","理发":"理髮","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","约半分钟":"約半分鐘","老板":"老闆","胡须":"鬍鬚","让人第一分钟就体验到发音校对":"讓人第一分鐘就體驗到發音校對","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
+const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個临臨为為么麼乌烏乐樂习習书書买買于於亲親仅僅从從价價优優会會伞傘传傳体體余餘侧側儿兒关關兴興内內册冊写寫冲衝况況准準几幾击擊刚剛创創别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國图圖圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將尽盡属屬岘峴币幣师師带帶帮幫干幹并並应應开開异異张張强強当當录錄径徑忆憶态態惯慣户戶托託扩擴扫掃扬揚护護报報拦攔拨撥换換据據数數断斷无無旧舊时時显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊满滿灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電盘盤着著码碼础礎确確礼禮种種称稱稳穩签籤简簡类類粤粵粮糧红紅约約线線练練组組终終绍紹经經结結给給络絡统統继繼续續绿綠缓緩网網联聯肤膚脑腦脚腳脸臉腭顎节節苹蘋范範药藥营營蓝藍虚虛装裝见見视視览覽计計订訂认認让讓记記讲講许許设設访訪证證评評识識词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹败敗账賬货貨质質购購贱賤贴貼贵貴费費资資车車转轉轮輪软軟轻輕载載辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀锐銳错錯键鍵长長门門闭閉问問间間队隊阳陽际際险險随隨难難霉黴静靜韵韻页頁顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓马馬驾駕验驗鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","今日复习":"今日複習","先复习再学新课":"先複習再學新課","先花半分钟试一句":"先花半分鐘試一句","出入境与签证":"出入境與簽證","刮胡子":"刮鬍子","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","周末你做什么":"週末你做什麼","在这台设备上复制进度码":"在這台設備上複製進度碼","复习中":"複習中","复习安排":"複習安排","复制失败":"複製失敗","复制结果":"複製結果","复制进度码":"複製進度碼","复用识别器":"複用識別器","大约四十分钟":"大約四十分鐘","天回来复习":"天回來複習","宽松":"寬鬆","尽量用本课已经教过的句子":"儘量用本課已經教過的句子","已复制":"已複製","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","摩托":"摩托","摩托车":"摩托車","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","染发":"染髮","没关系":"沒關係","没能自动复制":"沒能自動複製","理发":"理髮","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","让人第一分钟就体验到发音校对":"讓人第一分鐘就體驗到發音校對","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
 /* ZH-T:END */
 const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
 const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
@@ -714,6 +714,9 @@ function showHelp(text){
     h("button",{class:"btn",onclick:hideHelp},"知道了"));
   b.hidden=false;
 }
+/* iPhone 和 iPad 对语速的理解和别的设备不同：实测要求 0.55 只比 0.9 慢 18%，要求 0.1 才慢到约 1.5 倍。
+   所以慢速在苹果手机上用 0.1，其他设备仍用 0.55，两边听起来的放慢程度才差不多。 */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function speak(text, slow){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
@@ -722,7 +725,7 @@ function speak(text, slow){
       try{ speechSynthesis.resume(); }catch(e){}
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "vi-VN"; if(tts.voice) u.voice = tts.voice;
-      u.rate = slow ? 0.55 : 0.9;
+      u.rate = slow ? (IOS?0.1:0.55) : 0.9;
       let started=false; u.onstart=()=>{ started=true; hideHelp(); };
       u.onerror=()=>{ if(!started) showHelp(text); };
       speechSynthesis.speak(u);
@@ -1331,7 +1334,7 @@ function diag(){
   const SAY="Cho tôi xem thực đơn", cue=h("div",{style:"font-size:20px;font-weight:700;min-height:32px"});
   function info(){
     const vs=("speechSynthesis" in window?speechSynthesis.getVoices():[]).filter(v=>/^vi/i.test(v.lang));
-    log("版本 diag-2 · "+new Date().toISOString());
+    log("版本 diag-3 · "+new Date().toISOString());
     log(navigator.userAgent);
     log("越南语声音 "+vs.length+" 个："+vs.map(v=>v.name+"["+v.lang+(v.localService?",本机":",联网")+(v.default?",默认":"")+"]").join("、"));
     log("正在使用："+(tts.voice?tts.voice.name:"（未选定）")+" · 语音识别："+(SR?"有":"无"));
@@ -1356,29 +1359,44 @@ function diag(){
       speechSynthesis.speak(u);
     });
   }
-  function recTest(){
-    if(!SR){ log("这里没有语音识别"); return; }
-    let rec; try{ rec=new SR(); }catch(e){ log("创建识别失败 "+e); return; }
+  let shared=null;
+  function runRec(rec, name){
     const s0=performance.now(), at=()=>Math.round(performance.now()-s0)+"ms ";
-    log("—— 识别测试（请读：Cảm ơn）—— 朗读中="+(("speechSynthesis" in window)&&speechSynthesis.speaking));
-    cue.textContent="准备中，先别读…"; cue.style.color="var(--warn)";
-    try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
     rec.lang="vi-VN"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
     let quiet=null, hard=null, ended=false;
     for(const ev of ["start","audiostart","soundstart","speechstart","speechend","soundend","audioend","nomatch"]) rec["on"+ev]=()=>{ log(at()+ev); if(ev==="audiostart"){ cue.textContent="现在读：Cảm ơn"; cue.style.color="var(--good)"; } };
     rec.onresult=e=>{ const rs=Array.from(e.results), last=rs[rs.length-1];
-      log(at()+"result "+(last.isFinal?"最终":"临时")+"："+rs.map(r=>r[0].transcript).join(" | ")+(last.isFinal?" 备选="+Array.from(last).map(a=>a.transcript).join("/"):""));
+      log(at()+"result "+(last.isFinal?"最终":"临时")+"："+rs.map(r=>r[0].transcript).join(" | "));
       clearTimeout(quiet); quiet=setTimeout(()=>{ log(at()+"应用判定说完了，主动停止"); try{ rec.stop(); }catch(e){} }, last.isFinal?300:1600); };
     rec.onerror=e=>log(at()+"error "+e.error);
-    rec.onend=()=>{ if(ended) return; ended=true; clearTimeout(quiet); clearTimeout(hard); log(at()+"end"); cue.textContent="本次结束。可以再测一次，或复制结果。"; cue.style.color="var(--muted)"; };
-    hard=setTimeout(()=>{ log(at()+"满 9 秒，应用强制停止"); try{ rec.stop(); }catch(e){} },9000);
-    try{ rec.start(); log(at()+"已调用开始"); }catch(e){ log("开始失败 "+e); }
+    rec.onend=()=>{ if(ended) return; ended=true; clearTimeout(quiet); clearTimeout(hard); log(at()+"end"); cue.textContent="本次结束。请做下一步。"; cue.style.color="var(--muted)"; };
+    hard=setTimeout(()=>{ log(at()+"满 9 秒没结果，强制停止"); try{ rec.stop(); }catch(e){} },9000);
+    try{ rec.start(); log(at()+"已调用开始"); }catch(e){ log("开始失败 "+e); cue.textContent="开始失败"; }
+  }
+  function recTest(mode){
+    if(!SR){ log("这里没有语音识别"); return; }
+    const names={new:"方式一 直接识别",tts:"方式二 先播一声再识别",reuse:"方式三 复用识别器"};
+    log("—— "+names[mode]+" ——");
+    cue.textContent="准备中，先别读…"; cue.style.color="var(--warn)";
+    if(mode==="tts"){
+      let go=false; const start=why=>{ if(go) return; go=true; log("提示音"+why+"，开始识别"); runRec(new SR(),mode); };
+      try{
+        speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance("ạ"); u.lang="vi-VN"; if(tts.voice) u.voice=tts.voice; u.volume=0.3;
+        u.onend=()=>start("播完"); u.onerror=e=>start("出错 "+e.error); speechSynthesis.speak(u);
+        setTimeout(()=>start("3 秒没播完"),3000);
+      }catch(e){ start("异常"); }
+      return;
+    }
+    try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+    if(mode==="reuse"){ if(!shared){ try{ shared=new SR(); }catch(e){ log("创建识别失败 "+e); return; } } runRec(shared,mode); }
+    else { let rec; try{ rec=new SR(); }catch(e){ log("创建识别失败 "+e); return; } runRec(rec,mode); }
   }
   statusEl=null; app.replaceChildren();
   app.append(h("button",{class:"back",onclick:()=>{ history.replaceState(null,"",location.pathname); home(); }},"‹ 全部课程"), h("h2",null,"语音检测"),
-    h("p",{class:"note"},"按顺序做三件事，做完点「复制结果」发给开发者。①点「朗读测速」，等它全部读完（约半分钟，最后一行是「逐字读」）。②点「识别测试」，等下面出现绿色的「现在读」再开口读 Cảm ơn，等到显示「本次结束」。这样做 3 次。③点「复制结果」。"),
-    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:speedTest},"朗读测速"), h("button",{class:"btn",onclick:()=>speak("Cảm ơn")},"播放标准音"),
-      h("button",{class:"btn pri",onclick:recTest},"识别测试"),
+    h("p",{class:"note"},"每次点按钮后，等出现绿色的「现在读」再读 Cảm ơn，然后等到显示「本次结束」再点下一个。按这个顺序点 7 次：方式一、方式一、方式二、方式二、方式三、方式三、方式一。全部做完点「复制结果」发给开发者。"),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>recTest("new")},"方式一"), h("button",{class:"btn pri",onclick:()=>recTest("tts")},"方式二"), h("button",{class:"btn pri",onclick:()=>recTest("reuse")},"方式三"),
+      h("button",{class:"btn",onclick:speedTest},"朗读测速"), h("button",{class:"btn",onclick:()=>speak(SAY)},"听"), h("button",{class:"btn",onclick:()=>speak(SAY,true)},"慢速"),
       h("button",{class:"btn",onclick:e=>{ const b=e.currentTarget, t=out.join("\n");
         try{ navigator.clipboard.writeText(t).then(()=>{ b.textContent="已复制"; },()=>{ b.textContent="复制失败，请截图"; }); }catch(x){ b.textContent="复制失败，请截图"; } }},"复制结果")),
     cue, pre);
