@@ -71,6 +71,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 .opt.vi{font-family:var(--vi);font-size:18px;font-weight:600}
 .okmsg{color:var(--good);font-weight:700}
 .badmsg{color:var(--bad);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.seg .btn{min-height:34px;padding:4px 14px}
 .back{align-self:flex-start;background:none;border:none;padding:6px 0;color:var(--accent);font-weight:600}
 .intro{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .intro table{border-collapse:collapse;width:100%;font-size:14px}
@@ -570,9 +572,17 @@ function speak(text, slow){
 
 /* ============ 校对一：语音识别 ============ */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* 河内音里同音不同写的声母：d/gi/r、ch/tr、s/x、c/k、g/gh、ng/ngh。识别结果写成哪个都算对。 */
+function pkey(w){
+  return w.normalize("NFD").replace(/^gi(?=[aeou])/,"z").replace(/^g(?=i)/,"z").replace(/^[dr]/,"z")
+    .replace(/^tr/,"ch").replace(/^s/,"x").replace(/^k/,"c").replace(/^ngh/,"ng").replace(/^gh/,"g").normalize("NFC");
+}
+const LEVELS={easy:{name:"宽松",tone:0.15,vowel:0.3,pass:60}, mid:{name:"标准",tone:0.4,vowel:0.6,pass:80}, hard:{name:"严格",tone:0.7,vowel:0.9,pass:90}};
+function level(){ const v=(store.get().cfg||{}).level; return LEVELS[v]?v:"easy"; }
 function compare(target, heard){
   const T = syllables(target), H = syllables(heard);
-  const cost = (a,b)=> a===b?0 : stripTone(a)===stripTone(b)?0.4 : stripAll(a)===stripAll(b)?0.6 : 1;
+  const lv=LEVELS[level()];
+  const cost = (a,b)=>{ if(a===b) return 0; a=pkey(a); b=pkey(b); return a===b?0 : stripTone(a)===stripTone(b)?lv.tone : stripAll(a)===stripAll(b)?lv.vowel : 1; };
   const n=T.length, m=H.length, d=[];
   for(let i=0;i<=n;i++){ d[i]=[i]; }
   for(let j=1;j<=m;j++) d[0][j]=j;
@@ -592,7 +602,7 @@ function compare(target, heard){
 function showCompare(res, item, heardAlts){
   let best=null;
   for(const a of heardAlts){ const r=compare(item.vi,a); r.heard=a; if(!best||r.dist<best.dist) best=r; }
-  if(best.score<80) mark(item.vi,false);
+  if(best.score<LEVELS[level()].pass) mark(item.vi,false);
   res.replaceChildren();
   res.append(h("div",null,"得分 ",h("span",{class:"score"},best.score+" / 100")));
   res.append(h("div",{class:"syls"}, best.out.map(o=>h("span",{class:"syl "+o.k},o.t))));
@@ -789,6 +799,9 @@ function home(){
   app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), h("small",null,"已完成 "+cnt+" / "+LESSONS.length+" 课")));
   app.append(h("p",{class:"note"},"给中国人的零基础越南语课。先练声调和字母，再学日常会话。每个词都能听标准音、跟读、让手机校对你的发音。"));
   statusEl=h("div",{class:"status"}); app.append(statusEl);
+  const seg=h("div",{class:"seg",role:"group","aria-label":"跟读校对难度"}, h("span",null,"跟读校对难度"),
+    Object.keys(LEVELS).map(k=>h("button",{class:"btn"+(k===level()?" pri":""),"aria-pressed":String(k===level()),onclick:()=>{ const st=store.get(); st.cfg=st.cfg||{}; st.cfg.level=k; store.set(st); home(); }},LEVELS[k].name)));
+  app.append(seg);
   app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"手机没有越南语语音。"),"安卓：设置 → 语言和输入法 → 文字转语音，安装越南语语音数据。苹果：设置 → 辅助功能 → 朗读内容 → 声音 → 越南语。电脑：用 Edge 浏览器打开本页，它自带越南语声音。"));
   const due=dueList(), total=Object.keys(st.rev||{}).length;
   app.append(h("div",{class:"review"+(due.length?" on":"")},
@@ -1004,6 +1017,7 @@ function transfer(){
         const clean={done:{},rev:{},sd:{}};
         for(const l of LESSONS){ if(v.done&&v.done[l.id]) clean.done[l.id]=true; if(v.sd&&v.sd[l.id]) clean.sd[l.id]=1; }
         for(const k in (v.rev||{})) if(ALL[k]){ const e=v.rev[k]; clean.rev[k]={lvl:Math.max(0,Math.min(5,e.lvl|0)),due:Number(e.due)||Date.now()}; }
+        if(v.cfg&&LEVELS[v.cfg.level]) clean.cfg={level:v.cfg.level};
         store.set(clean); msg2.textContent="导入成功：已完成 "+Object.keys(clean.done).length+" 课，复习中 "+Object.keys(clean.rev).length+" 条。";
       }catch(e){ msg2.textContent="这串进度码不完整或不对，请重新复制整段再试。"; }
     }},"导入进度")), msg2));
