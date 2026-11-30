@@ -3,3 +3,18 @@
 给中国人的零基础越南语学习应用：声调、字母、日常会话、汉越词，支持手机跟读校对发音。
 
 在线使用：https://hoan65480-cmyk.github.io/hoc-tieng-viet/
+
+## 维护说明
+
+整个应用就是 `index.html` 一个文件，推送到 `main` 分支后线上自动更新。
+
+- **改了任何中文之后**（加课、改课文、改界面文案）要重新生成繁体对照表，否则新加的字在繁体模式下仍显示简体：
+
+      pip install opencc-python-reimplemented
+      python3 tools/build_zh_tw.py
+
+- **学习路线**：`index.html` 里的 `TRACKS` 决定旅游、生活、生意三条路线各包含哪几课。加了新课想放进某条路线，把课的 `id` 加进去。
+- **使用统计**：`index.html` 里的 `STATS.goat` 填 GoatCounter 站点代号后启用，留空则不统计、不加载外部脚本。记录的事件：
+  `day-0 / day-1 / day-2-6 / day-7-13 / day-14-plus`（距第一次打开过了几天，每台设备每天一次）、
+  `who-路线`、`open-课程id`、`done-课程id`、`review`、`drill`、`use-check`、`use-record`、`script-s / script-t`。
+  自己的设备不想计入：打开一次 `网址#nostats`（`#stats` 恢复）。

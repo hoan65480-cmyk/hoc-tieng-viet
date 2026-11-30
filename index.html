@@ -132,6 +132,17 @@ audio{width:100%;height:36px}
   .opt::before{counter-increment:o;content:counter(o);display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;margin-right:10px;border-radius:6px;border:1px solid var(--line);font:12px/22px var(--zh);color:var(--muted);vertical-align:middle}
   .lesson:hover,.btn:hover,.opt:hover,.tile:hover{border-color:var(--accent)}
 }
+.lesson .t .tag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:600;vertical-align:2px}
+.pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.pts li{padding-left:14px;border-left:3px solid var(--accent)}
+.pts li b{display:block}
+.pts li span{font-size:14px;color:var(--muted)}
+.opt.who{display:flex;flex-direction:column;gap:2px;padding:13px 14px}
+.opt.who b{font-size:17px}
+.opt.who span{font-size:13.5px;color:var(--muted)}
+.fine{font-size:12.5px;color:var(--muted)}
+:root[lang="zh-Hant"]{--zh:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+@media (min-width:900px){ .opt.who::before{display:none} }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -508,6 +519,110 @@ const store = {
   get(){ try{ return JSON.parse(localStorage.getItem("viqibu")||"{}"); }catch(e){ return this.mem||{}; } },
   set(v){ this.mem=v; try{ localStorage.setItem("viqibu", JSON.stringify(v)); }catch(e){} }
 };
+function setCfg(k,v){ const st=store.get(); st.cfg=st.cfg||{}; st.cfg[k]=v; store.set(st); }
+
+/* ============ 简繁切换 ============
+   课文和界面都用简体写。繁体模式下，页面上出现的中文在显示前按下面的表转换，课程数据和答题判断不受影响。
+   表由 tools/build_zh_tw.py 用 OpenCC 生成：c 是逐字对照，x 是逐字转会出错、需要整词替换的词。
+   改了任何中文（加课、改文案）之后要重新运行那个脚本。 */
+/* ZH-T:BEGIN */
+const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個为為么麼乌烏乐樂习習书書买買于於亲親仅僅从從价價优優会會伞傘传傳体體余餘侧側儿兒关關兴興内內册冊写寫冲衝况況准準几幾别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將属屬岘峴币幣师師带帶帮幫干幹并並应應开開异異张張强強当當录錄径徑忆憶态態户戶托託扩擴扫掃扬揚护護报報拨撥换換据據数數断斷无無旧舊时時显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電盘盤着著码碼础礎确確礼禮种種称稱稳穩签籤简簡粤粵粮糧红紅约約线線练練组組绍紹经經结結给給络絡统統继繼续續绿綠缓緩网網肤膚脑腦脚腳脸臉腭顎节節苹蘋药藥营營蓝藍虚虛装裝见見视視览覽计計订訂认認让讓记記讲講许許设設访訪证證识識词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹账賬货貨质質购購贱賤贴貼贵貴费費资資车車转轉轮輪软軟轻輕载載辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀锐銳错錯键鍵长長门門闭閉问問间間阳陽险險随隨难難霉黴静靜韵韻页頁顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓马馬驾駕验驗鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","今日复习":"今日複習","先复习再学新课":"先複習再學新課","出入境与签证":"出入境與簽證","刮胡子":"刮鬍子","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","周末你做什么":"週末你做什麼","在这台设备上复制进度码":"在這台設備上複製進度碼","复习中":"複習中","复习安排":"複習安排","复制进度码":"複製進度碼","天回来复习":"天回來複習","宽松":"寬鬆","已复制":"已複製","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","摩托":"摩托","摩托车":"摩托車","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","染发":"染髮","没关系":"沒關係","没能自动复制":"沒能自動複製","理发":"理髮","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
+/* ZH-T:END */
+const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
+const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
+const zhHead={}; for(const k of zhWord.keys()) (zhHead[k[0]]=zhHead[k[0]]||[]).push(k);
+for(const k in zhHead) zhHead[k].sort((a,b)=>b.length-a.length);
+function zhRun(run){
+  const hit=zhWord.get(run); if(hit!==undefined) return hit;
+  let out="", i=0;
+  while(i<run.length){
+    const c=run[i], m=(zhHead[c]||[]).find(k=>run.startsWith(k,i));
+    if(m){ out+=zhWord.get(m); i+=m.length; } else { out+=zhChar.get(c)||c; i++; }
+  }
+  return out;
+}
+function toT(s){ return s.replace(/[\u4e00-\u9fff]+/g, zhRun); }
+function script(){
+  const c=(store.get().cfg||{}).script; if(c==="s"||c==="t") return c;
+  const ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];
+  const l=ls.find(x=>/^zh/i.test(x));
+  return l && /^zh-(tw|hk|mo|hant)/i.test(l) ? "t" : "s";
+}
+const zhSeen=new WeakMap(), zhAttrDone=new WeakSet();
+function zhNode(n){
+  if(n.nodeType===3){
+    const p=n.parentElement; if(!p || p.closest("[data-raw]")) return;
+    const v=n.nodeValue; if(zhSeen.get(n)===v) return;
+    const t=toT(v); zhSeen.set(n,t); if(t!==v) n.nodeValue=t;
+  }else if(n.nodeType===1){
+    if(n.closest("[data-raw]")) return;
+    for(const e of [n, ...n.querySelectorAll("[placeholder],[aria-label],[title]")]){
+      if(zhAttrDone.has(e)) continue; zhAttrDone.add(e);
+      for(const a of ["placeholder","aria-label","title"]) if(e.hasAttribute(a)) e.setAttribute(a, toT(e.getAttribute(a)));
+    }
+    const w=document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; const all=[];
+    while((t=w.nextNode())) all.push(t);
+    all.forEach(zhNode);
+  }
+}
+function zhStart(){
+  if(script()!=="t") return;
+  document.documentElement.lang="zh-Hant"; document.title=toT(document.title);
+  zhNode(document.body);
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="characterData") zhNode(m.target); else m.addedNodes.forEach(zhNode); } })
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function scriptToggle(){
+  const cur=script();
+  return h("div",{class:"seg",role:"group","aria-label":"文字"}, h("span",null,"文字"),
+    [["s","简体"],["t","繁體"]].map(([k,name])=>h("button",{class:"btn"+(k===cur?" pri":""),"data-raw":"","aria-pressed":String(k===cur),
+      onclick:()=>{ if(k===cur) return; setCfg("script",k); stats.ev("script-"+k); setTimeout(()=>location.reload(),150); }},name)));
+}
+
+/* ============ 匿名使用统计 ============
+   用 GoatCounter：不用 Cookie，不记录个人信息，只数“哪个事件发生了几次”。
+   STATS.goat 填 GoatCounter 的站点代号（xxx.goatcounter.com 里的 xxx）才会启用；留空时不统计，也不加载任何外部脚本。
+   自己的设备不想被算进去：打开一次 网址#nostats 即可（#stats 恢复）。 */
+const STATS={goat:""};
+const stats=(()=>{
+  const KEY="viqibu_st", queue=[], log=[]; let on=false, ready=false; const once={};
+  const read=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } };
+  const write=v=>{ try{ localStorage.setItem(KEY,JSON.stringify(v)); }catch(e){} };
+  const send=name=>{ try{ window.goatcounter.count({path:name,title:name,event:true}); }catch(e){} };
+  function ev(name, oncePerVisit){
+    if(oncePerVisit){ if(once[name]) return; once[name]=1; }
+    log.push(name); if(!on) return;
+    if(ready) send(name); else queue.push(name);
+  }
+  function init(){
+    const st=read();
+    if(location.hash==="#nostats") st.off=1; else if(location.hash==="#stats") delete st.off;
+    on=!!STATS.goat && !st.off && /^https?:$/.test(location.protocol);
+    /* 回访：距第一次打开过了几天。每台设备每天只记一次。 */
+    const day=t=>{ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); };
+    const now=Date.now(), today=day(now); if(!st.first) st.first=now;
+    if(st.last!==today){
+      st.last=today; const n=Math.round((today-day(st.first))/864e5);
+      ev("day-"+(n<=1?n:n<7?"2-6":n<14?"7-13":"14-plus"));
+    }
+    write(st);
+    if(!on) return;
+    const s=document.createElement("script"); s.async=true; s.src="https://gc.zgo.at/count.js";
+    s.dataset.goatcounter="https://"+STATS.goat+".goatcounter.com/count";
+    s.onload=()=>{ ready=true; queue.splice(0).forEach(send); };
+    document.head.append(s);
+  }
+  return {ev, init, log, on:()=>on};
+})();
+
+/* ============ 学习路线：按来越南的目的排好先学哪几课 ============ */
+const TRACKS={
+  trip:{name:"来越南旅游", sub:"点餐、砍价、打车、住店，出发前学完", ids:["greet","nums","shop","food","way","transport","hotel","bank","help"]},
+  live:{name:"在越南生活", sub:"接电话、取快递、充话费、租房、买菜", ids:["tones","greet","nums","calls","express","topup","orders","rent","market","bank","clinic","repair","chat"]},
+  biz:{name:"来做生意或上班", sub:"听懂报价、谈生意、办事、出入境", ids:["tones","greet","intro","nums","prices","biz","calls","work","express","border","hanviet"]}
+};
+function who(){ const w=(store.get().cfg||{}).who; return TRACKS[w]?w:null; }
+
 const TONE_MARKS = {"́":"sac","̀":"huyen","̉":"hoi","̃":"nga","̣":"nang"};
 function toneOf(s){ for(const c of s.normalize("NFD")) if(TONE_MARKS[c]) return TONE_MARKS[c]; return "ngang"; }
 function stripTone(s){ return s.normalize("NFD").replace(/[̣́̀̉̃]/g,"").normalize("NFC"); }
@@ -625,6 +740,7 @@ let activeRec=null;
 function recognize(item, btn, res){
   if(activeRec){ const same=activeRec.btn===btn; activeRec.stop(!same); if(same) return; }
   if(!SR) return;
+  stats.ev("use-check",true);
   try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
   let rec; try{ rec=new SR(); }catch(e){ return; }
   rec.lang="vi-VN"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
@@ -767,6 +883,7 @@ function fileFallback(item,res,why){
 }
 async function record(item, btn, res){
   if(recState){ recState.stop(); return; }
+  stats.ev("use-record",true);
   if(micBlocked || !navigator.mediaDevices || !window.MediaRecorder){ fileFallback(item,res,"这里不能直接用麦克风，改为录好后上传："); return; }
   let stream;
   try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
@@ -798,10 +915,23 @@ function home(){
   app.replaceChildren();
   app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), h("small",null,"已完成 "+cnt+" / "+LESSONS.length+" 课")));
   app.append(h("p",{class:"note"},"给中国人的零基础越南语课。先练声调和字母，再学日常会话。每个词都能听标准音、跟读、让手机校对你的发音。"));
+  const w=who(), track=w?TRACKS[w].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean):[];
+  if(w){
+    const n=track.filter(l=>done[l.id]).length, next=track.find(l=>!done[l.id]);
+    app.append(h("div",{class:"review on"},
+      h("div",{class:"t"}, h("b",null,"你的路线："+TRACKS[w].name+" ",h("span",{class:"score"},n+" / "+track.length+" 课")),
+        h("span",null, next?"下一课："+next.title+"。"+next.sub:"这条路线学完了。可以换一条，或在下面挑别的课。")),
+      next?h("button",{class:"btn pri",onclick:()=>lesson(next)},n?"继续学":"开始学"):null,
+      h("button",{class:"btn",onclick:welcome},"换路线")));
+  }else{
+    app.append(h("div",{class:"review"},
+      h("div",{class:"t"}, h("b",null,"不知道从哪一课开始？"), h("span",null,"说说你为什么学越南语，按你的情况排好先学哪几课。")),
+      h("button",{class:"btn pri",onclick:welcome},"选一条路线")));
+  }
   statusEl=h("div",{class:"status"}); app.append(statusEl);
   const seg=h("div",{class:"seg",role:"group","aria-label":"跟读校对难度"}, h("span",null,"跟读校对难度"),
     Object.keys(LEVELS).map(k=>h("button",{class:"btn"+(k===level()?" pri":""),"aria-pressed":String(k===level()),onclick:()=>{ const st=store.get(); st.cfg=st.cfg||{}; st.cfg.level=k; store.set(st); home(); }},LEVELS[k].name)));
-  app.append(seg);
+  app.append(seg, scriptToggle());
   app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"手机没有越南语语音。"),"安卓：设置 → 语言和输入法 → 文字转语音，安装越南语语音数据。苹果：设置 → 辅助功能 → 朗读内容 → 声音 → 越南语。电脑：用 Edge 浏览器打开本页，它自带越南语声音。"));
   const due=dueList(), total=Object.keys(st.rev||{}).length;
   app.append(h("div",{class:"review"+(due.length?" on":"")},
@@ -816,13 +946,34 @@ function home(){
     if(l.stage!==stage){ stage=l.stage; box=h("div",{class:"stage"},h("h3",null,stage)); app.append(box); }
     box.append(h("button",{class:"lesson"+(done[l.id]?" done":""),onclick:()=>lesson(l)},
       h("span",{class:"num"},done[l.id]?"✓":String(i+1)),
-      h("span",{class:"t"},h("b",null,l.title),h("span",null,l.sub+" · "+l.items.length+" 条")),
+      h("span",{class:"t"},h("b",null,l.title,track.includes(l)?h("span",{class:"tag"},"路线"):null),h("span",null,l.sub+" · "+l.items.length+" 条")),
       h("span",{class:"go","aria-hidden":"true"},"›")));
   });
   app.append(h("div",{class:"review"},
     h("div",{class:"t"}, h("b",null,"换设备学习"), h("span",null,"手机和电脑打开同一个网址就能用，但进度各存各的。用进度码可以把这台设备的进度搬过去。")),
     h("button",{class:"btn",onclick:transfer},"转移进度")));
+  if(stats.on()) app.append(h("p",{class:"fine"},"本页只做匿名的使用次数统计（比如哪一课被打开了多少次），不收集任何个人信息。"));
   renderStatus(); window.scrollTo(0,0);
+}
+/* ============ 第一次打开：说明这是什么，选一条路线 ============ */
+function welcome(){
+  const cfg=store.get().cfg||{}, vi=t=>h("span",{class:"vi",lang:"vi"},t);
+  const pick=k=>{ setCfg("who",k); stats.ev("who-"+k); home(); };
+  statusEl=null; app.replaceChildren();
+  if(cfg.who) app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
+  app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), scriptToggle()));
+  app.append(h("div",{class:"q"}, h("h2",null,"专门给中国人做的越南语课"),
+    h("ul",{class:"pts"},
+      h("li",null,h("b",null,"学的是明天就要用的话"),h("span",null,"快递员来电、菜市场砍价、跟房东谈租金。每一课是一个真实场景。")),
+      h("li",null,h("b",null,"手机听你读，指出哪里没读准"),h("span",null,"精确到哪个音节、哪个声调，还能看自己的声调曲线。")),
+      h("li",null,h("b",null,"很多词你其实已经会了"),h("span",null,vi("chú ý")," 是「注意」，",vi("đồng ý")," 是「同意」。越南语约六成词汇来自汉语，中国人学有捷径。"))),
+    h("p",{class:"fine"},"免费，不用下载，不用注册。学习进度存在这台手机上。")));
+  app.append(h("div",{class:"q"}, h("h2",null,"你为什么学越南语？"),
+    h("p",{class:"n",style:"color:var(--muted)"},"按你的情况排好先学哪几课，之后随时能换。"),
+    h("div",{class:"opts"}, Object.keys(TRACKS).map(k=>h("button",{class:"opt who"+(cfg.who===k?" right":""),onclick:()=>pick(k)},
+      h("b",null,TRACKS[k].name), h("span",null,TRACKS[k].sub+" · "+TRACKS[k].ids.length+" 课")))),
+    h("button",{class:"back",onclick:()=>pick("all")},"都不是，先看全部课程 ›")));
+  window.scrollTo(0,0);
 }
 function toneFig(k){
   const T=TONES[k], n=24; let d="";
@@ -833,6 +984,7 @@ function toneFig(k){
   fig.append(cap); fig.title=T.cmp; return fig;
 }
 function lesson(l){
+  stats.ev("open-"+l.id);
   app.replaceChildren();
   app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
   app.append(h("div",null,h("h2",null,l.title),h("p",{class:"n",style:"color:var(--muted)"},l.sub)));
@@ -901,13 +1053,14 @@ function quiz(l){
   runQuiz({qs:shuffle(l.items).slice(0,Math.min(6,l.items.length)), pool:l.items, back:()=>lesson(l), backLabel:"‹ 返回课程",
     end(right,total){
       const pass=right/total>=0.8;
-      if(pass){ const st=store.get(); st.done=st.done||{}; st.done[l.id]=true; store.set(st); seed(l); }
+      if(pass){ const st=store.get(); st.done=st.done||{}; if(!st.done[l.id]) stats.ev("done-"+l.id); st.done[l.id]=true; store.set(st); seed(l); }
       return h("div",{class:"q"}, h("h2",null,pass?"通过":"再练一练"), h("p",null,"答对 "+right+" / "+total+"。"+(pass?"这一课已标记为完成，里面的词明天起会出现在复习里。":"答对八成才算通过。答错的词已放进复习。")),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:home},"回到课程表"), h("button",{class:"btn",onclick:()=>quiz(l)},"重新测验")));
     }});
 }
 function review(){
   const due=dueList(); if(!due.length){ home(); return; }
+  stats.ev("review",true);
   runQuiz({qs:shuffle(due.slice(0,20)).map(k=>ALL[k]), pool:Object.values(ALL), back:home, backLabel:"‹ 全部课程",
     end(right,total){
       const left=dueList().length;
@@ -927,6 +1080,7 @@ function drillWords(){
   return its;
 }
 function drill(){
+  stats.ev("drill",true);
   const its=drillWords(), multi=it=>syllables(it.vi).length>1, pool=Object.values(ALL);
   const queue=[...shuffle(its).map(it=>({it,type:"listen"})), ...shuffle(its).map(it=>({it,type:multi(it)?"build":"pick"}))];
   const total=queue.length; let first=0, cleared=0, retries=0;
@@ -1017,7 +1171,10 @@ function transfer(){
         const clean={done:{},rev:{},sd:{}};
         for(const l of LESSONS){ if(v.done&&v.done[l.id]) clean.done[l.id]=true; if(v.sd&&v.sd[l.id]) clean.sd[l.id]=1; }
         for(const k in (v.rev||{})) if(ALL[k]){ const e=v.rev[k]; clean.rev[k]={lvl:Math.max(0,Math.min(5,e.lvl|0)),due:Number(e.due)||Date.now()}; }
-        if(v.cfg&&LEVELS[v.cfg.level]) clean.cfg={level:v.cfg.level};
+        const keep=store.get().cfg||{}; clean.cfg={};
+        if(v.cfg&&LEVELS[v.cfg.level]) clean.cfg.level=v.cfg.level;
+        if(v.cfg&&(TRACKS[v.cfg.who]||v.cfg.who==="all")) clean.cfg.who=v.cfg.who; else if(keep.who) clean.cfg.who=keep.who;
+        if(keep.script) clean.cfg.script=keep.script;
         store.set(clean); msg2.textContent="导入成功：已完成 "+Object.keys(clean.done).length+" 课，复习中 "+Object.keys(clean.rev).length+" 条。";
       }catch(e){ msg2.textContent="这串进度码不完整或不对，请重新复制整段再试。"; }
     }},"导入进度")), msg2));
@@ -1032,7 +1189,9 @@ document.addEventListener("keydown",e=>{
     if(n){ e.preventDefault(); n.click(); }
   }
 });
-home();
+/* 启动：新用户先看欢迎页选路线；已经有学习记录的老用户直接进课程表。 */
+stats.init(); zhStart();
+{ const st=store.get(); if(!(st.cfg||{}).who && !Object.keys(st.done||{}).length) welcome(); else home(); }
 </script>
 </body>
 </html>
