@@ -101,11 +101,15 @@ audio{width:100%;height:36px}
 .tonechart svg{width:100%;height:48px}
 .tonechart figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
 .tonechart figcaption b{font-family:var(--vi);color:var(--ink);font-size:15px;display:block}
+.help{position:fixed;left:12px;right:12px;bottom:12px;max-width:616px;margin:0 auto;background:var(--surface);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-height:70%;overflow:auto}
+.help a{color:var(--accent);font-family:var(--vi);font-weight:600}
+.help .btn{align-self:flex-start}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div id="ttsHelp" class="help" hidden></div>
 <input type="file" id="filePick" accept="audio/*,video/*" hidden>
 
 <script>
@@ -344,6 +348,18 @@ function ttsState(){
   if(!("speechSynthesis" in window)) return "no";
   return tts.voices.length ? "no" : "maybe";
 }
+function hideHelp(){ const b=$("#ttsHelp"); if(b) b.hidden=true; }
+function showHelp(text){
+  const b=$("#ttsHelp"); if(!b) return;
+  b.replaceChildren(
+    h("b",null,"没有声音？"),
+    h("div",null,"这台手机多半没装越南语语音。先确认媒体音量已开、没开静音，然后："),
+    h("div",null,"安卓：设置 → 搜索「文字转语音」→ 首选引擎选 Google 语音服务 → 安装语音数据 → 越南语。华为、小米等国行手机需要先装「Google 语音服务」。"),
+    h("div",null,"苹果：设置 → 辅助功能 → 朗读内容 → 声音 → 越南语，下载一个声音。"),
+    h("div",null,"装好之前，可以先在谷歌翻译里听这个词：",h("a",{href:"https://translate.google.com/?sl=vi&tl=zh-CN&op=translate&text="+encodeURIComponent(text),target:"_blank",rel:"noopener"},text)),
+    h("button",{class:"btn",onclick:hideHelp},"知道了"));
+  b.hidden=false;
+}
 function speak(text, slow){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
@@ -352,8 +368,11 @@ function speak(text, slow){
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "vi-VN"; if(tts.voice) u.voice = tts.voice;
       u.rate = slow ? 0.55 : 0.9;
+      let started=false; u.onstart=()=>{ started=true; hideHelp(); };
+      u.onerror=()=>{ if(!started) showHelp(text); };
       speechSynthesis.speak(u);
-    }catch(e){}
+      setTimeout(()=>{ if(!started) showHelp(text); }, 2500);
+    }catch(e){ showHelp(text); }
   }else if(tts.claude){
     tts.claude.speak(text, {language:"vi", rate: slow?0.7:1}).catch(()=>{});
   }
