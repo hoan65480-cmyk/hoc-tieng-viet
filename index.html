@@ -325,6 +325,7 @@ function syllables(s){
     .flatMap(w => DIGITS[w] ? DIGITS[w].split(" ") : [w]);
 }
 
+let statusEl=null, srBlocked=false, micBlocked=false;
 /* ============ 听：朗读 ============ */
 const tts = {voice:null, voices:[], claude:null};
 function loadVoices(){
@@ -360,7 +361,6 @@ function speak(text, slow){
 
 /* ============ 校对一：语音识别 ============ */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let srBlocked = false;
 function compare(target, heard){
   const T = syllables(target), H = syllables(heard);
   const cost = (a,b)=> a===b?0 : stripTone(a)===stripTone(b)?0.4 : stripAll(a)===stripAll(b)?0.6 : 1;
@@ -512,7 +512,7 @@ async function analyzeBlob(blob, item, res){
   res.append(h("div",{class:"n"},"曲线由手机自动测出，喉音重、环境吵时会不准，仅作参考。"));
   drawContour(cv,c,key);
 }
-let recState=null, micBlocked=false, pickTarget=null;
+let recState=null, pickTarget=null;
 function askFile(item,res){ pickTarget={item,res}; const f=$("#filePick"); f.value=""; f.click(); }
 $("#filePick").addEventListener("change",e=>{ const f=e.target.files[0]; if(f&&pickTarget) analyzeBlob(f,pickTarget.item,pickTarget.res); });
 function fileFallback(item,res,why){
@@ -538,7 +538,7 @@ async function record(item, btn, res){
 }
 
 /* ============ 界面 ============ */
-const app=$("#app"); let statusEl=null;
+const app=$("#app");
 function renderStatus(){
   if(!statusEl) return;
   const t=ttsState(), sr=!!SR && !srBlocked;
