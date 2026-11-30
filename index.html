@@ -583,7 +583,7 @@ function scriptToggle(){
    用 GoatCounter：不用 Cookie，不记录个人信息，只数“哪个事件发生了几次”。
    STATS.goat 填 GoatCounter 的站点代号（xxx.goatcounter.com 里的 xxx）才会启用；留空时不统计，也不加载任何外部脚本。
    自己的设备不想被算进去：打开一次 网址#nostats 即可（#stats 恢复）。 */
-const STATS={goat:""};
+const STATS={goat:"hoctiengviet"};
 const stats=(()=>{
   const KEY="viqibu_st", queue=[], log=[]; let on=false, ready=false; const once={};
   const read=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } };
