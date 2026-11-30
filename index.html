@@ -594,24 +594,46 @@ function showCompare(res, item, heardAlts){
   for(const t of tips.slice(0,4)) res.append(h("div",null,t));
   res.hidden=false;
 }
+let activeRec=null;
 function recognize(item, btn, res){
+  if(activeRec){ const same=activeRec.btn===btn; activeRec.stop(!same); if(same) return; }
   if(!SR) return;
+  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
   let rec; try{ rec=new SR(); }catch(e){ return; }
-  rec.lang="vi-VN"; rec.interimResults=false; rec.maxAlternatives=5;
-  const label=btn.textContent; let got=false;
-  btn.textContent="正在听，请读…"; btn.classList.add("rec"); btn.disabled=true;
-  const done=()=>{ btn.textContent=label; btn.classList.remove("rec"); btn.disabled=false; };
-  rec.onresult=e=>{ got=true; const alts=[]; for(const a of e.results[0]) alts.push(a.transcript); showCompare(res,item,alts); };
-  rec.onerror=e=>{
-    got=true; res.replaceChildren(); res.hidden=false;
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+  rec.lang="vi-VN"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
+  const label=btn.textContent; let alts=[], lastText="", err=null, ended=false, quiet=null, hard=null, kill=null, silent=false;
+  btn.textContent="正在听… 读完点这里结束"; btn.classList.add("rec");
+  function done(){
+    if(ended) return; ended=true;
+    clearTimeout(quiet); clearTimeout(hard); clearTimeout(kill);
+    if(activeRec && activeRec.rec===rec) activeRec=null;
+    btn.textContent=label; btn.classList.remove("rec");
+    if(silent) return;
+    if(alts.length || lastText){ showCompare(res,item,alts.length?alts:[lastText]); return; }
+    res.replaceChildren(); res.hidden=false;
+    if(err==="not-allowed"||err==="service-not-allowed"){
       srBlocked=true; renderStatus();
-      res.append(h("div",null,"这里用不了麦克风识别（页面被嵌在别的应用里，或没给麦克风权限）。请改用「录音看声调」，或把本页放到自己的网址后用手机浏览器打开。"));
-    }else if(e.error==="no-speech"){ res.append(h("div",null,"没听到声音，靠近手机再读一次。")); }
-    else if(e.error==="network"){ res.append(h("div",null,"识别服务连不上。安卓 Chrome 的识别要访问谷歌服务，请检查网络，或改用「录音看声调」。")); }
-    else res.append(h("div",null,"识别失败（"+e.error+"），请再试一次。"));
+      res.append(h("div",null,"这里用不了麦克风识别。苹果手机请到 设置 → Safari → 麦克风 改成「允许」，并在 设置 → 通用 → 键盘 里打开「启用听写」。也可以改用「录音看声调」。"));
+    }else if(err==="network"){ res.append(h("div",null,"识别服务连不上，请检查网络后再试，或改用「录音看声调」。")); }
+    else res.append(h("div",null,"没听清。点一下按钮后马上读，读完再点一次结束。"));
+  }
+  function stop(quietly){
+    if(quietly) silent=true;
+    try{ rec.stop(); }catch(e){}
+    clearTimeout(kill);
+    kill=setTimeout(()=>{ try{ rec.abort(); }catch(e){} done(); }, quietly?0:1500);
+  }
+  rec.onresult=e=>{
+    const rs=Array.from(e.results);
+    lastText=rs.map(r=>r[0].transcript).join(" ").trim();
+    const last=rs[rs.length-1];
+    if(last.isFinal) alts = rs.length===1 ? Array.from(last).map(a=>a.transcript) : [lastText];
+    clearTimeout(quiet); quiet=setTimeout(()=>stop(false), last.isFinal?300:1600);
   };
-  rec.onend=()=>{ done(); if(!got){ res.replaceChildren(h("div",null,"没听清，再读一次。")); res.hidden=false; } };
+  rec.onerror=e=>{ if(e.error!=="aborted" && e.error!=="no-speech") err=e.error; };
+  rec.onend=done;
+  activeRec={rec,btn,stop};
+  hard=setTimeout(()=>stop(false),9000);
   try{ rec.start(); }catch(e){ done(); }
 }
 
