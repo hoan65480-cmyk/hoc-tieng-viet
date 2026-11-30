@@ -65,6 +65,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 .review .t{flex:1;min-width:200px;display:flex;flex-direction:column}
 .review .t span{font-size:13.5px;color:var(--muted)}
 .review .t b .score{color:var(--accent);font-size:16px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;align-items:center}
+.tiles.slot{border:1px dashed var(--muted);border-radius:10px;padding:8px}
+.tile{font-family:var(--vi);font-size:18px;font-weight:600;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 13px;min-height:40px}
+.opt.vi{font-family:var(--vi);font-size:18px;font-weight:600}
+.okmsg{color:var(--good);font-weight:700}
+.badmsg{color:var(--bad);font-weight:700}
 .back{align-self:flex-start;background:none;border:none;padding:6px 0;color:var(--accent);font-weight:600}
 .intro{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .intro table{border-collapse:collapse;width:100%;font-size:14px}
@@ -750,6 +756,9 @@ function home(){
     h("div",{class:"t"}, h("b",null,due.length?"今日复习：":"今日复习", due.length?h("span",{class:"score"},due.length+" 条到期"):null),
       h("span",null, due.length?"先复习再学新课。每轮最多 20 条。":total?"现在没有到期的词，已安排 "+total+" 条在之后几天回来。":"通过课后测验后，学过的词会隔 1、3、7、14、30 天回来复习；答错和读不准的词当天就会出现。")),
     due.length?h("button",{class:"btn pri",onclick:review},"开始复习"):null));
+  app.append(h("div",{class:"review"},
+    h("div",{class:"t"}, h("b",null,"强化记忆"), h("span",null,"每组 8 个词，先只听声音选意思，再看中文回忆越南语或把句子拼出来。答错的词会在本组里反复出现，直到全部答对。")),
+    h("button",{class:"btn pri",onclick:drill},"开始强化")));
   let stage=null, box=null;
   LESSONS.forEach((l,i)=>{
     if(l.stage!==stage){ stage=l.stage; box=h("div",{class:"stage"},h("h3",null,stage)); app.append(box); }
@@ -850,6 +859,83 @@ function review(){
       return h("div",{class:"q"}, h("h2",null,"这一轮复习完了"), h("p",null,"答对 "+right+" / "+total+"。答对的词会隔更久再出现，答错的留在今天。"+(left?"还有 "+left+" 条到期。":"今天到期的都复习完了。")),
         h("div",{class:"btns"}, left?h("button",{class:"btn pri",onclick:review},"再来一轮"):null, h("button",{class:"btn",onclick:home},"回到课程表")));
     }});
+}
+/* ============ 强化记忆：听辨 + 回忆 + 拼句，错了重来直到全对 ============ */
+function drillWords(){
+  const st=store.get(), r=st.rev||{};
+  const ks=shuffle(Object.keys(r).filter(k=>ALL[k])).sort((a,b)=>r[a].lvl-r[b].lvl);
+  const its=ks.slice(0,8).map(k=>ALL[k]);
+  if(its.length<8){
+    const done=st.done||{}, l=LESSONS.find(x=>!done[x.id])||LESSONS[0];
+    for(const it of shuffle(l.items)){ if(its.length>=8) break; if(!its.includes(it)) its.push(it); }
+  }
+  return its;
+}
+function drill(){
+  const its=drillWords(), multi=it=>syllables(it.vi).length>1, pool=Object.values(ALL);
+  const queue=[...shuffle(its).map(it=>({it,type:"listen"})), ...shuffle(its).map(it=>({it,type:multi(it)?"build":"pick"}))];
+  const total=queue.length; let first=0, cleared=0, retries=0;
+  function distract(q,key){
+    return shuffle(pool.filter(x=>x.vi!==q.it.vi && x.zh!==q.it.zh && multi(x)===multi(q.it)))
+      .filter((x,k,a)=>a.findIndex(y=>y[key]===x[key])===k).slice(0,3);
+  }
+  function step(){
+    app.replaceChildren();
+    app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
+    if(!queue.length){
+      app.append(h("div",{class:"q"}, h("h2",null,"这一组强化完了"),
+        h("p",null,"共 "+its.length+" 个词，每个练了听辨和回忆两种题。第一次就答对 "+first+" / "+total+" 题"+(retries?"，答错后重练了 "+retries+" 次，最后全部答对。":"。")),
+        h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:drill},"再来一组"), h("button",{class:"btn",onclick:home},"回到课程表"))));
+      window.scrollTo(0,0); return;
+    }
+    const q=queue.shift(), it=q.it;
+    const reveal=h("div",{class:"res",hidden:""}), nextBtn=h("button",{class:"btn pri",hidden:"",onclick:step},"继续");
+    function finish(ok){
+      if(!q.retry && ok) first++;
+      if(ok) cleared++; else { retries++; mark(it.vi,false); queue.splice(Math.min(queue.length,3),0,{it,type:q.type,retry:true}); }
+      reveal.replaceChildren(h("div",{class:ok?"okmsg":"badmsg"},ok?"对了":"错了，这个词过一会儿再出现"),
+        h("div",{class:"w",lang:"vi"},it.vi), h("div",null,it.zh), it.note?h("div",{class:"n"},it.note):null,
+        h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(it.vi)},"听"),h("button",{class:"btn",onclick:()=>speak(it.vi,true)},"慢速")));
+      reveal.hidden=false; nextBtn.hidden=false;
+      if(q.type!=="listen") speak(it.vi);
+    }
+    const card=h("div",{class:"q"});
+    const head=t=>h("div",{class:"n",style:"color:var(--muted)"},"已完成 "+cleared+" / "+total+" · "+t+(q.retry?" · 重练":""));
+    function choices(list,key,cls){
+      let answered=false;
+      const box=h("div",{class:"opts"}, list.map(o=>h("button",{class:"opt"+(cls?" "+cls:""),onclick:e=>{
+        if(answered) return; answered=true;
+        if(o===it) e.currentTarget.classList.add("right");
+        else{ e.currentTarget.classList.add("wrong"); [...box.children][list.indexOf(it)].classList.add("right"); }
+        finish(o===it);
+      }},o[key])));
+      return box;
+    }
+    if(q.type==="listen"){
+      card.append(head("听音选意思"), h("div",{class:"btns"},h("button",{class:"btn pri",onclick:()=>speak(it.vi)},"再听一次"),h("button",{class:"btn",onclick:()=>speak(it.vi,true)},"慢速")),
+        choices(shuffle([it,...distract(q,"zh")]),"zh"));
+      speak(it.vi);
+    }else if(q.type==="pick"){
+      card.append(head("选出对应的越南语"), h("div",{class:"w"},it.zh), choices(shuffle([it,...distract(q,"vi")]),"vi","vi"));
+    }else{
+      const target=syllables(it.vi), extra=shuffle(pool.flatMap(x=>syllables(x.vi)).filter(s=>!target.includes(s))).filter((s,k,a)=>a.indexOf(s)===k).slice(0,2);
+      const ans=h("div",{class:"tiles slot"}), bank=h("div",{class:"tiles"}); let locked=false;
+      const check=h("button",{class:"btn pri",onclick:()=>{
+        if(locked) return; locked=true; check.hidden=true;
+        const got=[...ans.children].map(c=>c.textContent);
+        finish(got.length===target.length && got.every((s,k)=>s===target[k]));
+      }},"检查");
+      for(const s of shuffle([...target,...extra])){
+        const b=h("button",{class:"tile",onclick:()=>{ if(locked) return; (b.parentNode===bank?ans:bank).append(b); }},s);
+        bank.append(b);
+      }
+      card.append(head("按顺序点出这句话"), h("div",{class:"w"},it.zh), ans, bank, check);
+    }
+    card.append(reveal,nextBtn);
+    app.append(h("div",{class:"bar"},h("i",{style:"width:"+(100*cleared/total)+"%"})), card);
+    window.scrollTo(0,0);
+  }
+  step();
 }
 home();
 </script>
