@@ -141,6 +141,15 @@ audio{width:100%;height:36px}
 .opt.who b{font-size:17px}
 .opt.who span{font-size:13.5px;color:var(--muted)}
 .fine{font-size:12.5px;color:var(--muted)}
+.dlg{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:90%;align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:1px}
+.bub.me{align-self:flex-end;background:var(--accent-soft);border-color:transparent}
+.bub.on{outline:2px solid var(--accent)}
+.bub small{font-size:12px;color:var(--muted)}
+.bub .v{font-family:var(--vi);font-weight:600;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+.bub .z{font-size:13.5px;color:var(--muted)}
+.q .w.sm{font-size:21px}
+.wide{align-self:stretch;padding:12px}
 :root[lang="zh-Hant"]{--zh:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 @media (min-width:900px){ .opt.who::before{display:none} }
 [hidden]{display:none!important}
@@ -502,6 +511,45 @@ const LESSONS = [
   ]}
 ];
 
+/* ============ 情景对话 ============
+   键是课程 id。a 是对方的身份；lines 每行是 [谁, 越南语, 中文]，"a" 对方说，"me" 学习者说。
+   尽量用本课已经教过的句子，让对话成为这一课的演练。对方按习惯称学习者为 anh（先生）。 */
+const DIALOGS = {
+ greet:{scene:"在楼下碰到邻居", a:"邻居大姐", lines:[
+  ["a","Chào anh!","你好！"],["me","Chào chị!","你好！"],
+  ["a","Anh khỏe không?","你好吗？"],["me","Tôi khỏe, cảm ơn chị.","我很好，谢谢你。"],
+  ["a","Hẹn gặp lại nhé!","回头见！"],["me","Vâng, tạm biệt chị.","好的，再见。"]]},
+ food:{scene:"在粉店点餐", a:"服务员", lines:[
+  ["me","Em ơi! Cho tôi xem thực đơn.","服务员！给我看一下菜单。"],["a","Dạ, đây ạ. Anh dùng gì ạ?","好的，给您。您要点什么？"],
+  ["me","Cho tôi một bát phở bò, không cho rau mùi.","给我一碗牛肉粉，不放香菜。"],["a","Anh uống gì không ạ?","您喝点什么吗？"],
+  ["me","Một cốc cà phê sữa đá.","一杯冰奶咖啡。"],["a","Vâng, anh đợi một chút ạ.","好的，请稍等。"],
+  ["me","Em ơi, tính tiền nhé.","服务员，结账吧。"],["a","Của anh chín mươi nghìn ạ.","一共九万盾。"]]},
+ shop:{scene:"在市场砍价", a:"店主", lines:[
+  ["me","Cái này bao nhiêu tiền?","这个多少钱？"],["a","Ba trăm nghìn.","三十万盾。"],
+  ["me","Đắt quá! Bớt một chút được không?","太贵了！便宜一点行吗？"],["a","Hai trăm năm mươi nghìn nhé.","二十五万盾吧。"],
+  ["me","Hai trăm nghìn được không?","二十万行吗？"],["a","Thôi được, bán cho anh.","好吧，卖给你。"],
+  ["me","Tôi lấy cái này. Chuyển khoản được không?","我要这个。可以转账吗？"],["a","Được ạ.","可以。"]]},
+ way:{scene:"打车去机场", a:"司机", lines:[
+  ["me","Tôi muốn đi sân bay.","我要去机场。"],["a","Vâng. Anh đi sân bay Nội Bài ạ?","好的。是去内排机场吗？"],
+  ["me","Vâng. Mất bao lâu?","是的。要多久？"],["a","Khoảng bốn mươi phút ạ.","大约四十分钟。"],
+  ["me","Bao nhiêu tiền?","多少钱？"],["a","Ba trăm nghìn ạ.","三十万盾。"],
+  ["a","Đến sân bay rồi ạ.","到机场了。"],["me","Dừng ở đây. Cảm ơn anh.","停在这里。谢谢你。"]]},
+ hotel:{scene:"到酒店办入住", a:"前台", lines:[
+  ["me","Chào em. Tôi đã đặt phòng.","你好。我订了房。"],["a","Dạ, anh cho em xem hộ chiếu ạ.","好的，请出示一下护照。"],
+  ["me","Đây. Mật khẩu wifi là gì?","给。无线网密码是什么？"],["a","Mật khẩu ở trên thẻ phòng ạ. Chìa khóa của anh đây ạ.","密码在房卡上。这是您的钥匙。"],
+  ["me","Cảm ơn em. Cho tôi gửi hành lý được không?","谢谢。可以寄存一下行李吗？"],["a","Dạ được ạ.","可以的。"]]},
+ express:{scene:"快递员打电话让你下楼", a:"快递员", lines:[
+  ["a","A lô, anh có đơn hàng, xuống nhận nhé.","喂，你有个快递，下来收一下。"],["me","Vâng, tôi xuống ngay.","好的，我马上下来。"],
+  ["a","Em đang ở dưới nhà. Đơn này thu hộ hai trăm nghìn.","我在楼下了。这单代收二十万盾。"],["me","Cho tôi kiểm tra hàng trước.","让我先验一下货。"],
+  ["a","Vâng, anh kiểm tra đi.","好的，你看吧。"],["me","Được rồi. Chuyển khoản được không?","行了。可以转账吗？"],
+  ["a","Được ạ.","可以。"]]},
+ rent:{scene:"跟房东看房谈租金", a:"房东", lines:[
+  ["me","Chào chị. Tôi muốn thuê phòng.","你好。我想租房间。"],["a","Phòng này bốn triệu một tháng.","这间一个月四百万盾。"],
+  ["me","Có bao gồm điện nước không?","包水电吗？"],["a","Không, tiền điện nước tính riêng.","不包，水电费另算。"],
+  ["me","Tiền đặt cọc bao nhiêu?","押金多少？"],["a","Đặt cọc một tháng.","押一个月。"],
+  ["me","Khi nào có thể chuyển vào?","什么时候可以搬进来？"],["a","Ngày mai chuyển vào được.","明天就能搬进来。"]]}
+};
+
 /* ============ 小工具 ============ */
 const $ = s => document.querySelector(s);
 function h(tag, attrs, ...kids){
@@ -526,7 +574,7 @@ function setCfg(k,v){ const st=store.get(); st.cfg=st.cfg||{}; st.cfg[k]=v; stor
    表由 tools/build_zh_tw.py 用 OpenCC 生成：c 是逐字对照，x 是逐字转会出错、需要整词替换的词。
    改了任何中文（加课、改文案）之后要重新运行那个脚本。 */
 /* ZH-T:BEGIN */
-const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個为為么麼乌烏乐樂习習书書买買于於亲親仅僅从從价價优優会會伞傘传傳体體余餘侧側儿兒关關兴興内內册冊写寫冲衝况況准準几幾别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將属屬岘峴币幣师師带帶帮幫干幹并並应應开開异異张張强強当當录錄径徑忆憶态態户戶托託扩擴扫掃扬揚护護报報拨撥换換据據数數断斷无無旧舊时時显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電盘盤着著码碼础礎确確礼禮种種称稱稳穩签籤简簡粤粵粮糧红紅约約线線练練组組绍紹经經结結给給络絡统統继繼续續绿綠缓緩网網肤膚脑腦脚腳脸臉腭顎节節苹蘋药藥营營蓝藍虚虛装裝见見视視览覽计計订訂认認让讓记記讲講许許设設访訪证證识識词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹账賬货貨质質购購贱賤贴貼贵貴费費资資车車转轉轮輪软軟轻輕载載辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀锐銳错錯键鍵长長门門闭閉问問间間阳陽险險随隨难難霉黴静靜韵韻页頁顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓马馬驾駕验驗鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","今日复习":"今日複習","先复习再学新课":"先複習再學新課","出入境与签证":"出入境與簽證","刮胡子":"刮鬍子","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","周末你做什么":"週末你做什麼","在这台设备上复制进度码":"在這台設備上複製進度碼","复习中":"複習中","复习安排":"複習安排","复制进度码":"複製進度碼","天回来复习":"天回來複習","宽松":"寬鬆","已复制":"已複製","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","摩托":"摩托","摩托车":"摩托車","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","染发":"染髮","没关系":"沒關係","没能自动复制":"沒能自動複製","理发":"理髮","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
+const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個为為么麼乌烏乐樂习習书書买買于於亲親仅僅从從价價优優会會伞傘传傳体體余餘侧側儿兒关關兴興内內册冊写寫冲衝况況准準几幾击擊刚剛别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將尽盡属屬岘峴币幣师師带帶帮幫干幹并並应應开開异異张張强強当當录錄径徑忆憶态態惯慣户戶托託扩擴扫掃扬揚护護报報拦攔拨撥换換据據数數断斷无無旧舊时時显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電盘盤着著码碼础礎确確礼禮种種称稱稳穩签籤简簡粤粵粮糧红紅约約线線练練组組绍紹经經结結给給络絡统統继繼续續绿綠缓緩网網肤膚脑腦脚腳脸臉腭顎节節苹蘋范範药藥营營蓝藍虚虛装裝见見视視览覽计計订訂认認让讓记記讲講许許设設访訪证證评評识識词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹账賬货貨质質购購贱賤贴貼贵貴费費资資车車转轉轮輪软軟轻輕载載辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀锐銳错錯键鍵长長门門闭閉问問间間队隊阳陽际際险險随隨难難霉黴静靜韵韻页頁顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓马馬驾駕验驗鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","今日复习":"今日複習","先复习再学新课":"先複習再學新課","先花半分钟试一句":"先花半分鐘試一句","出入境与签证":"出入境與簽證","刮胡子":"刮鬍子","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","周末你做什么":"週末你做什麼","在这台设备上复制进度码":"在這台設備上複製進度碼","复习中":"複習中","复习安排":"複習安排","复制进度码":"複製進度碼","大约四十分钟":"大約四十分鐘","天回来复习":"天回來複習","宽松":"寬鬆","尽量用本课已经教过的句子":"儘量用本課已經教過的句子","已复制":"已複製","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","摩托":"摩托","摩托车":"摩托車","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","染发":"染髮","没关系":"沒關係","没能自动复制":"沒能自動複製","理发":"理髮","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","让人第一分钟就体验到发音校对":"讓人第一分鐘就體驗到發音校對","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
 /* ZH-T:END */
 const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
 const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
@@ -682,6 +730,27 @@ function speak(text, slow){
     }catch(e){ showHelp(text); }
   }else if(tts.claude){
     tts.claude.speak(text, {language:"vi", rate: slow?0.7:1}).catch(()=>{});
+  }
+}
+/* 连续朗读一段对话。所有句子在同一次点击里排进朗读队列，手机不会因为“不是用户操作”而拦截。 */
+function speakSeq(lines, onLine){
+  const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
+  if(native){
+    try{
+      speechSynthesis.cancel(); try{ speechSynthesis.resume(); }catch(e){}
+      let started=false;
+      lines.forEach((ln,i)=>{
+        const u=new SpeechSynthesisUtterance(ln.vi); u.lang="vi-VN"; if(tts.voice) u.voice=tts.voice;
+        u.rate=0.85; u.pitch=ln.who==="a"?0.85:1.1;
+        u.onstart=()=>{ started=true; hideHelp(); onLine(i); };
+        u.onend=()=>{ if(i===lines.length-1) onLine(-1); };
+        u.onerror=()=>{ if(!started) showHelp(lines[0].vi); onLine(-1); };
+        speechSynthesis.speak(u);
+      });
+      setTimeout(()=>{ if(!started) showHelp(lines[0].vi); }, 2500);
+    }catch(e){ showHelp(lines[0].vi); }
+  }else if(tts.claude){
+    (async()=>{ for(let i=0;i<lines.length;i++){ onLine(i); try{ await tts.claude.speak(lines[i].vi,{language:"vi",rate:0.9}); }catch(e){ break; } } onLine(-1); })();
   }
 }
 
@@ -946,7 +1015,7 @@ function home(){
     if(l.stage!==stage){ stage=l.stage; box=h("div",{class:"stage"},h("h3",null,stage)); app.append(box); }
     box.append(h("button",{class:"lesson"+(done[l.id]?" done":""),onclick:()=>lesson(l)},
       h("span",{class:"num"},done[l.id]?"✓":String(i+1)),
-      h("span",{class:"t"},h("b",null,l.title,track.includes(l)?h("span",{class:"tag"},"路线"):null),h("span",null,l.sub+" · "+l.items.length+" 条")),
+      h("span",{class:"t"},h("b",null,l.title,track.includes(l)?h("span",{class:"tag"},"路线"):null,DIALOGS[l.id]?h("span",{class:"tag"},"对话"):null),h("span",null,l.sub+" · "+l.items.length+" 条")),
       h("span",{class:"go","aria-hidden":"true"},"›")));
   });
   app.append(h("div",{class:"review"},
@@ -958,7 +1027,7 @@ function home(){
 /* ============ 第一次打开：说明这是什么，选一条路线 ============ */
 function welcome(){
   const cfg=store.get().cfg||{}, vi=t=>h("span",{class:"vi",lang:"vi"},t);
-  const pick=k=>{ setCfg("who",k); stats.ev("who-"+k); home(); };
+  const pick=k=>{ setCfg("who",k); stats.ev("who-"+k); if(k==="all"||cfg.who) home(); else trial(k); };
   statusEl=null; app.replaceChildren();
   if(cfg.who) app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
   app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), scriptToggle()));
@@ -990,6 +1059,17 @@ function lesson(l){
   app.append(h("div",null,h("h2",null,l.title),h("p",{class:"n",style:"color:var(--muted)"},l.sub)));
   app.append(h("div",{class:"intro",html:l.intro}));
   const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
+  const D=dialogOf(l);
+  if(D){
+    const bubs=D.lines.map(ln=>bubble(D,ln));
+    app.append(h("div",{class:"q"},
+      h("div",null,h("h2",null,"情景对话"),h("p",{class:"n",style:"color:var(--muted)"},D.scene+"。先听一遍，再开始演练：手机扮演"+D.a+"，轮到你时开口说，手机来校对。")),
+      h("div",{class:"dlg"},bubs),
+      h("div",{class:"btns"},
+        h("button",{class:"btn",onclick:()=>{ stats.ev("dlg-listen",true); speakSeq(D.lines,i=>bubs.forEach((b,k)=>b.classList.toggle("on",k===i))); }},"听整段"),
+        h("button",{class:"btn pri",onclick:()=>rehearse(l)},"开始演练")),
+      h("p",{class:"fine"},"对方称呼你用的是 anh（对男性）。你是女性的话，实际听到的会是 chị，其余不变。")));
+  }
   const list=h("div",{class:"items"}); app.append(list);
   for(const it of l.items){
     const res=h("div",{class:"res",hidden:""});
@@ -1002,11 +1082,73 @@ function lesson(l){
   app.append(h("button",{class:"btn pri",style:"align-self:stretch;padding:12px",onclick:()=>quiz(l)},"学完了，做小测验"));
   window.scrollTo(0,0);
 }
+/* ============ 情景对话：展示与演练 ============ */
+function dialogOf(l){ const d=DIALOGS[l.id]; return d?{scene:d.scene,a:d.a,lines:d.lines.map(([who,vi,zh])=>({who,vi,zh}))}:null; }
+function bubble(D,ln){
+  return h("div",{class:"bub"+(ln.who==="me"?" me":"")}, h("small",null,ln.who==="me"?"你":D.a), h("span",{class:"v",lang:"vi"},ln.vi), h("span",{class:"z"},ln.zh));
+}
+function rehearse(l){
+  const D=dialogOf(l), n=D.lines.length; let i=0;
+  stats.ev("dlg-"+l.id);
+  function step(){
+    try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+    app.replaceChildren();
+    app.append(h("button",{class:"back",onclick:()=>lesson(l)},"‹ 返回课程"));
+    app.append(h("div",null,h("h2",null,"演练："+D.scene),h("p",{class:"n",style:"color:var(--muted)"},"手机扮演"+D.a+"。")));
+    app.append(h("div",{class:"bar"},h("i",{style:"width:"+(100*i/n)+"%"})));
+    if(i) app.append(h("div",{class:"dlg"},D.lines.slice(0,i).map(ln=>bubble(D,ln))));
+    let card;
+    if(i>=n){
+      stats.ev("dlg-done-"+l.id);
+      card=h("div",{class:"q"}, h("h2",null,"这段对话你说完了"),
+        h("p",null,"刚才每一句都是你自己开口说的。想更熟就再来一遍，或者回去把这一课的词句练完。"),
+        h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>lesson(l)},"回到这一课"), h("button",{class:"btn",onclick:()=>rehearse(l)},"再来一遍")));
+    }else{
+      const ln=D.lines[i], last=i===n-1, next=h("button",{class:"btn pri",onclick:()=>{ i++; step(); }}, last?"完成":ln.who==="a"?"轮到我了":"下一句");
+      if(ln.who==="a"){
+        card=h("div",{class:"q"}, h("div",{class:"n",style:"color:var(--muted)"},D.a+"说："),
+          h("div",{class:"w sm",lang:"vi"},ln.vi), h("div",null,ln.zh),
+          h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(ln.vi)},"再听一次"), h("button",{class:"btn",onclick:()=>speak(ln.vi,true)},"慢速")), next);
+        speak(ln.vi);
+      }else{
+        const res=h("div",{class:"res",hidden:""}), canSR=!!SR && !srBlocked;
+        card=h("div",{class:"q"}, h("div",{class:"n",style:"color:var(--muted)"},"轮到你说："+ln.zh),
+          h("div",{class:"w sm",lang:"vi"},ln.vi),
+          h("div",{class:"btns"},
+            h("button",{class:"btn pri",onclick:e=>canSR?recognize(ln,e.currentTarget,res):record(ln,e.currentTarget,res)},canSR?"我来说，让手机听":"我来说，录下来看声调"),
+            h("button",{class:"btn",onclick:()=>speak(ln.vi)},"听示范"), h("button",{class:"btn",onclick:()=>speak(ln.vi,true)},"慢速")),
+          res, next);
+      }
+    }
+    app.append(card);
+    if(i) card.scrollIntoView({block:"center"}); else window.scrollTo(0,0);
+  }
+  step();
+}
+/* ============ 选完路线后：先试一句，让人第一分钟就体验到发音校对 ============ */
+function trial(k){
+  const first=TRACKS[k].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean)[0], canSR=!!SR && !srBlocked;
+  const it=canSR ? {vi:"Cảm ơn",zh:"谢谢",note:"汉字是「感恩」。你看，这个词你本来就认识。"}
+                 : {vi:"phở",zh:"越南粉",note:"声调是问声：先降再略回升，像普通话三声。很多人读成「佛」。"};
+  stats.ev("trial");
+  const res=h("div",{class:"res",hidden:""});
+  statusEl=null; app.replaceChildren();
+  app.append(h("div",{class:"top"}, h("h1",null,"越南语起步")));
+  app.append(h("div",{class:"q"}, h("div",null,h("h2",null,"先花半分钟试一句"),h("p",{class:"n",style:"color:var(--muted)"},"听一遍，然后开口读，看看手机怎么评价你的发音。")),
+    h("div",{class:"w",lang:"vi"},it.vi), h("div",null,it.zh), h("div",{class:"n",style:"color:var(--muted)"},it.note),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(it.vi)},"听"), h("button",{class:"btn",onclick:()=>speak(it.vi,true)},"慢速"),
+      h("button",{class:"btn pri",onclick:e=>{ stats.ev("trial-try",true); canSR?recognize(it,e.currentTarget,res):record(it,e.currentTarget,res); }},canSR?"我来读，让手机听":"我来读，录下来看声调")),
+    res));
+  app.append(h("button",{class:"btn pri wide",onclick:()=>lesson(first)},"开始第一课："+first.title),
+    h("button",{class:"back",onclick:home},"先看看课程表 ›"));
+  window.scrollTo(0,0);
+}
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 /* ============ 复习安排（间隔重复） ============ */
 const DAY=864e5, IV=[0,1,3,7,14,30];
 const ALL={}; for(const l of LESSONS) for(const it of l.items) if(!ALL[it.vi]) ALL[it.vi]=it;
 function mark(vi, ok){
+  if(!ALL[vi]) return;
   const st=store.get(), r=st.rev=st.rev||{}, e=r[vi];
   if(ok){ if(!e) return; e.lvl=(e.lvl||0)+1; if(e.lvl>=IV.length) delete r[vi]; else e.due=Date.now()+IV[e.lvl]*DAY; }
   else r[vi]={lvl:0,due:Date.now()};

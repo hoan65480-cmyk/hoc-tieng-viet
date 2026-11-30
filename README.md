@@ -14,7 +14,8 @@
       python3 tools/build_zh_tw.py
 
 - **学习路线**：`index.html` 里的 `TRACKS` 决定旅游、生活、生意三条路线各包含哪几课。加了新课想放进某条路线，把课的 `id` 加进去。
+- **情景对话**：`index.html` 里的 `DIALOGS`，键是课程 `id`。有对话的课会在课程页出现“情景对话”和“开始演练”。目前七课有：问候、点餐、砍价、打车、住宿、取快递、租房。
 - **使用统计**：`index.html` 里的 `STATS.goat` 填 GoatCounter 站点代号后启用，留空则不统计、不加载外部脚本。记录的事件：
   `day-0 / day-1 / day-2-6 / day-7-13 / day-14-plus`（距第一次打开过了几天，每台设备每天一次）、
-  `who-路线`、`open-课程id`、`done-课程id`、`review`、`drill`、`use-check`、`use-record`、`script-s / script-t`。
+  `who-路线`、`trial`（看到试读页）、`trial-try`（在试读页开口读了）、`dlg-listen`、`dlg-课程id`（开始演练）、`dlg-done-课程id`（演练做完）、`open-课程id`、`done-课程id`、`review`、`drill`、`use-check`、`use-record`、`script-s / script-t`。
   自己的设备不想计入：打开一次 `网址#nostats`（`#stats` 恢复）。
