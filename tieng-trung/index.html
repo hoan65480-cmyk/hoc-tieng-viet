@@ -1028,8 +1028,8 @@ function speakSpell(it, el){
   playParts(clips, k=>{ if(k<0){ mark(-1); show(""); } else { mark(meta[k].i); show(meta[k].text); } }, 160,
     ()=>{ show(""); if(C.length<2) speakNative(it.zh); else speakSpellNative(it,spellParts(it),mark); });
 }
-/* Tên hai giọng đọc do chủ trang đặt: giọng nữ là Hoan, giọng nam là 锋 (Fēng). */
-const VOICE_NAME={f:"Hoan", m:"锋 Fēng"};
+/* Tên hai giọng đọc do chủ trang đặt: giọng nữ là Hoan (tên tiếng Trung 环), giọng nam là Phong (tên tiếng Trung 锋). */
+const VOICE_NAME={f:"Hoan 环", m:"Phong 锋"};
 function voiceToggle(){
   const cur=voice();
   return h("div",{class:"seg",role:"group","aria-label":"Giọng đọc"}, h("span",null,"Giọng đọc"),
