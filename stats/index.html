@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>学习数据监控台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 布局：顶栏（状态 + 筛选）→ 一排大数字 → 趋势图 → 三列面板（课程 / 留存与选择 / 来源与设备）。单一深色主题，是有意的。 */
+:root{
+  color-scheme:dark;
+  --bg:#060b18; --panel:#0c1528; --panel2:#101c34; --line:#1d2c4a; --grid:#162440;
+  --ink:#e6f1ff; --muted:#7f93b5;
+  --vi:#22d3ee;      /* 越南语起步：青 */
+  --zh:#f472b6;      /* Tiếng Trung đi làm：品红 */
+  --hot:#fbbf24;     /* 强调：琥珀 */
+  --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+  --display:"Chakra Petch","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;min-height:100vh;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),radial-gradient(1200px 500px at 15% -10%,rgba(34,211,238,.13),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(244,114,182,.10),transparent 60%);
+  background-size:44px 44px,44px 44px,auto,auto;background-attachment:fixed}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1500px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px 16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(16,28,52,.9),rgba(12,21,40,.9));clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+h1{font-family:var(--display);font-size:22px;letter-spacing:.06em;margin:0;font-weight:700}
+h1 small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);font-weight:400}
+.live{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:pulse 1.8s infinite}
+.dot.off{background:var(--bad);animation:none}.dot.demo{background:var(--warn);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.sp{flex:1}
+.seg{display:flex;border:1px solid var(--line)}
+.seg button{background:none;border:0;border-right:1px solid var(--line);padding:6px 12px;cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:12px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:rgba(34,211,238,.14);color:var(--vi)}
+.btn{background:none;border:1px solid var(--line);padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--ink)}
+.btn:hover,.seg button:hover{border-color:var(--vi);color:var(--vi)}
+.btn.pri{background:var(--vi);color:#04121c;border-color:var(--vi);font-weight:600}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.banner{border:1px solid var(--warn);background:rgba(251,191,36,.08);color:var(--warn);padding:8px 12px;font-size:13px}
+.banner.err{border-color:var(--bad);color:var(--bad);background:rgba(251,113,133,.08)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{position:relative;border:1px solid var(--line);background:var(--panel);padding:12px 14px 14px;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--c,var(--vi));box-shadow:0 0 12px var(--c,var(--vi))}
+.kpi .l{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.kpi .v{font-family:var(--display);font-size:34px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--c,var(--vi));text-shadow:0 0 18px color-mix(in srgb,var(--c,var(--vi)) 45%,transparent)}
+.kpi .s{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{border:1px solid var(--line);background:var(--panel);padding:12px 14px 14px;position:relative;min-width:0}
+.panel::after{content:"";position:absolute;right:-1px;top:-1px;width:14px;height:14px;border-top:2px solid var(--vi);border-right:2px solid var(--vi);opacity:.8}
+.panel h2{font-family:var(--display);font-size:14px;letter-spacing:.1em;margin:0 0 2px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.panel h2 span{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0;font-weight:400}
+.panel .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+.wide{grid-column:1/-1}
+canvas{display:block;width:100%;height:240px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.rows{display:flex;flex-direction:column;gap:7px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline}
+.row .n{overflow-wrap:anywhere}
+.row .c{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.row .c small{color:var(--muted)}
+.bar{grid-column:1/-1;height:6px;background:var(--panel2);position:relative}
+.bar b{position:absolute;left:0;top:0;height:100%;background:var(--c,var(--vi));box-shadow:0 0 8px var(--c,var(--vi))}
+.bar b+b{background:var(--hot);box-shadow:none;height:2px;top:2px}
+.tag{font-family:var(--mono);font-size:10px;padding:0 5px;border:1px solid currentColor;margin-right:6px;vertical-align:1px}
+.tag.vi{color:var(--vi)}.tag.zh{color:var(--zh)}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.split{display:flex;height:26px;border:1px solid var(--line);font-family:var(--mono);font-size:12px}
+.split div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;color:#04121c;font-weight:600}
+.gate{max-width:640px;margin:8vh auto 0;border:1px solid var(--line);background:var(--panel);padding:22px;display:flex;flex-direction:column;gap:12px}
+.gate h2{font-family:var(--display);margin:0;font-size:20px;letter-spacing:.06em}
+.gate ol{margin:0;padding-left:20px;color:var(--muted)}
+.gate ol b{color:var(--ink)}
+.gate input{width:100%;background:var(--bg);border:1px solid var(--line);padding:10px;font-family:var(--mono)}
+.gate .btns{display:flex;gap:10px;flex-wrap:wrap}
+.fine{font-size:12px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:12px}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.kpi .v{font-size:28px}canvas{height:200px}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<script>
+"use strict";
+/* 学习数据监控台：直接从 GoatCounter 的接口读「越南语起步」和「Tiếng Trung đi làm」两个应用的匿名使用统计，每分钟自动刷新。
+   访问令牌只存在打开本页的这台设备的浏览器里（本地存储键 hoc_stats_token），绝不能写进这个文件：仓库是公开的。
+   本页自己不计入统计（没有加载统计脚本）。 */
+const SITE="hoctiengviet", API="https://"+SITE+".goatcounter.com/api/v0/", TOKEN_KEY="hoc_stats_token", REFRESH=60;
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){ const e=document.createElement(tag);
+  for(const k in attrs||{}){ const v=attrs[k]; if(v==null||v===false) continue; if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else if(k==="style") e.style.cssText=v; else e.setAttribute(k,v===true?"":v); }
+  for(const k of kids.flat(Infinity)) if(k!=null&&k!==false) e.append(k.nodeType?k:document.createTextNode(String(k)));
+  return e; }
+const fmt=n=>Number(n||0).toLocaleString("zh-CN");
+const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
+const state={range:"today", app:"all", data:null, demo:false, err:"", last:0, timer:null, tick:null, names:{vi:{},zh:{}}, tz:""};
+function token(){ try{ return localStorage.getItem(TOKEN_KEY)||""; }catch(e){ return ""; } }
+
+/* ---------- 取数 ---------- */
+function rangeDates(){
+  const now=new Date(), start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(state.range==="7d") start.setDate(start.getDate()-6); else if(state.range==="30d") start.setDate(start.getDate()-29);
+  const end=new Date(now); end.setMinutes(0,0,0); end.setHours(end.getHours()+1);
+  return {start:start.toISOString(), end:end.toISOString()};
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(path,params){
+  const u=new URL(API+path); for(const k in params||{}){ const v=params[k]; if(Array.isArray(v)) v.forEach(x=>u.searchParams.append(k,x)); else if(v!=null) u.searchParams.set(k,v); }
+  for(let i=0;i<3;i++){
+    const r=await fetch(u,{headers:{"Authorization":"Bearer "+token(),"Content-Type":"application/json"}});
+    if(r.status===429){ await sleep(1200); continue; }       /* 接口限速：每秒 4 次 */
+    if(r.status===401||r.status===403) throw new Error("auth");
+    if(!r.ok) throw new Error("接口返回 "+r.status);
+    return r.json();
+  }
+  throw new Error("接口太忙，稍后再试");
+}
+async function load(){
+  const d=rangeDates(), q={start:d.start,end:d.end};
+  const total=await api("stats/total",q); await sleep(280);
+  let hits=[], exclude=[];
+  for(let page=0;page<6;page++){        /* 页面和事件都在这里，每页最多 100 条 */
+    const r=await api("stats/hits",Object.assign({limit:100,daily:true,exclude_paths:exclude},q)); await sleep(280);
+    hits=hits.concat(r.hits||[]); if(!r.more) break; exclude=hits.map(x=>x.path_id);
+  }
+  const side={};
+  for(const p of ["locations","languages","systems","browsers","sizes","toprefs","campaigns"]){
+    try{ side[p]=(await api("stats/"+p,Object.assign({limit:12},q))).stats||[]; }catch(e){ if(e.message==="auth") throw e; side[p]=[]; }
+    await sleep(280);
+  }
+  return {total,hits,side};
+}
+async function loadNames(){
+  /* 课程名直接从两个应用的页面里读，加了新课这里自动跟上 */
+  const grab=async(url,key)=>{ try{ const t=await (await fetch(url,{cache:"no-cache"})).text();
+    for(const m of t.matchAll(/\{id:"([a-z0-9]+)",\s*stage:"[^"]*",\s*title:"([^"]+)"/g)) state.names[key][m[1]]=m[2]; }catch(e){} };
+  await Promise.all([grab("../index.html","vi"),grab("../tieng-trung/index.html","zh")]);
+}
+
+/* ---------- 演示数据（没填令牌时用来看版面，明确标出来） ---------- */
+function demoData(){
+  const rnd=(a,b)=>Math.round(a+Math.random()*(b-a)), days=state.range==="today"?1:state.range==="7d"?7:30, stats=[];
+  const mk=scale=>{ const out=[]; for(let i=days-1;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const hourly=Array.from({length:24},(_,hh)=>(i===0&&hh>new Date().getHours())?0:Math.round(scale*Math.max(0,Math.sin((hh-7)/17*Math.PI))*(.5+Math.random())));
+      out.push({day:d.toISOString().slice(0,10),hourly,daily:hourly.reduce((a,b)=>a+b,0)}); } return out; };
+  const hit=(path,scale,event)=>{ const s=mk(scale); return {path,path_id:rnd(1,1e6),event:!!event,count:s.reduce((a,x)=>a+x.daily,0),stats:s}; };
+  const hits=[hit("/hoc-tieng-viet/",6),hit("/hoc-tieng-viet/tieng-trung/",3.5)];
+  const ev=(n,s)=>hits.push(hit(n,s,true));
+  [["entry",5],["pick-vi",3],["pick-zh",1.6],["day-0",4],["day-1",1.6],["day-2-6",1.1],["day-7-13",.5],["day-14-plus",.2],["who-live",1.4],["who-trip",.9],["who-biz",.6],["who-all",.4],
+   ["open-tones",2.4],["done-tones",1.2],["open-greet",2],["done-greet",1.3],["open-nums",1.3],["done-nums",.6],["open-food",1.1],["done-food",.5],["open-express",.9],["done-express",.5],["open-calls",.7],["done-calls",.2],
+   ["use-record",2.6],["use-check",1.4],["rec-ok",1.9],["voice-m",.5],["voice-f",.2],["dlg-listen",.9],["dlg-food",.5],["dlg-done-food",.3],["review",.8],["drill",.6],["trial",2.1],["trial-try",1.2],
+   ["rate-good-greet",.4],["rate-ok-nums",.15],["rate-bad-tones",.08],["inapp-wechat",1.5],["inapp-other",.3],
+   ["zh-day-0",2.2],["zh-day-1",.8],["zh-day-2-6",.4],["zh-who-factory",.9],["zh-who-office",.6],["zh-who-service",.3],["zh-open-tones",1.5],["zh-done-tones",.7],["zh-open-greet",1.1],["zh-done-greet",.6],["zh-open-boss",.8],["zh-done-boss",.3],
+   ["zh-use-record",1.2],["zh-use-spell",1.6],["zh-voice-m",.3],["zh-name",.9],["zh-name-share",.2],["zh-rate-good-greet",.2]].forEach(([n,s])=>ev(n,s));
+  const tot=mk(11), list=a=>a.map(([name,count])=>({name,count,id:name}));
+  return {total:{total:hits.reduce((a,x)=>a+x.count,0),total_events:hits.filter(x=>x.event).reduce((a,x)=>a+x.count,0),stats:tot},hits,
+    side:{locations:list([["Vietnam",120*days],["China",44*days],["Taiwan",12*days],["Thailand",5*days]]),languages:list([["Chinese (zh-CN)",96*days],["Vietnamese (vi)",61*days],["Chinese (zh-TW)",11*days],["English",7*days]]),
+      systems:list([["iOS",90*days],["Android",70*days],["Windows",14*days],["macOS",6*days]]),browsers:list([["Safari",88*days],["Chrome",60*days],["WeChat",22*days],["Edge",9*days]]),
+      sizes:list([["Phones",150*days],["Tablets",9*days],["Computer monitors",20*days]]),toprefs:list([["(没有来源，直接打开)",110*days],["Zalo",30*days],["Facebook",18*days]]),campaigns:list([["wechat-dianshang",26*days],["zalo-nhom",15*days]])}};
+}
+
+/* ---------- 整理 ---------- */
+function digest(d){
+  const want=a=>state.app==="all"||state.app===a, pages={vi:null,zh:null}, ev={vi:{},zh:{}}, raw=[];
+  for(const x of d.hits){
+    if(x.event){ const zh=x.path.startsWith("zh-"), a=zh?"zh":"vi", n=zh?x.path.slice(3):x.path; ev[a][n]=(ev[a][n]||0)+x.count; raw.push({a,n,c:x.count}); }
+    else{ const a=/tieng-trung/.test(x.path)?"zh":"vi"; if(!pages[a]) pages[a]={count:0,stats:{}}; pages[a].count+=x.count;
+      for(const s of x.stats||[]){ const o=pages[a].stats[s.day]||(pages[a].stats[s.day]={daily:0,hourly:new Array(24).fill(0)}); o.daily+=s.daily||0; (s.hourly||[]).forEach((v,i)=>o.hourly[i]+=v); } }
+  }
+  const sum=(pre,apps)=>apps.filter(want).reduce((t,a)=>t+Object.entries(ev[a]).filter(([n])=>pre.some(p=>p.endsWith("-")?n.startsWith(p):n===p)).reduce((s,[,c])=>s+c,0),0);
+  const both=["vi","zh"];
+  const lessons=[]; for(const a of both) if(want(a)){ const ids=new Set(Object.keys(ev[a]).filter(n=>/^(open|done)-/.test(n)).map(n=>n.replace(/^(open|done)-/,"")));
+    for(const id of ids) lessons.push({a,id,name:state.names[a][id]||id,open:ev[a]["open-"+id]||0,done:ev[a]["done-"+id]||0}); }
+  lessons.sort((x,y)=>y.open-x.open||y.done-x.done);
+  const group=(pre,label)=>{ const out=[]; for(const a of both) if(want(a)) for(const [n,c] of Object.entries(ev[a])) if(n.startsWith(pre)) out.push({a,name:(label&&label(a,n.slice(pre.length)))||n.slice(pre.length),count:c}); return out.sort((x,y)=>y.count-x.count); };
+  const rate={good:0,ok:0,bad:0}; for(const a of both) if(want(a)) for(const [n,c] of Object.entries(ev[a])){ const m=n.match(/^rate-(good|ok|bad)-/); if(m) rate[m[1]]+=c; }
+  return {pages,ev,raw:raw.sort((x,y)=>y.c-x.c),sum,lessons,group,rate,want,
+    visitors:(want("vi")&&pages.vi?pages.vi.count:0)+(want("zh")&&pages.zh?pages.zh.count:0)};
+}
+
+/* ---------- 画面 ---------- */
+const ROUTES={vi:{trip:"来越南旅游",live:"在越南生活",biz:"来做生意或上班",all:"先看全部课程"},zh:{factory:"工厂、车间",office:"办公室",service:"服务、销售",china:"去中国",all:"先看全部课程"}};
+const FEATURES=[["use-record","录音对比"],["use-check","语音识别校对"],["rec-ok","录音成功"],["use-spell","拼读（学中文）"],["dlg-listen","听整段对话"],["dlg-","开始情景演练",/^dlg-(?!listen|done-)/],["dlg-done-","演练做完"],["review","开始复习"],["drill","开始强化记忆"],["trial","看到试读页"],["trial-try","试读页开口读了"],["voice-m","切到男声"],["voice-f","切回女声"],["name","打开中文名工具"],["name-share","分享中文名"],["script-t","切到繁体"],["feedback-copy","复制反馈联系方式"],["to-entry","从学中文切回入口"]];
+function rows(list,opt){ opt=opt||{};
+  if(!list.length) return h("p",{class:"empty"},opt.empty||"这段时间还没有数据。");
+  const max=Math.max(...list.map(x=>Math.max(x.count||0,x.open||0)),1);
+  return h("div",{class:"rows"},list.slice(0,opt.limit||12).map(x=>h("div",{class:"row",style:"--c:var(--"+(x.a||opt.color||"vi")+")"},
+    h("span",{class:"n"}, x.a&&state.app==="all"?h("span",{class:"tag "+x.a},x.a==="vi"?"越":"中"):null, x.name),
+    h("span",{class:"c"}, x.open!=null?[fmt(x.open)," ",h("small",null,"开 / "+fmt(x.done)+" 完 · "+pct(x.done,x.open))]:fmt(x.count)),
+    h("div",{class:"bar"}, h("b",{style:"width:"+((x.open!=null?x.open:x.count)/max*100).toFixed(1)+"%"}), x.open!=null?h("b",{style:"width:"+(x.done/max*100).toFixed(1)+"%"}):null))));
+}
+function panel(title,sub,hint,...body){ return h("section",{class:"panel"}, h("h2",null,title,sub?h("span",null,sub):null), hint?h("p",{class:"hint"},hint):null, ...body); }
+function kpi(label,value,sub,color){ return h("div",{class:"kpi",style:color?"--c:var(--"+color+")":null}, h("div",{class:"l"},label), h("div",{class:"v"},value), h("div",{class:"s"},sub||" ")); }
+function split(a,b,la,lb){ const t=a+b; if(!t) return h("p",{class:"empty"},"这段时间还没有人在入口页做选择。");
+  return h("div",null, h("div",{class:"split"}, h("div",{style:"width:"+(a/t*100)+"%;background:var(--vi)"},a?pct(a,t):""), h("div",{style:"width:"+(b/t*100)+"%;background:var(--zh)"},b?pct(b,t):"")),
+    h("div",{class:"legend"}, h("span",null,h("i",{style:"background:var(--vi)"}),la+" "+fmt(a)), h("span",null,h("i",{style:"background:var(--zh)"}),lb+" "+fmt(b)))); }
+
+function drawTrend(cv,D){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.scale(dpr,dpr);
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const hourly=state.range==="today", days=[...new Set([...Object.keys(D.pages.vi?D.pages.vi.stats:{}),...Object.keys(D.pages.zh?D.pages.zh.stats:{})])].sort();
+  const series=a=>{ const p=D.pages[a]; if(!p||!D.want(a)) return null; return hourly? days.flatMap(d=>(p.stats[d]||{hourly:new Array(24).fill(0)}).hourly) : days.map(d=>(p.stats[d]||{daily:0}).daily); };
+  const S={vi:series("vi"),zh:series("zh")}, n=Math.max(S.vi?S.vi.length:0,S.zh?S.zh.length:0);
+  const labels=hourly? days.flatMap(d=>Array.from({length:24},(_,i)=>String(i).padStart(2,"0")+":00")) : days.map(d=>d.slice(5));
+  g.clearRect(0,0,W,H); g.font="11px "+css("--mono"); g.textBaseline="middle";
+  if(!n){ g.fillStyle=css("--muted"); g.textAlign="center"; g.fillText("这段时间还没有访问记录",W/2,H/2); return; }
+  const max=Math.max(1,...(S.vi||[]),...(S.zh||[])), top=Math.ceil(max/4)*4||4, L=38,R=10,T=10,B=24, x=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)), y=v=>T+(H-T-B)*(1-v/top);
+  g.strokeStyle=css("--line"); g.fillStyle=css("--muted"); g.lineWidth=1; g.textAlign="right";
+  for(let k=0;k<=4;k++){ const v=top*k/4, yy=y(v); g.globalAlpha=.6; g.beginPath(); g.moveTo(L,yy); g.lineTo(W-R,yy); g.stroke(); g.globalAlpha=1; g.fillText(String(Math.round(v)),L-6,yy); }
+  g.textAlign="center"; const step=Math.max(1,Math.ceil(n/(W<500?6:12)));
+  for(let i=0;i<n;i+=step) g.fillText(labels[i],x(i),H-10);
+  for(const a of ["zh","vi"]){ const s=S[a]; if(!s) continue; const c=css("--"+a);
+    const grad=g.createLinearGradient(0,T,0,H-B); grad.addColorStop(0,c+"55"); grad.addColorStop(1,c+"00");
+    g.beginPath(); s.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v))); g.lineTo(x(s.length-1),y(0)); g.lineTo(x(0),y(0)); g.closePath(); g.fillStyle=grad; g.fill();
+    g.beginPath(); s.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v))); g.strokeStyle=c; g.lineWidth=2; g.shadowColor=c; g.shadowBlur=8; g.stroke(); g.shadowBlur=0;
+    let last=s.length-1; if(hourly){ const nowH=(days.length-1)*24+new Date().getHours(); last=Math.min(last,nowH); }
+    g.beginPath(); g.arc(x(last),y(s[last]),4,0,7); g.fillStyle=c; g.fill(); }
+}
+
+function header(){
+  const seg=(key,opts)=>h("div",{class:"seg",role:"group"},opts.map(([k,l])=>h("button",{"aria-pressed":String(state[key]===k),onclick:()=>{ state[key]=k; if(key==="range") refresh(); else render(); }},l)));
+  return h("header",null,
+    h("h1",null,"学习数据监控台",h("small",null,"HOC-TIENG-VIET · LIVE OPS")),
+    h("div",{class:"live"}, h("span",{class:"dot"+(state.demo?" demo":state.err?" off":""),id:"dot"}), h("span",{id:"clock"},state.demo?"演示数据":state.err?"连接失败":"实时")),
+    h("span",{class:"sp"}),
+    seg("range",[["today","今天"],["7d","近 7 天"],["30d","近 30 天"]]),
+    seg("app",[["all","全部"],["vi","越南语起步"],["zh","Tiếng Trung"]]),
+    h("button",{class:"btn",onclick:refresh},"立即刷新"),
+    h("button",{class:"btn",onclick:()=>gate(true)},token()?"更换令牌":"连接后台"));
+}
+function render(){
+  const root=$("#root"); root.replaceChildren(header());
+  if(state.demo) root.append(h("div",{class:"banner"},"现在显示的是演示数据，不是你的真实数据。点右上角「连接后台」填入访问令牌后，这里换成后台的实时数据。"));
+  if(state.err) root.append(h("div",{class:"banner err"},state.err));
+  if(!state.data) { root.append(h("p",{class:"empty"},"正在读取后台数据…")); return; }
+  const D=digest(state.data), opens=D.sum(["open-"],["vi","zh"]), dones=D.sum(["done-"],["vi","zh"]), speak=D.sum(["use-record","use-check"],["vi","zh"]);
+  const back=D.sum(["day-1","day-2-6","day-7-13","day-14-plus"],["vi","zh"]), fresh=D.sum(["day-0"],["vi","zh"]);
+  const rl=state.range==="today"?"今天":state.range==="7d"?"近 7 天":"近 30 天";
+  root.append(h("div",{class:"kpis"},
+    kpi("访客 · "+rl,fmt(D.visitors),"打开过应用页面的人次"),
+    kpi("越南语起步",fmt(D.pages.vi?D.pages.vi.count:0),"中国人学越南语","vi"),
+    kpi("Tiếng Trung đi làm",fmt(D.pages.zh?D.pages.zh.count:0),"越南人学中文","zh"),
+    kpi("打开课程",fmt(opens),"次","hot"),
+    kpi("学完课程",fmt(dones),"完课率 "+pct(dones,opens),"good"),
+    kpi("开口练习",fmt(speak),"录音对比 + 语音校对","hot")));
+  const cv=h("canvas",{role:"img","aria-label":"访客趋势图"});
+  root.append(h("section",{class:"panel wide"}, h("h2",null,"访客趋势",h("span",null,state.range==="today"?"按小时":"按天")),
+    h("p",{class:"hint"},"两条线分别是两个应用的访客。时间按统计后台设置的时区"+(state.tz?"（"+state.tz+"）":"")+"。"), cv,
+    h("div",{class:"legend"}, h("span",null,h("i",{style:"background:var(--vi)"}),"越南语起步"), h("span",null,h("i",{style:"background:var(--zh)"}),"Tiếng Trung đi làm"))));
+  const S=state.data.side, feats=[];
+  for(const a of ["vi","zh"]) if(D.want(a)) for(const [key,label,re] of FEATURES){ const c=Object.entries(D.ev[a]).filter(([n])=>re?re.test(n):key.endsWith("-")?n.startsWith(key):n===key).reduce((s,[,v])=>s+v,0); if(c) feats.push({a,name:label,count:c}); }
+  feats.sort((x,y)=>y.count-x.count);
+  const side=(k,empty)=>rows((S[k]||[]).map(x=>({name:x.name||"(未知)",count:x.count})),{limit:8,empty});
+  root.append(h("div",{class:"grid"},
+    h("div",{class:"col"},
+      panel("课程热度","打开 / 学完","亮条是打开次数，细黄线是学完次数。差得多的课，说明很多人中途走了。",rows(D.lessons,{limit:14,empty:"这段时间还没有人打开课程。"})),
+      panel("功能使用","次数","",rows(feats,{limit:14}))),
+    h("div",{class:"col"},
+      panel("入口选择","学越南语 / 学中文","第一次打开主链接时选了哪一边。",split(D.ev.vi["pick-vi"]||0,D.ev.vi["pick-zh"]||0,"我要学越南语","Tôi muốn học tiếng Trung")),
+      panel("新访客与回访","按设备","第一次来的和隔天以后又回来的。回访多说明真的在用。",
+        split2(fresh,back), rows(D.group("day-",(a,n)=>({"0":"第一次打开","1":"第 2 天回来","2-6":"第 3–7 天回来","7-13":"第 2 周回来","14-plus":"两周后还在用"}[n])),{limit:10})),
+      panel("学习路线","选了哪条","",rows(D.group("who-",(a,n)=>ROUTES[a][n]),{limit:10,empty:"这段时间还没有人选路线。"})),
+      panel("课后评价","有用 / 一般 / 没用","",rateBox(D.rate)),
+      panel("在别的应用里打开","微信等内嵌浏览器","这些人会看到「换到浏览器打开」的提醒。",rows(D.group("inapp-",(a,n)=>n==="wechat"?"微信里打开":"其他应用里打开"),{limit:4,empty:"这段时间没有人在内嵌浏览器里打开。"}))),
+    h("div",{class:"col"},
+      panel("国家和地区","","",side("locations")),
+      panel("语言","浏览器语言","刚打开收集，之前的访问没有这项。",side("languages","还没有语言数据。")),
+      panel("来源","从哪里点进来","",side("toprefs")),
+      panel("推广活动","带活动标记的链接","链接后面加 ?utm_campaign=名字 才会出现在这里。",side("campaigns","还没有带活动标记的访问。")),
+      panel("手机系统","","",side("systems")),
+      panel("浏览器","","",side("browsers")))));
+  root.append(h("section",{class:"panel wide"}, h("details",null, h("summary",null,"全部事件明细（"+D.raw.length+" 种）"),
+    h("div",{class:"scroll"}, h("table",null, h("tr",null,h("th",null,"应用"),h("th",null,"事件"),h("th",null,"次数")), D.raw.filter(x=>D.want(x.a)).map(x=>h("tr",null,h("td",null,x.a==="vi"?"越南语起步":"Tiếng Trung"),h("td",null,x.n),h("td",null,fmt(x.c)))))))));
+  root.append(h("p",{class:"fine"},"数据来自 GoatCounter（"+SITE+"），每 "+REFRESH+" 秒自动刷新，后台本身有几秒到一分钟的延迟。统计是匿名的：只有次数，没有任何个人信息。"));
+  drawTrend(cv,D); window.onresize=()=>drawTrend(cv,D);
+}
+function split2(fresh,back){ const t=fresh+back; if(!t) return null;
+  return h("div",{style:"margin-bottom:10px"}, h("div",{class:"split"}, h("div",{style:"width:"+(fresh/t*100)+"%;background:var(--hot)"},fresh?pct(fresh,t):""), h("div",{style:"width:"+(back/t*100)+"%;background:var(--good)"},back?pct(back,t):"")),
+    h("div",{class:"legend"}, h("span",null,h("i",{style:"background:var(--hot)"}),"新访客 "+fmt(fresh)), h("span",null,h("i",{style:"background:var(--good)"}),"回访 "+fmt(back)))); }
+function rateBox(r){ const t=r.good+r.ok+r.bad; if(!t) return h("p",{class:"empty"},"这段时间还没有人评价。");
+  return h("div",null, h("div",{class:"split"}, [["good","good"],["ok","warn"],["bad","bad"]].map(([k,c])=>h("div",{style:"width:"+(r[k]/t*100)+"%;background:var(--"+c+")"},r[k]?pct(r[k],t):""))),
+    h("div",{class:"legend"}, h("span",null,h("i",{style:"background:var(--good)"}),"有用 "+fmt(r.good)), h("span",null,h("i",{style:"background:var(--warn)"}),"一般 "+fmt(r.ok)), h("span",null,h("i",{style:"background:var(--bad)"}),"没用 "+fmt(r.bad)))); }
+
+/* ---------- 连接后台 ---------- */
+function gate(force){
+  clearTimeout(state.timer); clearInterval(state.tick);
+  const inp=h("input",{id:"tok",type:"password",autocomplete:"off",spellcheck:"false",placeholder:"把访问令牌粘贴到这里","aria-label":"访问令牌"}), msg=h("p",{class:"fine"});
+  const save=()=>{ const v=inp.value.trim(); if(!v){ msg.textContent="还没有粘贴令牌。"; return; } try{ localStorage.setItem(TOKEN_KEY,v); }catch(e){} state.demo=false; state.err=""; state.data=null; render(); refresh(); };
+  $("#root").replaceChildren(h("div",{class:"gate"},
+    h("h2",null,"连接统计后台"),
+    h("p",null,"这个页面要一把只读的访问令牌，才能读到你的统计数据。令牌只存在你这台设备的浏览器里，不会上传到别处。"),
+    h("ol",null,
+      h("li",null,"登录 ",h("a",{href:"https://"+SITE+".goatcounter.com/user/api",target:"_blank",rel:"noopener",style:"color:var(--vi)"},"GoatCounter 的 API 页面"),"（右上角你的邮箱 → ",h("b",null,"API"),"）。"),
+      h("li",null,"新建一个令牌，权限只勾 ",h("b",null,"Read statistics"),"，其他都不要勾。"),
+      h("li",null,"把生成的那串字符复制过来，粘贴到下面，点「连接」。")),
+    inp, h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:save},"连接"), h("button",{class:"btn",onclick:()=>{ state.demo=true; state.data=demoData(); state.err=""; render(); }},"先看演示数据"),
+      token()?h("button",{class:"btn",onclick:()=>{ try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} msg.textContent="已从这台设备删除令牌。"; }},"删除这台设备上的令牌"):null,
+      token()&&force?h("button",{class:"btn",onclick:()=>{ render(); refresh(); }},"返回"):null), msg,
+    h("p",{class:"fine"},"换手机或电脑看，需要在那台设备上再粘贴一次。不想让别人看，就不要把令牌发给别人；令牌可以随时在 GoatCounter 里删掉作废。")));
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") save(); });
+}
+async function refresh(){
+  clearTimeout(state.timer); clearInterval(state.tick);
+  if(state.demo){ state.data=demoData(); render(); return; }
+  if(!token()){ gate(); return; }
+  try{
+    if(!state.tz){ try{ const me=await api("me"); const z=me&&me.user&&me.user.settings&&me.user.settings.timezone; state.tz=(z&&(z.zone||z.Zone||z.abbr||z.Abbr))||(typeof z==="string"?z:"")||""; }catch(e){ if(e.message==="auth") throw e; } }
+    state.data=await load(); state.err=""; state.last=Date.now();
+  }catch(e){
+    if(e.message==="auth"){ state.err="令牌无效或权限不够（需要 Read statistics）。点「更换令牌」重新粘贴。"; }
+    else state.err="读取后台失败："+(e.message||e)+"。一分钟后自动重试。";
+  }
+  render();
+  let left=REFRESH; const c=$("#clock");
+  state.tick=setInterval(()=>{ left--; if(c&&!state.err) c.textContent="实时 · "+new Date(state.last).toLocaleTimeString("zh-CN",{hour12:false})+" 更新 · "+Math.max(left,0)+" 秒后刷新"; },1000);
+  state.timer=setTimeout(refresh,REFRESH*1000);
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !state.demo && token() && Date.now()-state.last>REFRESH*1000) refresh(); });
+loadNames().then(()=>{ if(state.data) render(); });
+if(location.hash==="#demo"){ state.demo=true; refresh(); } else refresh();
+</script>
+</body>
+</html>

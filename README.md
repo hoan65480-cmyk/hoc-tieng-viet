@@ -28,3 +28,7 @@
 `tieng-trung/index.html`：「Tiếng Trung đi làm」，给越南人学上班用的中文（面试、听懂老板、车间、办公室、接待中国客人），越南语界面。合并到 `main` 后的网址：https://hoan65480-cmyk.github.io/hoc-tieng-viet/tieng-trung/
 
 改了里面的汉字后运行 `python3 tools/build_zh_tw.py tieng-trung/index.html`。
+
+## 数据监控台
+
+`stats/index.html`：读 GoatCounter 接口的统计看板，网址是主站后加 `stats/`。第一次打开要粘贴一把只读的访问令牌（在 GoatCounter 的 API 页面新建，权限只勾 Read statistics），令牌只存在那台设备的浏览器里。**不要把令牌写进仓库。**
