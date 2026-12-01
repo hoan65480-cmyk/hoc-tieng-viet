@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .han ruby{ruby-position:over;margin:0 1px}
 .han ruby.on,.han ruby.on rt{color:var(--accent)}
 .han ruby.on{text-decoration:underline;text-underline-offset:6px}
+.spell{font-size:15px;font-weight:600;color:var(--accent);letter-spacing:.02em}
 .han rt{font-family:var(--vi);font-size:.52em;font-weight:500;color:var(--muted);letter-spacing:0;user-select:none}
 :root[data-py="off"] .han rt{visibility:hidden}
 .py{font-family:var(--vi);font-weight:600}
@@ -891,8 +892,8 @@ function speakSpellNative(it, parts, mark){
 }
 /* ============ Giọng đọc thu sẵn ============
    Giọng máy của điện thoại mỗi máy một kiểu và nghe cứng, nên mọi câu trong bài học và hội thoại được thu sẵn bằng hai giọng
-   (nữ: f, nam: m) và đóng thành gói trong thư mục audio/: mỗi bài một gói (audio/f/greet.mp3, các đoạn mp3 nối nhau), chữ đơn để
-   đọc từng chữ chia thành 8 gói (c0 đến c7). Mỗi giọng có một mục lục audio/f/index.json: {gói: {câu: [vị trí, độ dài]}}.
+   (nữ: f, nam: m) và đóng thành gói trong thư mục audio/: mỗi bài một gói (audio/f/greet.mp3, các đoạn mp3 nối nhau).
+   Mỗi giọng có một mục lục audio/f/index.json: {gói: {câu: [vị trí, độ dài]}}. Thư mục audio/h/ là bản thu người thật dùng cho đánh vần.
    Gói do tools/build_audio.py tạo; sửa câu chữ Hán nào thì phải thu lại câu đó.
    Câu không có trong gói (tên riêng trong “Tên tiếng Trung”, hoặc khi không tải được gói) thì dùng giọng máy của điện thoại.
    Trong hội thoại, vai của máy đọc bằng giọng còn lại để nghe ra hai người. */
@@ -904,7 +905,6 @@ for(const l of LESSONS){
   for(const it of l.items) if(!PACK_OF[it.zh]) PACK_OF[it.zh]=l.id;
   const d=RAW_DIALOGS[l.id]; if(d) for(const ln of d.lines) if(!PACK_OF[ln[1]]) PACK_OF[ln[1]]=l.id;
 }
-function charPack(key){ let n=0; for(const ch of key) n=(n+ch.codePointAt(0))%8; return "c"+n; }
 function loadIndex(v){
   if(!AUDIO.index[v]) AUDIO.index[v]=fetch(AUDIO.base+v+"/index.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>{ delete AUDIO.index[v]; return null; });
   return AUDIO.index[v];
@@ -970,14 +970,54 @@ function speak(text, alt){
 function speakSeq(lines, onLine){
   playParts(lines.map(ln=>({v:ln.who==="a"?otherVoice():voice(), pack:PACK_OF[ln.zh], key:ln.zh})), onLine, 280, ()=>speakSeqNative(lines,onLine));
 }
+/* ============ Đánh vần kiểu sách giáo khoa Trung Quốc (拼读) ============
+   Mỗi chữ đọc ba bước: thanh mẫu (đọc theo tên gọi: bo, de, ke, xi, zhi…), vận mẫu có thanh điệu, rồi cả âm tiết: b + à → bà.
+   Vận mẫu đọc bằng âm tiết không có thanh mẫu tương ứng, như giáo viên vẫn đọc: iān đọc “yān”, uài đọc “wài”.
+   Âm tiết đọc liền (zhi chi shi ri zi ci si), âm tiết bắt đầu bằng y, w hoặc nguyên âm thì không tách, đọc cả âm tiết.
+   Tiếng đọc là bản thu giọng người thật (thư mục audio/h/, một giọng nữ, phạm vi công cộng), không theo nút Nữ/Nam.
+   Bộ thu không có “o”, “eng” đứng riêng nên hai vận mẫu này bỏ bước vận mẫu; “ong” tạm đọc bằng “weng”.
+   Thanh nhẹ không có bản thu riêng: đọc theo thanh gốc của chữ (bảng TONE0 do tools/build_spell_fix.py tạo).
+   Khối PINYIN dưới đây được tools/audio_units.js chạy lại để biết cần đóng gói những đoạn nào, nên phải tự đủ, không gọi hàm bên ngoài. */
+/* TONE0:BEGIN */
+const TONE0={"爸":4,"弟":4,"哥":1,"子":3,"上":4,"谢":4,"气":4,"不":4,"系":4,"思":1,"字":4,"识":2,"个":4,"少":3,"候":4,"息":1,"吗":2,"白":2,"得":2,"同":2,"服":2,"楚":3,"吧":1,"置":4,"宜":2,"李":3,"看":4,"是":4,"们":2,"诉":4,"方":1,"难":2};
+/* TONE0:END */
+/* PINYIN:BEGIN */
+const PY_INI={b:"bo1",p:"po1",m:"mo1",f:"fo1",d:"de1",t:"te1",n:"ne1",l:"le1",g:"ge1",k:"ke1",h:"he1",j:"ji1",q:"qi1",x:"xi1",zh:"zhi1",ch:"chi1",sh:"shi1",r:"ri1",z:"zi1",c:"ci1",s:"si1"};
+const PY_FIN={a:"a",e:"e",ai:"ai",ei:"ei",ao:"ao",ou:"ou",an:"an",en:"en",ang:"ang",ong:"weng",er:"er",
+  i:"yi",ia:"ya",ie:"ye",iao:"yao",iu:"you",ian:"yan","in":"yin",iang:"yang",ing:"ying",iong:"yong",
+  u:"wu",ua:"wa",uo:"wo",uai:"wai",ui:"wei",uan:"wan",un:"wen",uang:"wang","ü":"yu","üe":"yue","üan":"yuan","ün":"yun"};
+/* Trả về {ini, fin, clips}: ini và fin để hiện lên màn hình (fin giữ dấu thanh), clips là tên các đoạn thu theo thứ tự đọc. */
+function pyParts(syl, ch, tone0){
+  const d=syl.toLowerCase().normalize("NFD");
+  const tone=/\u0304/.test(d)?1:/\u0301/.test(d)?2:/\u030c/.test(d)?3:/\u0300/.test(d)?4:Number((tone0||{})[ch]||1);
+  const base=d.replace(/[\u0304\u0301\u030c\u0300]/g,"").normalize("NFC");
+  const file=b=>b.replace(/ü/g,"uu");
+  const whole=file(base)+tone, m=base.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcs])(.+)$/);
+  if(!m) return {ini:"", fin:"", clips:[whole]};
+  const ini=m[1]; let fin=m[2];
+  if(/^[jqx]$/.test(ini)) fin=fin.replace(/^u/,"ü");
+  if(fin==="i" && /^(zh|ch|sh|r|z|c|s)$/.test(ini)) return {ini:"", fin:"", clips:[whole]};
+  const f=PY_FIN[fin], clips=[PY_INI[ini]]; if(f) clips.push(f+tone); clips.push(whole);
+  return {ini, fin:syl.slice(ini.length), clips};
+}
+function pyPack(name){ let n=0; for(const c of name) n=(n+c.charCodeAt(0))%4; return "p"+n; }
+/* PINYIN:END */
 function speakSpell(it, el){
   const rubies=el?[...el.querySelectorAll("ruby")]:[];
   const mark=(i,j)=>rubies.forEach((r,k)=>r.classList.toggle("on",i>=0&&k>=i&&k<=(j===undefined?i:j)));
+  /* Dòng nhỏ dưới câu, hiện cách ghép của chữ đang đọc: b + à → bà */
+  let line=null;
+  if(el && el.parentNode){ line=el.parentNode.parentNode.querySelector(".spell"); if(!line){ line=h("div",{class:"spell","aria-live":"off"}); el.parentNode.after(line); } }
+  const show=t=>{ if(line){ line.textContent=t; line.hidden=!t; } };
   stats.ev("use-spell",true);
-  if(hanOf(it).length<2){ speak(it.zh); return; }
-  const parts=spellParts(it), v=voice();
-  const clips=parts.map(p=>p.i<0?{v,pack:PACK_OF[it.zh],key:it.zh}:{v,pack:charPack(p.key),key:p.key});
-  playParts(clips, k=>{ if(k<0) mark(-1); else mark(parts[k].i,parts[k].j); }, 140, ()=>speakSpellNative(it,parts,mark));
+  const C=hanOf(it), S=sylOf(it), clips=[], meta=[];
+  C.forEach((c,i)=>{
+    const p=pyParts(S[i],c,TONE0), text=p.ini?p.ini+" + "+p.fin+" → "+S[i]:S[i];
+    for(const name of p.clips){ clips.push({v:"h",pack:pyPack(name),key:name}); meta.push({i,text}); }
+  });
+  if(C.length>1){ clips.push({v:voice(),pack:PACK_OF[it.zh],key:it.zh}); meta.push({i:-1,text:""}); }
+  playParts(clips, k=>{ if(k<0){ mark(-1); show(""); } else { mark(meta[k].i); show(meta[k].text); } }, 160,
+    ()=>{ show(""); if(C.length<2) speakNative(it.zh); else speakSpellNative(it,spellParts(it),mark); });
 }
 function voiceToggle(){
   const cur=voice();
@@ -985,9 +1025,9 @@ function voiceToggle(){
     [["f","Nữ"],["m","Nam"]].map(([k,name])=>h("button",{class:"btn"+(k===cur?" pri":""),"aria-pressed":String(k===cur),
       onclick:()=>{ if(k===cur) return; setCfg("voice",k); stats.ev("voice-"+k); home(); speak("你好"); }},name)));
 }
-/* Nút “Từng chữ”: tìm chữ Hán đang hiện gần nút nhất để tô màu theo tiếng đọc. */
+/* Nút “Đánh vần”: tìm chữ Hán đang hiện gần nút nhất để tô màu theo tiếng đọc. */
 function spellBtn(it, before){
-  return h("button",{class:"btn",onclick:e=>{ if(before) try{ before(); }catch(x){} const box=e.currentTarget.closest(".item,.q,.res"); speakSpell(it, box?box.querySelector(".han"):null); }},"Từng chữ");
+  return h("button",{class:"btn",onclick:e=>{ if(before) try{ before(); }catch(x){} const box=e.currentTarget.closest(".item,.q,.res"); speakSpell(it, box?box.querySelector(".han"):null); }},"Đánh vần");
 }
 /* Đọc liền một đoạn hội thoại. Mọi câu được xếp vào hàng đợi trong cùng một lần bấm, điện thoại mới không chặn. */
 function speakSeqNative(lines, onLine){
@@ -1056,7 +1096,7 @@ function soundTip(o){
   const inP=(list)=>list.some(p=>p.includes(a)&&p.includes(b)&&a!==b);
   if(b && inP(PAIRS[0])) return `“${o.t}” (${o.s}): máy nghe thành âm ${b}. Hai âm ${a} và ${b} chỉ khác ở bật hơi: ${["p","t","k","q","c","ch"].includes(a)?"âm này phải bật hơi mạnh":"âm này không bật hơi"}.`;
   if(b && inP(PAIRS[1])) return `“${o.t}” (${o.s}): máy nghe thành âm ${b}. ${a.length===2?"Âm này phải cong lưỡi lên.":"Âm này lưỡi để thẳng, không cong."}`;
-  return o.h ? `“${o.t}” (${o.s}) bị nghe thành “${TRAD?toT(o.h):o.h}”${o.hs?" ("+o.hs+")":""}. Bấm “Từng chữ” nghe lại rồi thử lần nữa.` : `Máy không nghe thấy chữ “${o.t}” (${o.s}). Đọc rõ từng chữ.`;
+  return o.h ? `“${o.t}” (${o.s}) bị nghe thành “${TRAD?toT(o.h):o.h}”${o.hs?" ("+o.hs+")":""}. Bấm “Đánh vần” nghe lại rồi thử lần nữa.` : `Máy không nghe thấy chữ “${o.t}” (${o.s}). Đọc rõ từng chữ.`;
 }
 function showCompare(res, item, heardAlts){
   let best=null;
@@ -1268,7 +1308,7 @@ function renderStatus(){
   );
   const tip=$("#ttsTip"); if(tip) tip.hidden = t!=="no";
 }
-/* Nút luyện cho một câu: nghe, đọc từng chữ, máy chấm, ghi âm. Dùng chung cho bài học và câu tự giới thiệu. */
+/* Nút luyện cho một câu: nghe, đánh vần, máy chấm, ghi âm. Dùng chung cho bài học và câu tự giới thiệu. */
 function itemCard(it, big){
   const res=h("div",{class:"res",hidden:""});
   const b1=h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe");

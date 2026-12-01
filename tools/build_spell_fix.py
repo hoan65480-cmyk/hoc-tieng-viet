@@ -43,6 +43,23 @@ def main():
             pick = next((k for k in common if k != c and pinyin(k, style=Style.TONE, heteronym=True)[0] == [s]), None)
             if pick: fix[c + s] = pick
             elif ref[0] != s: fix[c + s] = ""                    # 没有合适的同音字：空串表示“和后一个字连在一起读”
+    # TONE0：轻声字的本调。拼读用的真人录音没有轻声，轻声字按本调读（个 gè、子 zǐ、们 mén）。
+    tone0 = {}
+    marks = {"ā":1,"ē":1,"ī":1,"ō":1,"ū":1,"ǖ":1,"á":2,"é":2,"í":2,"ó":2,"ú":2,"ǘ":2,"ǎ":3,"ě":3,"ǐ":3,"ǒ":3,"ǔ":3,"ǚ":3,"à":4,"è":4,"ì":4,"ò":4,"ù":4,"ǜ":4}
+    plain = lambda x: "".join({"ā":"a","á":"a","ǎ":"a","à":"a","ē":"e","é":"e","ě":"e","è":"e","ī":"i","í":"i","ǐ":"i","ì":"i","ō":"o","ó":"o","ǒ":"o","ò":"o","ū":"u","ú":"u","ǔ":"u","ù":"u","ǖ":"ü","ǘ":"ü","ǚ":"ü","ǜ":"ü"}.get(k, k) for k in x)
+    for zh, py in pairs(head + tail):
+        ch = [c for c in zh if "\u4e00" <= c <= "\u9fff"]; sy = py.split()
+        if len(ch) != len(sy): continue
+        for c, s in zip(ch, sy):
+            if TONE.search(s) or c in tone0: continue
+            for r in pinyin(c, style=Style.TONE, heteronym=True)[0]:      # 找和轻声读音同音节、带调的那个读音
+                if plain(r) == s and TONE.search(r):
+                    tone0[c] = next(marks[k] for k in r if k in marks); break
+    src2 = head + BEGIN + "\n@@\n" + END + tail
+    h2, r2 = src2.split("/* TONE0:BEGIN */"); _, t2 = r2.split("/* TONE0:END */")
+    src2 = h2 + "/* TONE0:BEGIN */\nconst TONE0=" + json.dumps(tone0, ensure_ascii=False, separators=(",", ":")) + ";\n/* TONE0:END */" + t2
+    head, tail = src2.split(BEGIN + "\n@@\n" + END)
+    print("轻声字本调：", tone0)
     table = "const SPELL_FIX=" + json.dumps(fix, ensure_ascii=False, separators=(",", ":")) + ";"
     io.open(PATH, "w", encoding="utf-8").write(head + BEGIN + "\n" + table + "\n" + END + tail)
     for k, v in sorted(fix.items()): print("  %s -> %s" % (k, v))
