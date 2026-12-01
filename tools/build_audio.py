@@ -31,6 +31,9 @@ OUT = os.path.join(ROOT, "tieng-trung", "audio")
 VOICES = {"f": 30, "m": 100}
 SPEED = 0.88
 HUMAN_MISSING = {"xiu1": "修"}   # 真人录音里没有的音节 -> 用合成女声读这个字来补
+# 编码：48kHz、固定码率 48k、不写 Xing 头。先前用 24kHz 低采样率的 mp3，用户在 iPhone 上听到声音变形；
+# 48kHz 固定码率是各种手机兼容性最好的 mp3 格式，不要为了省体积改回低采样率或可变码率。
+ENC = ["-ac", "1", "-ar", "48000", "-c:a", "libmp3lame", "-b:a", "48k", "-write_xing", "0", "-id3v2_version", "0", "-write_id3v1", "0"]
 TRIM = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,apad=pad_dur=0.06"
 
 
@@ -56,8 +59,7 @@ def main():
                 a = tts.generate(text, sid=sid, speed=SPEED)
                 sf.write(stem + ".tmp.wav", a.samples, a.sample_rate); os.rename(stem + ".tmp.wav", stem + ".wav")
             if not os.path.exists(stem + ".mp3"):
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", stem + ".wav", "-af", TRIM, "-ac", "1", "-ar", "24000",
-                                "-c:a", "libmp3lame", "-b:a", "40k", stem + ".tmp.mp3"], check=True)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", stem + ".wav", "-af", TRIM, *ENC, stem + ".tmp.mp3"], check=True)
                 os.rename(stem + ".tmp.mp3", stem + ".mp3")
             packs.setdefault(pack, []).append((key, open(stem + ".mp3", "rb").read()))
         os.makedirs(os.path.join(OUT, v), exist_ok=True)
@@ -94,8 +96,7 @@ def human(names, src, cache, model, tts):
             # 先量峰值，再把峰值调到 -6dB 左右
             r = subprocess.run(["ffmpeg", "-i", wav, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
             peak = float(r.split("max_volume:")[1].split("dB")[0])
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", "volume=%.1fdB,%s" % (-6 - peak, TRIM), "-ac", "1", "-ar", "24000",
-                            "-c:a", "libmp3lame", "-b:a", "40k", out + ".tmp.mp3"], check=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", "volume=%.1fdB,%s" % (-6 - peak, TRIM), *ENC, out + ".tmp.mp3"], check=True)
             os.rename(out + ".tmp.mp3", out)
         packs.setdefault(pack, []).append((name, open(out, "rb").read()))
     d = os.path.join(OUT, "h"); os.makedirs(d, exist_ok=True)
