@@ -216,16 +216,16 @@ const RAW_LESSONS = [
   <tr><td class="py">k</td><td>như c nhưng <b>bật hơi mạnh</b>. Không phải kh</td></tr>
   <tr><td class="py">h</td><td>gần <b>kh</b> đọc nhẹ</td></tr></table></div><p>Mẹo kiểm tra: để tờ giấy mỏng trước miệng. Đọc p, t, k thì giấy phải rung; đọc b, d, g thì giấy đứng yên.</p>`,
   items:[
-   ["爸爸","bà ba","bố","b đọc như p không bật hơi."],
+   ["爸","bà","bố","b đọc như p không bật hơi. Gọi bố là 爸爸 (bà ba)."],
    ["怕","pà","sợ","p: bật hơi mạnh."],
-   ["弟弟","dì di","em trai","d pinyin = t tiếng Việt.","đệ đệ"],
+   ["弟","dì","em trai","d pinyin = t tiếng Việt. Thường nói 弟弟 (dì di).","đệ"],
    ["踢","tī","đá (bóng)","t pinyin = th tiếng Việt."],
-   ["哥哥","gē ge","anh trai","g pinyin = c tiếng Việt.","ca ca"],
-   ["可以","kě yǐ","có thể, được","k: như c nhưng bật hơi, không phải kh.","khả dĩ"],
+   ["哥","gē","anh trai","g pinyin = c tiếng Việt. Thường nói 哥哥 (gē ge).","ca"],
+   ["口","kǒu","miệng; cửa","k: như c nhưng bật hơi, không phải kh.","khẩu"],
    ["饱","bǎo","no","So với 跑 pǎo: chỉ khác ở bật hơi.","bão"],
    ["跑","pǎo","chạy"],
-   ["肚子","dù zi","bụng"],
-   ["兔子","tù zi","con thỏ","Đọc như “thu”, không phải “tu”."],
+   ["肚","dù","bụng","Thường nói 肚子 (dù zi). So với 兔 tù: chỉ khác ở bật hơi."],
+   ["兔","tù","con thỏ","Đọc như “thu”, không phải “tu”. Thường nói 兔子 (tù zi)."],
    ["干","gàn","làm","Sếp hay nói 干活: làm việc."],
    ["看","kàn","xem, nhìn","","khán"]
   ]},
@@ -235,7 +235,7 @@ const RAW_LESSONS = [
   <tr><td class="py">z · c · s</td><td><b>lưỡi thẳng</b>, đầu lưỡi chạm răng. z như “dz”; c như “ts” bật hơi (không phải c/k); s như “x” tiếng Việt</td></tr>
   <tr><td class="py">j · q · x</td><td><b>lưỡi dẹt</b>, miệng cười. j gần “ch” tiếng Việt; q như j bật hơi (không phải “qu”); x gần “x” nhưng mềm hơn</td></tr></table></div><p><b>Chữ i:</b> sau zh, ch, sh, r, z, c, s thì đọc như <b>ư</b> (shì đọc gần “sư”). <b>Chữ u</b> sau j, q, x là ü, đọc như “uy” tròn môi (qù đọc gần “chuy”).</p>`,
   items:[
-   ["知道","zhī dào","biết","zh: cong lưỡi như tr. Chữ i ở đây đọc như ư.","tri đạo"],
+   ["知","zhī","biết","zh: cong lưỡi như tr. Chữ i ở đây đọc như ư. Thường nói 知道 (zhī dào).","tri"],
    ["吃","chī","ăn","ch: như zh nhưng bật hơi."],
    ["是","shì","là","sh: cong lưỡi.","thị"],
    ["日","rì","ngày; mặt trời","r: cong lưỡi, không rung.","nhật"],
@@ -667,7 +667,7 @@ const muted=t=>h("p",{class:"n",style:"color:var(--muted);font-size:14px"},t);
    Bảng do tools/build_zh_tw.py tạo bằng OpenCC: c là đổi từng chữ, x là những cụm phải đổi cả cụm mới đúng.
    Sửa bất kỳ chữ Hán nào trong file này xong phải chạy lại: python3 tools/build_zh_tw.py tieng-trung/index.html */
 /* ZH-T:BEGIN */
-const ZH_T={"c":"万萬业業东東丢丟两兩严嚴个個临臨为為丽麗么麼义義乔喬书書买買云雲产產仓倉们們价價会會伦倫体體侠俠儿兒兰蘭关關兴興内內军軍农農冯馮决決准準几幾凤鳳凯凱刘劉创創别別办辦医醫单單卖賣厂廠历歷厕廁发發变變叶葉号號吕呂吗嗎听聽吴吳国國图圖场場坏壞块塊坚堅处處备備复復够夠奖獎妆妝妈媽孙孫学學宁寧宝寶对對寿壽岁歲岘峴师師带帶帮幫干幹广廣庄莊庆慶库庫开開张張强強怀懷总總恒恆惯慣战戰户戶扫掃护護报報摄攝数數无無时時显顯晋晉机機来來杨楊杰傑样樣检檢楼樓欢歡欧歐气氣没沒济濟游遊灯燈灵靈点點热熱环環现現琼瓊电電盖蓋码碼禄祿签籤红紅线線组組绍紹经經绒絨结結给給维維缘緣网網罗羅职職胜勝脑腦艳豔节節苏蘇荣榮药藥莲蓮莺鶯萧蕭蓝藍装裝见見订訂认認议議许許识識诉訴试試诗詩话話说說请請读讀课課谁誰谅諒谢謝谭譚贞貞贤賢货貨质質贵貴费費资資赣贛赵趙车車轲軻辆輛辉輝辞辭边邊达達过過运運还還这這进進迟遲邓鄧邮郵郑鄭里裡钏釧钗釵钟鍾钱錢铁鐵银銀锦錦长長问問闲閒间間阳陽阶階陆陸陈陳险險随隨难難韦韋顺順预預题題颜顏风風飞飛饭飯饱飽馆館马馬骂罵验驗鸡雞鸳鴛鸾鸞黄黃齐齊龙龍","x":{"复印":"複印","大概要二十分钟":"大概要二十分鐘","没关系":"沒關係","签字":"簽字","老板":"老闆"}};
+const ZH_T={"c":"万萬业業东東丢丟两兩严嚴个個临臨为為丽麗么麼义義乔喬书書买買云雲产產仓倉们們价價会會伦倫体體侠俠儿兒兰蘭关關兴興内內军軍农農冯馮决決准準几幾凤鳳凯凱刘劉创創别別办辦医醫单單卖賣厂廠历歷厕廁发發变變叶葉号號吕呂吗嗎听聽吴吳国國图圖场場坏壞块塊坚堅处處备備复復够夠奖獎妆妝妈媽孙孫学學宁寧宝寶对對寿壽岁歲岘峴师師带帶帮幫干幹广廣庄莊庆慶库庫开開张張强強怀懷总總恒恆惯慣战戰户戶扫掃护護报報摄攝数數无無时時显顯晋晉机機来來杨楊杰傑样樣检檢楼樓欢歡欧歐气氣没沒济濟游遊灯燈灵靈点點热熱环環现現琼瓊电電盖蓋码碼禄祿签籤红紅线線组組绍紹经經绒絨结結给給维維缘緣网網罗羅职職胜勝脑腦艳豔节節苏蘇荣榮药藥莲蓮莺鶯萧蕭蓝藍装裝见見订訂认認议議许許识識诉訴试試诗詩话話说說请請读讀课課谁誰谅諒谢謝谭譚贞貞贤賢货貨质質贵貴费費资資赣贛赵趙车車轲軻辆輛辉輝辞辭边邊达達过過运運还還这這进進迟遲邓鄧邮郵郑鄭里裡钏釧钗釵钟鍾钱錢铁鐵银銀锋鋒锦錦长長问問闲閒间間阳陽阶階陆陸陈陳险險随隨难難韦韋顺順预預题題颜顏风風飞飛饭飯饱飽馆館马馬骂罵验驗鸡雞鸳鴛鸾鸞黄黃齐齊龙龍","x":{"复印":"複印","大概要二十分钟":"大概要二十分鐘","没关系":"沒關係","签字":"簽字","老板":"老闆"}};
 /* ZH-T:END */
 const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
 const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
@@ -988,7 +988,7 @@ function speakSeq(lines, onLine){
    Thanh nhẹ không có bản thu riêng: đọc theo thanh gốc của chữ (bảng TONE0 do tools/build_spell_fix.py tạo).
    Khối PINYIN dưới đây được tools/audio_units.js chạy lại để biết cần đóng gói những đoạn nào, nên phải tự đủ, không gọi hàm bên ngoài. */
 /* TONE0:BEGIN */
-const TONE0={"爸":4,"弟":4,"哥":1,"子":3,"上":4,"谢":4,"气":4,"不":4,"系":4,"思":1,"字":4,"识":2,"个":4,"少":3,"候":4,"息":1,"吗":2,"白":2,"得":2,"同":2,"服":2,"楚":3,"吧":1,"置":4,"宜":2,"李":3,"看":4,"是":4,"们":2,"诉":4,"方":1,"难":2};
+const TONE0={"上":4,"谢":4,"气":4,"不":4,"系":4,"思":1,"字":4,"识":2,"个":4,"少":3,"候":4,"息":1,"吗":2,"白":2,"得":2,"同":2,"服":2,"楚":3,"吧":1,"置":4,"宜":2,"李":3,"看":4,"是":4,"们":2,"诉":4,"方":1,"难":2};
 /* TONE0:END */
 /* PINYIN:BEGIN */
 const PY_INI={b:"bo1",p:"po1",m:"mo1",f:"fo1",d:"de1",t:"te1",n:"ne1",l:"le1",g:"ge1",k:"ke1",h:"he1",j:"ji1",q:"qi1",x:"xi1",zh:"zhi1",ch:"chi1",sh:"shi1",r:"ri1",z:"zi1",c:"ci1",s:"si1"};
@@ -1028,10 +1028,12 @@ function speakSpell(it, el){
   playParts(clips, k=>{ if(k<0){ mark(-1); show(""); } else { mark(meta[k].i); show(meta[k].text); } }, 160,
     ()=>{ show(""); if(C.length<2) speakNative(it.zh); else speakSpellNative(it,spellParts(it),mark); });
 }
+/* Tên hai giọng đọc do chủ trang đặt: giọng nữ là Hoan, giọng nam là 锋 (Fēng). */
+const VOICE_NAME={f:"Hoan", m:"锋 Fēng"};
 function voiceToggle(){
   const cur=voice();
   return h("div",{class:"seg",role:"group","aria-label":"Giọng đọc"}, h("span",null,"Giọng đọc"),
-    [["f","Nữ"],["m","Nam"]].map(([k,name])=>h("button",{class:"btn"+(k===cur?" pri":""),"aria-pressed":String(k===cur),
+    [["f",VOICE_NAME.f+" · nữ"],["m",VOICE_NAME.m+" · nam"]].map(([k,name])=>h("button",{class:"btn"+(k===cur?" pri":""),"aria-pressed":String(k===cur),
       onclick:()=>{ if(k===cur) return; setCfg("voice",k); stats.ev("voice-"+k); home(); speak("你好"); }},name)));
 }
 /* Nút “Đánh vần”: tìm chữ Hán đang hiện gần nút nhất để tô màu theo tiếng đọc. */
