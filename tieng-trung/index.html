@@ -43,6 +43,8 @@ button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .han{font-family:var(--zh);font-weight:600;line-height:2.1;overflow-wrap:anywhere}
 .han ruby{ruby-position:over;margin:0 1px}
+.han ruby.on,.han ruby.on rt{color:var(--accent)}
+.han ruby.on{text-decoration:underline;text-underline-offset:6px}
 .han rt{font-family:var(--vi);font-size:.52em;font-weight:500;color:var(--muted);letter-spacing:0;user-select:none}
 :root[data-py="off"] .han rt{visibility:hidden}
 .py{font-family:var(--vi);font-weight:600}
@@ -664,7 +666,7 @@ const muted=t=>h("p",{class:"n",style:"color:var(--muted);font-size:14px"},t);
    Bảng do tools/build_zh_tw.py tạo bằng OpenCC: c là đổi từng chữ, x là những cụm phải đổi cả cụm mới đúng.
    Sửa bất kỳ chữ Hán nào trong file này xong phải chạy lại: python3 tools/build_zh_tw.py tieng-trung/index.html */
 /* ZH-T:BEGIN */
-const ZH_T={"c":"万萬业業东東丢丟两兩严嚴个個临臨为為丽麗么麼义義乔喬书書买買云雲产產仓倉们們价價会會伦倫体體侠俠儿兒兰蘭关關兴興内內军軍农農冯馮决決准準几幾凤鳳凯凱刘劉创創别別办辦医醫单單卖賣厂廠历歷厕廁发發叶葉号號吕呂吗嗎听聽吴吳国國图圖场場坏壞块塊坚堅处處备備复復够夠奖獎妆妝妈媽孙孫学學宁寧宝寶对對寿壽岁歲岘峴师師带帶帮幫干幹广廣庄莊庆慶库庫开開张張强強怀懷总總恒恆惯慣战戰户戶扫掃护護报報数數无無时時显顯晋晉机機来來杨楊杰傑样樣检檢楼樓欢歡欧歐气氣没沒济濟游遊灯燈灵靈点點热熱环環现現琼瓊电電盖蓋码碼禄祿签籤红紅线線组組绍紹经經绒絨结結给給维維缘緣网網罗羅职職胜勝脑腦艳豔节節苏蘇荣榮莲蓮莺鶯萧蕭蓝藍装裝见見订訂认認议議许許识識诉訴试試诗詩话話说說请請课課谁誰谅諒谢謝谭譚贞貞贤賢货貨质質贵貴费費资資赵趙车車轲軻辉輝辞辭边邊达達过過运運还還这這进進迟遲邓鄧邮郵郑鄭里裡钏釧钗釵钟鍾钱錢铁鐵银銀锦錦长長问問闲閒间間阳陽阶階陆陸陈陳险險随隨难難韦韋顺順预預题題颜顏风風飞飛饭飯饱飽馆館马馬骂罵验驗鸡雞鸳鴛鸾鸞黄黃齐齊龙龍","x":{"复印":"複印","大概要二十分钟":"大概要二十分鐘","没关系":"沒關係","签字":"簽字","老板":"老闆"}};
+const ZH_T={"c":"万萬业業东東丢丟两兩严嚴个個临臨为為丽麗么麼义義乔喬书書买買云雲产產仓倉们們价價会會伦倫体體侠俠儿兒兰蘭关關兴興内內军軍农農冯馮决決准準几幾凤鳳凯凱刘劉创創别別办辦医醫单單卖賣厂廠历歷厕廁发發变變叶葉号號吕呂吗嗎听聽吴吳国國图圖场場坏壞块塊坚堅处處备備复復够夠奖獎妆妝妈媽孙孫学學宁寧宝寶对對寿壽岁歲岘峴师師带帶帮幫干幹广廣庄莊庆慶库庫开開张張强強怀懷总總恒恆惯慣战戰户戶扫掃护護报報摄攝数數无無时時显顯晋晉机機来來杨楊杰傑样樣检檢楼樓欢歡欧歐气氣没沒济濟游遊灯燈灵靈点點热熱环環现現琼瓊电電盖蓋码碼禄祿签籤红紅线線组組绍紹经經绒絨结結给給维維缘緣网網罗羅职職胜勝脑腦艳豔节節苏蘇荣榮药藥莲蓮莺鶯萧蕭蓝藍装裝见見订訂认認议議许許识識诉訴试試诗詩话話说說请請读讀课課谁誰谅諒谢謝谭譚贞貞贤賢货貨质質贵貴费費资資赣贛赵趙车車轲軻辆輛辉輝辞辭边邊达達过過运運还還这這进進迟遲邓鄧邮郵郑鄭里裡钏釧钗釵钟鍾钱錢铁鐵银銀锦錦长長问問闲閒间間阳陽阶階陆陸陈陳险險随隨难難韦韋顺順预預题題颜顏风風飞飛饭飯饱飽馆館马馬骂罵验驗鸡雞鸳鴛鸾鸞黄黃齐齊龙龍","x":{"复印":"複印","大概要二十分钟":"大概要二十分鐘","没关系":"沒關係","签字":"簽字","老板":"老闆"}};
 /* ZH-T:END */
 const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
 const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
@@ -829,10 +831,8 @@ function showHelp(text){
     h("button",{class:"btn",onclick:hideHelp},"Đã hiểu"));
   b.hidden=false;
 }
-/* iPhone và iPad hiểu tốc độ đọc khác các máy khác: yêu cầu 0.55 chỉ chậm hơn một chút, phải 0.1 mới chậm khoảng 1,5 lần.
-   Vì vậy đọc chậm trên máy Apple dùng 0.1, máy khác dùng 0.55. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function speak(text, slow){
+function speak(text){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
     try{
@@ -840,15 +840,58 @@ function speak(text, slow){
       try{ speechSynthesis.resume(); }catch(e){}
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "zh-CN"; if(tts.voice) u.voice = tts.voice;
-      u.rate = slow ? (IOS?0.1:0.55) : 0.9;
+      u.rate = 0.9;
       let started=false; u.onstart=()=>{ started=true; hideHelp(); };
       u.onerror=()=>{ if(!started) showHelp(text); };
       speechSynthesis.speak(u);
       setTimeout(()=>{ if(!started) showHelp(text); }, 2500);
     }catch(e){ showHelp(text); }
   }else if(tts.claude){
-    tts.claude.speak(text, {language:"zh", rate: slow?0.7:1}).catch(()=>{});
+    tts.claude.speak(text, {language:"zh", rate:1}).catch(()=>{});
   }
+}
+/* ============ Đọc từng chữ (拼读) ============
+   Đọc chậm bằng cách kéo dài giọng máy không giúp gì với tiếng Trung, nên thay bằng đọc tách từng chữ: mỗi chữ đọc riêng,
+   chữ đang đọc được tô màu, cuối cùng đọc liền cả câu. Chữ nhiều cách đọc (长, 假, 便…) khi đứng một mình máy sẽ đọc âm
+   phổ biến nhất, nên SPELL_FIX đổi sang một chữ đồng âm chỉ có một cách đọc; chữ hiện trên màn hình không đổi.
+   Bảng do tools/build_spell_fix.py tạo. */
+/* SPELL:BEGIN */
+const SPELL_FIX={"要yào":"药","干gàn":"赣","没méi":"玫","兴xìng":"杏","中zhōng":"忠","正zhèng":"郑","为wèi":"未","还hái":"孩","重chóng":"崇","量liàng":"辆","数shù":"述","长zhǎng":"掌","处chǔ":"楚","假jià":"稼","喂wéi":"韦","便pián":"","行xíng":"刑","便biàn":"变","分fēn":"芬","地dì":"蒂","宿sù":"素","舍shè":"摄","行háng":"航"};
+/* SPELL:END */
+function speakSpell(it, el){
+  const C=hanOf(it), S=sylOf(it), rubies=el?[...el.querySelectorAll("ruby")]:[];
+  const mark=(i,j)=>rubies.forEach((r,k)=>r.classList.toggle("on",k>=i&&k<=(j===undefined?i:j)&&i>=0));
+  stats.ev("use-spell",true);
+  if(C.length<2){ speak(it.zh); return; }
+  const parts=[];
+  for(let i=0;i<C.length;i++){
+    const f=SPELL_FIX[C[i]+S[i]];
+    if(f==="" && i+1<C.length){ parts.push({t:C[i]+C[i+1], i, j:i+1}); i++; }   /* không có chữ đồng âm: đọc liền với chữ sau */
+    else parts.push({t:f||C[i], i, j:i});
+  }
+  parts.push({t:it.zh, i:-1, j:-1});
+  const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
+  if(native){
+    try{
+      speechSynthesis.cancel(); try{ speechSynthesis.resume(); }catch(e){}
+      let started=false;
+      parts.forEach((p,k)=>{
+        const u=new SpeechSynthesisUtterance(p.t); u.lang="zh-CN"; if(tts.voice) u.voice=tts.voice;
+        u.rate=p.i<0?0.9:0.8;
+        u.onstart=()=>{ started=true; hideHelp(); mark(p.i,p.j); };
+        u.onend=()=>{ if(k===parts.length-1) mark(-1); };
+        u.onerror=()=>{ if(!started) showHelp(it.zh); mark(-1); };
+        speechSynthesis.speak(u);
+      });
+      setTimeout(()=>{ if(!started) showHelp(it.zh); }, 2500);
+    }catch(e){ showHelp(it.zh); }
+  }else if(tts.claude){
+    (async()=>{ for(const p of parts){ mark(p.i,p.j); try{ await tts.claude.speak(p.t,{language:"zh",rate:0.9}); }catch(e){ break; } } mark(-1); })();
+  }
+}
+/* Nút “Từng chữ”: tìm chữ Hán đang hiện gần nút nhất để tô màu theo tiếng đọc. */
+function spellBtn(it, before){
+  return h("button",{class:"btn",onclick:e=>{ if(before) try{ before(); }catch(x){} const box=e.currentTarget.closest(".item,.q,.res"); speakSpell(it, box?box.querySelector(".han"):null); }},"Từng chữ");
 }
 /* Đọc liền một đoạn hội thoại. Mọi câu được xếp vào hàng đợi trong cùng một lần bấm, điện thoại mới không chặn. */
 function speakSeq(lines, onLine){
@@ -917,7 +960,7 @@ function soundTip(o){
   const inP=(list)=>list.some(p=>p.includes(a)&&p.includes(b)&&a!==b);
   if(b && inP(PAIRS[0])) return `“${o.t}” (${o.s}): máy nghe thành âm ${b}. Hai âm ${a} và ${b} chỉ khác ở bật hơi: ${["p","t","k","q","c","ch"].includes(a)?"âm này phải bật hơi mạnh":"âm này không bật hơi"}.`;
   if(b && inP(PAIRS[1])) return `“${o.t}” (${o.s}): máy nghe thành âm ${b}. ${a.length===2?"Âm này phải cong lưỡi lên.":"Âm này lưỡi để thẳng, không cong."}`;
-  return o.h ? `“${o.t}” (${o.s}) bị nghe thành “${TRAD?toT(o.h):o.h}”${o.hs?" ("+o.hs+")":""}. Nghe chậm một lần rồi thử lại.` : `Máy không nghe thấy chữ “${o.t}” (${o.s}). Đọc rõ từng chữ.`;
+  return o.h ? `“${o.t}” (${o.s}) bị nghe thành “${TRAD?toT(o.h):o.h}”${o.hs?" ("+o.hs+")":""}. Bấm “Từng chữ” nghe lại rồi thử lần nữa.` : `Máy không nghe thấy chữ “${o.t}” (${o.s}). Đọc rõ từng chữ.`;
 }
 function showCompare(res, item, heardAlts){
   let best=null;
@@ -1072,7 +1115,7 @@ async function analyzeBlob(blob, item, res){
   const mine=h("audio",{src:url,preload:"auto"});
   res.append(h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{ try{ mine.pause(); }catch(e){} speak(item.zh); }},"Nghe giọng chuẩn"),
     h("button",{class:"btn pri",onclick:()=>{ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); mine.currentTime=0; const p=mine.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }},"Nghe giọng tôi"),
-    h("button",{class:"btn",onclick:()=>{ try{ mine.pause(); }catch(e){} speak(item.zh,true); }},"Chậm")), mine);
+    spellBtn(item,()=>mine.pause())), mine);
   const cv=h("canvas"); res.append(cv);
   res.append(h("div",{class:"legend"}, h("span",null,h("i"),"Giọng của bạn"), key?h("span",null,h("i",{class:"d"}),"Hình chuẩn"):null));
   if(!key){
@@ -1128,11 +1171,11 @@ function renderStatus(){
   );
   const tip=$("#ttsTip"); if(tip) tip.hidden = t!=="no";
 }
-/* Nút luyện cho một câu: nghe, nghe chậm, máy chấm, ghi âm. Dùng chung cho bài học và câu tự giới thiệu. */
+/* Nút luyện cho một câu: nghe, đọc từng chữ, máy chấm, ghi âm. Dùng chung cho bài học và câu tự giới thiệu. */
 function itemCard(it, big){
   const res=h("div",{class:"res",hidden:""});
   const b1=h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe");
-  const b2=h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm");
+  const b2=spellBtn(it);
   const b3=(SR&&!IOS)?h("button",{class:"btn",onclick:e=>recognize(it,e.currentTarget,res)},"Đọc theo, máy chấm"):null;
   const b4=h("button",{class:"btn",onclick:e=>record(it,e.currentTarget,res)},IOS?"Ghi âm so sánh":"Ghi âm xem thanh điệu");
   return h("div",{class:"item"}, h("div",{class:"w"},han(it)), h("div",{class:"m"},it.vi),
@@ -1266,7 +1309,7 @@ function rehearse(l){
       if(ln.who==="a"){
         card=h("div",{class:"q"}, muted(D.a+" nói:"),
           h("div",{class:"w sm"},han(ln)), h("div",null,ln.vi),
-          h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(ln.zh)},"Nghe lại"), h("button",{class:"btn",onclick:()=>speak(ln.zh,true)},"Chậm")), next);
+          h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(ln.zh)},"Nghe lại"), spellBtn(ln)), next);
         speak(ln.zh);
       }else{
         const res=h("div",{class:"res",hidden:""}), canSR=useSR();
@@ -1274,7 +1317,7 @@ function rehearse(l){
           h("div",{class:"w sm"},han(ln)),
           h("div",{class:"btns"},
             h("button",{class:"btn pri",onclick:e=>canSR?recognize(ln,e.currentTarget,res):record(ln,e.currentTarget,res)},canSR?"Tôi nói, máy nghe":"Tôi nói, ghi âm để so"),
-            h("button",{class:"btn",onclick:()=>speak(ln.zh)},"Nghe mẫu"), h("button",{class:"btn",onclick:()=>speak(ln.zh,true)},"Chậm")),
+            h("button",{class:"btn",onclick:()=>speak(ln.zh)},"Nghe mẫu"), spellBtn(ln)),
           res, next);
       }
     }
@@ -1294,7 +1337,7 @@ function trial(k){
   app.append(h("div",{class:"top"}, h("h1",null,BRAND)));
   app.append(h("div",{class:"q"}, h("div",null,h("h2",null,"Thử ngay một câu, mất nửa phút"),muted("Nghe một lần, rồi đọc thành tiếng, xem máy nhận xét phát âm của bạn thế nào.")),
     h("div",{class:"w"},han(it)), h("div",null,it.vi), muted(it.note),
-    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe"), h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm"),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe"), spellBtn(it),
       h("button",{class:"btn pri",onclick:e=>{ stats.ev("trial-try",true); canSR?recognize(it,e.currentTarget,res):record(it,e.currentTarget,res); }},canSR?"Tôi đọc, máy nghe":"Tôi đọc, ghi âm xem thanh điệu")),
     res));
   app.append(h("button",{class:"btn pri wide",onclick:()=>lesson(first)},"Vào bài đầu tiên: "+first.title),
@@ -1346,7 +1389,7 @@ function nameTool(){
     out.append(h("div",{class:"q"},
       h("div",{class:"namecard"}, han(nm), h("div",{class:"hv"},h("i",null,"Tên tiếng Việt: "),r.used)),
       r.miss.length?h("p",{class:"note"},h("b",null,"Chưa có chữ cho: "+r.miss.join(", ")+". "),"Tiếng này có thể không phải từ Hán Việt, hoặc bảng của trang chưa có. Tên ở trên tạm bỏ qua tiếng đó."):null,
-      h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(r.zh)},"Nghe sếp gọi tên bạn"), h("button",{class:"btn",onclick:()=>speak(r.zh,true)},"Chậm"),
+      h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(r.zh)},"Nghe sếp gọi tên bạn"), spellBtn(nm),
         h("button",{class:"btn",onclick:()=>{ stats.ev("name-share",true);
           if(navigator.share){ navigator.share({text:shareText}).catch(()=>{}); } else copy(); }},"Chia sẻ")), msg,
       h("p",{class:"fine"},"Một âm Hán Việt có thể ứng với nhiều chữ Hán. Trang chọn chữ thường dùng nhất cho tên người; nếu gia đình bạn có chữ riêng thì dùng chữ đó.")));
@@ -1403,7 +1446,7 @@ function runQuiz(cfg){
     }},o.vi)));
     app.append(h("div",{class:"bar"},h("i",{style:"width:"+(100*i/qs.length)+"%"})));
     app.append(h("div",{class:"q"}, muted("Câu "+(i+1)+" / "+qs.length+" · Câu này nghĩa là gì?"),
-      h("div",{class:"w"},han(q)), h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(q.zh)},"Nghe"),h("button",{class:"btn",onclick:()=>speak(q.zh,true)},"Chậm")), box, practice, res, next));
+      h("div",{class:"w"},han(q)), h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(q.zh)},"Nghe"),spellBtn(q)), box, practice, res, next));
     window.scrollTo(0,0);
   }
   show();
@@ -1464,7 +1507,7 @@ function drill(){
       if(ok) cleared++; else { retries++; mark(it.zh,false); queue.splice(Math.min(queue.length,3),0,{it,type:q.type,retry:true}); }
       reveal.replaceChildren(h("div",{class:ok?"okmsg":"badmsg"},ok?"Đúng rồi":"Sai rồi, lát nữa câu này sẽ hiện lại"),
         h("div",{class:"w sm"},han(it)), h("div",null,it.vi), it.hv?h("div",{class:"hv"},h("i",null,"Âm Hán Việt: "),it.hv):null, it.note?h("div",{class:"n"},it.note):null,
-        h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(it.zh)},"Nghe"),h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm")));
+        h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(it.zh)},"Nghe"),spellBtn(it)));
       reveal.hidden=false; nextBtn.hidden=false;
       if(q.type!=="listen") speak(it.zh);
     }
@@ -1481,7 +1524,7 @@ function drill(){
       return box;
     }
     if(q.type==="listen"){
-      card.append(head("Nghe rồi chọn nghĩa"), h("div",{class:"btns"},h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe lại"),h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm")),
+      card.append(head("Nghe rồi chọn nghĩa"), h("div",{class:"btns"},h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe lại"),spellBtn(it)),
         choices(shuffle([it,...distract(q,"vi")]),false));
       speak(it.zh);
     }else if(q.type==="pick"){

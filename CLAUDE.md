@@ -15,6 +15,7 @@
 
 - 课程数据在文件开头：`RAW_LESSONS` 每条是 [汉字, 拼音, 越南语, 备注, 汉越音]。拼音按音节分开写，一个汉字对应一个音节；不、一 按实际读音写（bú shì、yí xià）。改完用 pypinyin 核对一遍字数和读音。
 - 汉字一律写简体。改了任何汉字后运行 `python3 tools/build_zh_tw.py tieng-trung/index.html` 重新生成繁体对照表（给在台资企业上班的人用）。
+- 没有「慢速」，改成了「拼读」（按钮叫 Từng chữ）：一个字一个字单独读、读到哪个字哪个字变色，最后连读整句。多音字单独读会读错，所以改了课文或对话后要运行 `python3 tools/build_spell_fix.py`（先于 build_zh_tw.py），它会重新生成 `SPELL_FIX` 同音字表。
 - 情景对话在 `RAW_DIALOGS`，学习路线在 `TRACKS`，中文名对照表在 `HO`（姓）和 `TEN`（名）。
 - 存储和统计都和越南语起步分开：本地存储键是 `zhdilam`，统计事件一律带 `zh-` 前缀，且只在 github.io 上才统计。
 - 反馈入口 `FEEDBACK.zalo` 目前留空不显示，填之前先问用户。
