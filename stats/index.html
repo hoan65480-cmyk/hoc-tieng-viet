@@ -47,7 +47,7 @@ h1 small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.18
 :focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 .banner{border:1px solid var(--warn);background:rgba(251,191,36,.08);color:var(--warn);padding:8px 12px;font-size:13px}
 .banner.err{border-color:var(--bad);color:var(--bad);background:rgba(251,113,133,.08)}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .kpi{position:relative;border:1px solid var(--line);background:var(--panel);padding:12px 14px 14px;overflow:hidden}
 .kpi::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--c,var(--vi));box-shadow:0 0 12px var(--c,var(--vi))}
 .kpi .l{font-size:12px;color:var(--muted);letter-spacing:.04em}
@@ -88,7 +88,7 @@ details summary{cursor:pointer;color:var(--muted);font-family:var(--mono);font-s
 table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
 td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
 .scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
-@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.kpi .v{font-size:28px}canvas{height:200px}}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
 </style>
@@ -101,6 +101,9 @@ td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}td:las
    访问令牌只存在打开本页的这台设备的浏览器里（本地存储键 hoc_stats_token），绝不能写进这个文件：仓库是公开的。
    本页自己不计入统计（没有加载统计脚本）。 */
 const SITE="hoctiengviet", API="https://"+SITE+".goatcounter.com/api/v0/", TOKEN_KEY="hoc_stats_token", REFRESH=60;
+/* 新访客按设备算。两个应用从 CUTOVER 这天（合并上线的那天）之后才有「每台设备只记一次」的事件；
+   这天和以前的日子用旧事件估算。SINCE 是累计总访客的起算点，早于上线就行。 */
+const CUTOVER="2026-12-02", SINCE="2026-11-01T00:00:00Z";
 const $=s=>document.querySelector(s);
 function h(tag,attrs,...kids){ const e=document.createElement(tag);
   for(const k in attrs||{}){ const v=attrs[k]; if(v==null||v===false) continue; if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else if(k==="style") e.style.cssText=v; else e.setAttribute(k,v===true?"":v); }
@@ -130,20 +133,25 @@ async function api(path,params){
   }
   throw new Error("接口太忙，稍后再试");
 }
-async function load(){
-  const d=rangeDates(), q={start:d.start,end:d.end};
-  const total=await api("stats/total",q); await sleep(280);
+async function hitsFor(q){            /* 页面和事件都在这里，每页最多 100 条 */
   let hits=[], exclude=[];
-  for(let page=0;page<6;page++){        /* 页面和事件都在这里，每页最多 100 条 */
+  for(let page=0;page<6;page++){
     const r=await api("stats/hits",Object.assign({limit:100,daily:true,exclude_paths:exclude},q)); await sleep(280);
     hits=hits.concat(r.hits||[]); if(!r.more) break; exclude=hits.map(x=>x.path_id);
   }
+  return hits;
+}
+async function load(){
+  const d=rangeDates(), q={start:d.start,end:d.end};
+  const total=await api("stats/total",q); await sleep(280);
+  const hits=await hitsFor(q);
+  const all=await hitsFor({start:SINCE,end:d.end});      /* 上线以来的全部，用来算累计总访客 */
   const side={};
   for(const p of ["locations","languages","systems","browsers","sizes","toprefs","campaigns"]){
     try{ side[p]=(await api("stats/"+p,Object.assign({limit:12},q))).stats||[]; }catch(e){ if(e.message==="auth") throw e; side[p]=[]; }
     await sleep(280);
   }
-  return {total,hits,side};
+  return {total,hits,side,all};
 }
 async function loadNames(){
   /* 课程名直接从两个应用的页面里读，加了新课这里自动跟上 */
@@ -155,19 +163,20 @@ async function loadNames(){
 /* ---------- 演示数据（没填令牌时用来看版面，明确标出来） ---------- */
 function demoData(){
   const rnd=(a,b)=>Math.round(a+Math.random()*(b-a)), days=state.range==="today"?1:state.range==="7d"?7:30, stats=[];
-  const mk=scale=>{ const out=[]; for(let i=days-1;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const hourly=Array.from({length:24},(_,hh)=>(i===0&&hh>new Date().getHours())?0:Math.round(scale*Math.max(0,Math.sin((hh-7)/17*Math.PI))*(.5+Math.random())));
+  const mk=(scale,nd=days)=>{ const out=[]; for(let i=nd-1;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const hourly=Array.from({length:24},(_,hh)=>(i===0&&hh>new Date().getHours())?0:Math.round(scale*Math.max(0,Math.sin((hh-7)/17*Math.PI))*(.5+Math.random())));
       out.push({day:d.toISOString().slice(0,10),hourly,daily:hourly.reduce((a,b)=>a+b,0)}); } return out; };
-  const hit=(path,scale,event)=>{ const s=mk(scale); return {path,path_id:rnd(1,1e6),event:!!event,count:s.reduce((a,x)=>a+x.daily,0),stats:s}; };
-  const hits=[hit("/hoc-tieng-viet/",6),hit("/hoc-tieng-viet/tieng-trung/",3.5)];
-  const ev=(n,s)=>hits.push(hit(n,s,true));
+  const hit=(path,scale,event,nd)=>{ const s=mk(scale,nd); return {path,path_id:rnd(1,1e6),event:!!event,count:s.reduce((a,x)=>a+x.daily,0),stats:s}; };
+  const hits=[hit("/hoc-tieng-viet/",6),hit("/hoc-tieng-viet/tieng-trung/",3.5)], all=[];   /* all：近 30 天，当作「上线以来」 */
+  const ev=(n,s)=>{ hits.push(hit(n,s,true)); all.push(hit(n,s,true,30)); };
   [["entry",5],["pick-vi",3],["pick-zh",1.6],["day-0",4],["day-1",1.6],["day-2-6",1.1],["day-7-13",.5],["day-14-plus",.2],["who-live",1.4],["who-trip",.9],["who-biz",.6],["who-all",.4],
    ["open-tones",2.4],["done-tones",1.2],["open-greet",2],["done-greet",1.3],["open-nums",1.3],["done-nums",.6],["open-food",1.1],["done-food",.5],["open-express",.9],["done-express",.5],["open-calls",.7],["done-calls",.2],
    ["use-record",2.6],["use-check",1.4],["rec-ok",1.9],["voice-m",.5],["voice-f",.2],["dlg-listen",.9],["dlg-food",.5],["dlg-done-food",.3],["review",.8],["drill",.6],["trial",2.1],["trial-try",1.2],
    ["rate-good-greet",.4],["rate-ok-nums",.15],["rate-bad-tones",.08],["inapp-wechat",1.5],["inapp-other",.3],
    ["zh-day-0",2.2],["zh-day-1",.8],["zh-day-2-6",.4],["zh-who-factory",.9],["zh-who-office",.6],["zh-who-service",.3],["zh-open-tones",1.5],["zh-done-tones",.7],["zh-open-greet",1.1],["zh-done-greet",.6],["zh-open-boss",.8],["zh-done-boss",.3],
-   ["zh-use-record",1.2],["zh-use-spell",1.6],["zh-voice-m",.3],["zh-name",.9],["zh-name-share",.2],["zh-rate-good-greet",.2]].forEach(([n,s])=>ev(n,s));
+   ["zh-use-record",1.2],["zh-use-spell",1.6],["zh-voice-m",.3],["zh-name",.9],["zh-name-share",.2],["zh-rate-good-greet",.2],
+   ["dev-new",3.1],["app-new",2.2],["zh-dev-new",.9],["zh-app-new",1.7]].forEach(([n,s])=>ev(n,s));
   const tot=mk(11), list=a=>a.map(([name,count])=>({name,count,id:name}));
-  return {total:{total:hits.reduce((a,x)=>a+x.count,0),total_events:hits.filter(x=>x.event).reduce((a,x)=>a+x.count,0),stats:tot},hits,
+  return {total:{total:hits.reduce((a,x)=>a+x.count,0),total_events:hits.filter(x=>x.event).reduce((a,x)=>a+x.count,0),stats:tot},hits,all,
     side:{locations:list([["Vietnam",120*days],["China",44*days],["Taiwan",12*days],["Thailand",5*days]]),languages:list([["Chinese (zh-CN)",96*days],["Vietnamese (vi)",61*days],["Chinese (zh-TW)",11*days],["English",7*days]]),
       systems:list([["iOS",90*days],["Android",70*days],["Windows",14*days],["macOS",6*days]]),browsers:list([["Safari",88*days],["Chrome",60*days],["WeChat",22*days],["Edge",9*days]]),
       sizes:list([["Phones",150*days],["Tablets",9*days],["Computer monitors",20*days]]),toprefs:list([["(没有来源，直接打开)",110*days],["Zalo",30*days],["Facebook",18*days]]),campaigns:list([["wechat-dianshang",26*days],["zalo-nhom",15*days]])}};
@@ -190,6 +199,24 @@ function digest(d){
   const rate={good:0,ok:0,bad:0}; for(const a of both) if(want(a)) for(const [n,c] of Object.entries(ev[a])){ const m=n.match(/^rate-(good|ok|bad)-/); if(m) rate[m[1]]+=c; }
   return {pages,ev,raw:raw.sort((x,y)=>y.c-x.c),sum,lessons,group,rate,want,
     visitors:(want("vi")&&pages.vi?pages.vi.count:0)+(want("zh")&&pages.zh?pages.zh.count:0)};
+}
+
+/* ---------- 新访客（按设备） ----------
+   每台设备只算一次：app 为 "all" 时是两个应用合起来的设备数（只看了入口页就走的也算），
+   "vi"/"zh" 是第一次进入这个应用的设备数。CUTOVER 以前没有设备记录，用旧事件估算：
+   第一次打开（day-0）两个应用相加，再减掉在入口页选了学中文的（pick-zh，否则同一台设备会算两次）。 */
+function devices(hits,app){
+  const m={vi:{},zh:{}}, keep=["dev-new","app-new","day-0","pick-zh"];
+  for(const x of hits||[]){ if(!x.event) continue; const zh=x.path.startsWith("zh-"), a=zh?"zh":"vi", n=zh?x.path.slice(3):x.path;
+    if(!keep.includes(n)) continue;
+    for(const s of x.stats||[]){ const o=m[a][s.day]||(m[a][s.day]={}); o[n]=(o[n]||0)+(s.daily||0); } }
+  let t=0;
+  for(const d of new Set([...Object.keys(m.vi),...Object.keys(m.zh)])){
+    const v=k=>(m.vi[d]||{})[k]||0, z=k=>(m.zh[d]||{})[k]||0;
+    if(d<=CUTOVER) t+= app==="vi"?Math.max(0,v("day-0")-v("pick-zh")) : app==="zh"?z("day-0") : Math.max(0,v("day-0")+z("day-0")-v("pick-zh"));
+    else t+= app==="vi"?v("app-new") : app==="zh"?z("app-new") : v("dev-new")+z("dev-new");
+  }
+  return t;
 }
 
 /* ---------- 画面 ---------- */
@@ -248,18 +275,21 @@ function render(){
   if(state.err) root.append(h("div",{class:"banner err"},state.err));
   if(!state.data) { root.append(h("p",{class:"empty"},"正在读取后台数据…")); return; }
   const D=digest(state.data), opens=D.sum(["open-"],["vi","zh"]), dones=D.sum(["done-"],["vi","zh"]), speak=D.sum(["use-record","use-check"],["vi","zh"]);
-  const back=D.sum(["day-1","day-2-6","day-7-13","day-14-plus"],["vi","zh"]), fresh=D.sum(["day-0"],["vi","zh"]);
+  const back=D.sum(["day-1","day-2-6","day-7-13","day-14-plus"],["vi","zh"]);
+  const fresh=devices(state.data.hits,state.app), everyone=devices(state.data.all,state.app);
   const rl=state.range==="today"?"今天":state.range==="7d"?"近 7 天":"近 30 天";
   root.append(h("div",{class:"kpis"},
-    kpi("访客 · "+rl,fmt(D.visitors),"打开过应用页面的人次"),
-    kpi("越南语起步",fmt(D.pages.vi?D.pages.vi.count:0),"中国人学越南语","vi"),
-    kpi("Tiếng Trung đi làm",fmt(D.pages.zh?D.pages.zh.count:0),"越南人学中文","zh"),
+    kpi("总访客 · 累计",fmt(everyone),"上线以来的设备数，每台只算一次","good"),
+    kpi("新访客 · "+rl,fmt(fresh),"第一次来的设备，每台只算一次","hot"),
+    kpi("打开次数 · "+rl,fmt(D.visitors),"同一台设备打开几次算几次"),
+    kpi("越南语起步",fmt(devices(state.data.hits,"vi")),"新访客 · 打开 "+fmt(D.pages.vi?D.pages.vi.count:0)+" 次","vi"),
+    kpi("Tiếng Trung đi làm",fmt(devices(state.data.hits,"zh")),"新访客 · 打开 "+fmt(D.pages.zh?D.pages.zh.count:0)+" 次","zh"),
     kpi("打开课程",fmt(opens),"次","hot"),
     kpi("学完课程",fmt(dones),"完课率 "+pct(dones,opens),"good"),
     kpi("开口练习",fmt(speak),"录音对比 + 语音校对","hot")));
-  const cv=h("canvas",{role:"img","aria-label":"访客趋势图"});
-  root.append(h("section",{class:"panel wide"}, h("h2",null,"访客趋势",h("span",null,state.range==="today"?"按小时":"按天")),
-    h("p",{class:"hint"},"两条线分别是两个应用的访客。时间按统计后台设置的时区"+(state.tz?"（"+state.tz+"）":"")+"。"), cv,
+  const cv=h("canvas",{role:"img","aria-label":"打开次数趋势图"});
+  root.append(h("section",{class:"panel wide"}, h("h2",null,"打开次数趋势",h("span",null,state.range==="today"?"按小时":"按天")),
+    h("p",{class:"hint"},"两条线分别是两个应用页面被打开的次数，同一台设备打开几次算几次。时间按统计后台设置的时区"+(state.tz?"（"+state.tz+"）":"")+"。"), cv,
     h("div",{class:"legend"}, h("span",null,h("i",{style:"background:var(--vi)"}),"越南语起步"), h("span",null,h("i",{style:"background:var(--zh)"}),"Tiếng Trung đi làm"))));
   const S=state.data.side, feats=[];
   for(const a of ["vi","zh"]) if(D.want(a)) for(const [key,label,re] of FEATURES){ const c=Object.entries(D.ev[a]).filter(([n])=>re?re.test(n):key.endsWith("-")?n.startsWith(key):n===key).reduce((s,[,v])=>s+v,0); if(c) feats.push({a,name:label,count:c}); }
@@ -271,8 +301,8 @@ function render(){
       panel("功能使用","次数","",rows(feats,{limit:14}))),
     h("div",{class:"col"},
       panel("入口选择","学越南语 / 学中文","第一次打开主链接时选了哪一边。",split(D.ev.vi["pick-vi"]||0,D.ev.vi["pick-zh"]||0,"我要学越南语","Tôi muốn học tiếng Trung")),
-      panel("新访客与回访","按设备","第一次来的和隔天以后又回来的。回访多说明真的在用。",
-        split2(fresh,back), rows(D.group("day-",(a,n)=>({"0":"第一次打开","1":"第 2 天回来","2-6":"第 3–7 天回来","7-13":"第 2 周回来","14-plus":"两周后还在用"}[n])),{limit:10})),
+      panel("新访客与回访","按设备","新访客每台设备只算一次；回访按天算，同一台设备隔天又来，每天算一次。回访多说明真的在用。",
+        split2(fresh,back), rows(D.group("day-",(a,n)=>({"1":"第 2 天回来","2-6":"第 3–7 天回来","7-13":"第 2 周回来","14-plus":"两周后还在用"}[n])).filter(x=>x.name!=="0"),{limit:10,empty:"这段时间还没有人隔天回来。"})),
       panel("学习路线","选了哪条","",rows(D.group("who-",(a,n)=>ROUTES[a][n]),{limit:10,empty:"这段时间还没有人选路线。"})),
       panel("课后评价","有用 / 一般 / 没用","",rateBox(D.rate)),
       panel("在别的应用里打开","微信等内嵌浏览器","这些人会看到「换到浏览器打开」的提醒。",rows(D.group("inapp-",(a,n)=>n==="wechat"?"微信里打开":"其他应用里打开"),{limit:4,empty:"这段时间没有人在内嵌浏览器里打开。"}))),
@@ -286,6 +316,7 @@ function render(){
   root.append(h("section",{class:"panel wide"}, h("details",null, h("summary",null,"全部事件明细（"+D.raw.length+" 种）"),
     h("div",{class:"scroll"}, h("table",null, h("tr",null,h("th",null,"应用"),h("th",null,"事件"),h("th",null,"次数")), D.raw.filter(x=>D.want(x.a)).map(x=>h("tr",null,h("td",null,x.a==="vi"?"越南语起步":"Tiếng Trung"),h("td",null,x.n),h("td",null,fmt(x.c)))))))));
   root.append(h("p",{class:"fine"},"数据来自 GoatCounter（"+SITE+"），每 "+REFRESH+" 秒自动刷新，后台本身有几秒到一分钟的延迟。统计是匿名的：只有次数，没有任何个人信息。"));
+  root.append(h("p",{class:"fine"},"访客按设备算，同一台设备只算一次。清掉浏览器数据、换个浏览器打开（比如先在微信里打开，再到 Safari 打开），会算成新的设备。"+Number(CUTOVER.slice(5,7))+" 月 "+Number(CUTOVER.slice(8))+" 日和以前的数据还没有设备记录，是按旧数据估算的。"));
   drawTrend(cv,D); window.onresize=()=>drawTrend(cv,D);
 }
 function split2(fresh,back){ const t=fresh+back; if(!t) return null;

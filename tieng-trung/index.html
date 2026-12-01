@@ -726,10 +726,16 @@ function pyToggle(){
    Máy của mình không muốn bị đếm: mở một lần địa-chỉ#nostats (#stats để bật lại). */
 const STATS={goat:"hoctiengviet", prefix:"zh-"};
 const stats=(()=>{
-  const KEY="zhdilam_st", queue=[]; let on=false, ready=false; const once={};
+  const KEY="zhdilam_st", DEV="hoc_dev", queue=[]; let on=false, ready=false; const once={};
   const read=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } };
   const write=v=>{ try{ localStorage.setItem(KEY,JSON.stringify(v)); }catch(e){} };
-  const send=name=>{ try{ window.goatcounter.count({path:STATS.prefix+name,title:STATS.prefix+name,event:true}); }catch(e){} };
+  /* Hai ứng dụng cùng một địa chỉ web nên dùng chung bản ghi thiết bị hoc_dev: mỗi thiết bị chỉ tính là khách mới một lần */
+  const devRead=()=>{ try{ return JSON.parse(localStorage.getItem(DEV)||"null"); }catch(e){ return null; } };
+  const devWrite=v=>{ try{ localStorage.setItem(DEV,JSON.stringify(v)); return !!devRead(); }catch(e){ return false; } };
+  const has=k=>{ try{ return !!localStorage.getItem(k); }catch(e){ return false; } };
+  const canStore=(()=>{ try{ localStorage.setItem("hoc_t","1"); localStorage.removeItem("hoc_t"); return true; }catch(e){ return false; } })();
+  const send=name=>{ try{ window.goatcounter.count({path:STATS.prefix+name,title:STATS.prefix+name,event:true});
+    if(name==="dev-new"){ const d=devRead(); if(d&&d.pend){ delete d.pend; devWrite(d); } } }catch(e){} };
   function ev(name, oncePerVisit){
     if(oncePerVisit){ if(once[name]) return; once[name]=1; }
     if(!on) return;
@@ -740,7 +746,18 @@ const stats=(()=>{
     if(location.hash==="#nostats") st.off=1; else if(location.hash==="#stats") delete st.off;
     on=!!STATS.goat && !st.off && /^https?:$/.test(location.protocol) && /\.github\.io$/i.test(location.hostname);
     const day=t=>{ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); };
-    const now=Date.now(), today=day(now); if(!st.first) st.first=now;
+    const now=Date.now(), today=day(now), fresh=!st.first;
+    /* Khách mới (dev-new): mỗi thiết bị chỉ tính một lần cho cả hai ứng dụng. Thiết bị đã từng mở trước khi có bản ghi này
+       thì không tính lại. Trang trước vừa ghi mà chưa kịp gửi đã chuyển trang (pend) thì trang này gửi bù trong 5 phút. */
+    const dev=devRead();
+    if(!dev){
+      const seen=!fresh||has("viqibu_st");
+      if(devWrite(seen||!on?{first:st.first||now}:{first:now,pend:1})&&!seen&&on) ev("dev-new");
+    } else if(dev.pend&&on&&now-dev.first<3e5){ delete dev.pend; if(devWrite(dev)) ev("dev-new"); }
+    /* Lần đầu mở ứng dụng học tiếng Trung trên thiết bị này (app-new); thiết bị đã mở từ trước thì đánh dấu là đã tính */
+    st.once=st.once||{};
+    if(canStore&&!st.once["app-new"]){ st.once["app-new"]=1; if(fresh) ev("app-new"); }
+    if(!st.first) st.first=now;
     if(st.last!==today){
       st.last=today; const n=Math.round((today-day(st.first))/864e5);
       ev("day-"+(n<=1?n:n<7?"2-6":n<14?"7-13":"14-plus"));
