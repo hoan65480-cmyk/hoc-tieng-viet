@@ -891,12 +891,12 @@ function speakSpellNative(it, parts, mark){
 }
 /* ============ Giọng đọc thu sẵn ============
    Giọng máy của điện thoại mỗi máy một kiểu và nghe cứng, nên mọi câu trong bài học và hội thoại được thu sẵn bằng hai giọng
-   (nữ: f, nam: m) và đóng thành gói trong thư mục audio/: mỗi bài một gói (audio/f/greet.bin), chữ đơn để đọc từng chữ chia
-   thành 8 gói (c0 đến c7). Một gói gồm: 4 byte độ dài mục lục, mục lục JSON {câu:[vị trí, độ dài]}, rồi các đoạn mp3 nối nhau.
+   (nữ: f, nam: m) và đóng thành gói trong thư mục audio/: mỗi bài một gói (audio/f/greet.mp3, các đoạn mp3 nối nhau), chữ đơn để
+   đọc từng chữ chia thành 8 gói (c0 đến c7). Mỗi giọng có một mục lục audio/f/index.json: {gói: {câu: [vị trí, độ dài]}}.
    Gói do tools/build_audio.py tạo; sửa câu chữ Hán nào thì phải thu lại câu đó.
    Câu không có trong gói (tên riêng trong “Tên tiếng Trung”, hoặc khi không tải được gói) thì dùng giọng máy của điện thoại.
    Trong hội thoại, vai của máy đọc bằng giọng còn lại để nghe ra hai người. */
-const AUDIO={base:"audio/", packs:new Map(), urls:new Map(), el:null, ok:true, unlocked:false, silence:null};
+const AUDIO={base:"audio/", index:{}, packs:new Map(), urls:new Map(), el:null, ok:true, unlocked:false, silence:null};
 function voice(){ return (store.get().cfg||{}).voice==="m"?"m":"f"; }
 const otherVoice=()=>voice()==="m"?"f":"m";
 const PACK_OF={};
@@ -905,12 +905,16 @@ for(const l of LESSONS){
   const d=RAW_DIALOGS[l.id]; if(d) for(const ln of d.lines) if(!PACK_OF[ln[1]]) PACK_OF[ln[1]]=l.id;
 }
 function charPack(key){ let n=0; for(const ch of key) n=(n+ch.codePointAt(0))%8; return "c"+n; }
+function loadIndex(v){
+  if(!AUDIO.index[v]) AUDIO.index[v]=fetch(AUDIO.base+v+"/index.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>{ delete AUDIO.index[v]; return null; });
+  return AUDIO.index[v];
+}
 function loadPack(v,name){
   const k=v+"/"+name;
-  if(!AUDIO.packs.has(k)) AUDIO.packs.set(k, fetch(AUDIO.base+k+".bin").then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(buf=>{
-    const n=new DataView(buf).getUint32(0,true), idx=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));
+  if(!AUDIO.packs.has(k)) AUDIO.packs.set(k, Promise.all([loadIndex(v), fetch(AUDIO.base+k+".mp3").then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })]).then(([index,buf])=>{
+    if(!index||!index[name]) throw 0;
     if(!AUDIO.ok){ AUDIO.ok=true; renderStatus(); }
-    return {buf,idx,base:4+n};
+    return {buf,idx:index[name],base:0};
   }).catch(()=>{ AUDIO.packs.delete(k); if(AUDIO.ok){ AUDIO.ok=false; renderStatus(); } return null; }));
   return AUDIO.packs.get(k);
 }

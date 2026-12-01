@@ -13,9 +13,10 @@
 缓存目录存放合成出来的原始录音（默认 tools/.audio_cache，不进仓库），留着下次就不用重录。
 
 声音：女声是模型里的 30 号，男声是 100 号，语速 0.88。这是用户试听后选定的，换声音要先让用户听样音。
-包的格式：4 字节小端的目录长度，目录 JSON {句子: [位置, 长度]}，后面是一段段 mp3。每课一个包，拼读单字分成 c0 到 c7 八个包。
+包的格式：每课一个包（audio/f/greet.mp3），就是一段段 mp3 首尾相接；拼读单字分成 c0 到 c7 八个包。
+每个声音一份目录 audio/f/index.json：{包名: {句子: [位置, 长度]}}。
 """
-import hashlib, json, os, struct, subprocess, sys
+import hashlib, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tieng-trung", "audio")
@@ -50,17 +51,18 @@ def main():
                 os.rename(stem + ".tmp.mp3", stem + ".mp3")
             packs.setdefault(pack, []).append((key, open(stem + ".mp3", "rb").read()))
         os.makedirs(os.path.join(OUT, v), exist_ok=True)
-        total = 0
+        total, index = 0, {}
         for pack, clips in packs.items():
             idx, off = {}, 0
             for key, data in clips: idx[key] = [off, len(data)]; off += len(data)
-            head = json.dumps(idx, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            with open(os.path.join(OUT, v, pack + ".bin"), "wb") as f:
-                f.write(struct.pack("<I", len(head))); f.write(head)
+            index[pack] = idx
+            with open(os.path.join(OUT, v, pack + ".mp3"), "wb") as f:
                 for _, data in clips: f.write(data)
-            total += 4 + len(head) + off
+            total += off
+        with open(os.path.join(OUT, v, "index.json"), "w", encoding="utf-8") as f:
+            json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
         for name in os.listdir(os.path.join(OUT, v)):          # 删掉已经没有对应课程的旧包
-            if name[:-4] not in packs: os.remove(os.path.join(OUT, v, name))
+            if name != "index.json" and name[:-4] not in packs or name.endswith(".bin"): os.remove(os.path.join(OUT, v, name))
         print("%s：%d 段，%d 个包，共 %.1f MB" % (v, len(jobs), len(packs), total / 1e6))
 
 
