@@ -19,3 +19,9 @@
   `day-0 / day-1 / day-2-6 / day-7-13 / day-14-plus`（距第一次打开过了几天，每台设备每天一次）、
   `who-路线`、`inapp-wechat / inapp-other`（在微信或别的应用里打开）、`rate-good / rate-ok / rate-bad-课程id`（学完后的评价，演练是 `dlg-课程id`）、`rec-ok`、`self-ok / self-redo`、`sr-ok / sr-deaf`、`trial`（看到试读页）、`trial-try`（在试读页开口读了）、`dlg-listen`、`dlg-课程id`（开始演练）、`dlg-done-课程id`（演练做完）、`open-课程id`、`done-课程id`、`review`、`drill`、`use-check`、`use-record`、`script-s / script-t`。
   自己的设备不想计入：打开一次 `网址#nostats`（`#stats` 恢复）。
+
+## 越南人学中文的版本
+
+`tieng-trung/index.html`：「Tiếng Trung đi làm」，给越南人学上班用的中文（面试、听懂老板、车间、办公室、接待中国客人），越南语界面。合并到 `main` 后的网址：https://hoan65480-cmyk.github.io/hoc-tieng-viet/tieng-trung/
+
+改了里面的汉字后运行 `python3 tools/build_zh_tw.py tieng-trung/index.html`。

@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiếng Trung đi làm</title>
+<meta name="description" content="Học tiếng Trung giao tiếp cho người Việt đi làm: nghe hiểu sếp, phỏng vấn, công xưởng, phục vụ khách Trung Quốc. Máy chấm thanh điệu từng chữ. Miễn phí, không cần tải.">
+<meta property="og:title" content="Tiếng Trung đi làm">
+<meta property="og:description" content="Học đúng câu sếp và khách Trung Quốc hay nói. Máy nghe bạn đọc, chấm thanh điệu từng chữ. Miễn phí, không cần tải, không cần đăng ký.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* Bố cục: điện thoại một cột. Trang chính là danh sách bài; trong bài mỗi câu một thẻ, kết quả luyện đọc mở ngay dưới thẻ. */
+:root{
+  --bg:#f4f3f0; --surface:#ffffff; --ink:#1c1f2a; --muted:#5f6472; --line:#dcdad3;
+  --accent:#2a4a9c; --accent-ink:#ffffff; --accent-soft:#e4e9f7;
+  --good:#1a7f45; --warn:#b26a00; --bad:#c0392b;
+  --good-soft:#e3f4e9; --warn-soft:#fbefd8; --bad-soft:#fbe5e2;
+  --vi:"Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#111319; --surface:#1a1d26; --ink:#e9ebf2; --muted:#9ba1b3; --line:#2c303d;
+    --accent:#8fa8ee; --accent-ink:#0c1530; --accent-soft:#222b47;
+    --good:#5fd08a; --warn:#f0b450; --bad:#ff8a7a;
+    --good-soft:#173324; --warn-soft:#3a2d12; --bad-soft:#3d1c18;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--vi);font-size:16px;line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+h1{font-size:22px}
+h2{font-size:19px}
+h3{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.han{font-family:var(--zh);font-weight:600;line-height:2.1;overflow-wrap:anywhere}
+.han ruby{ruby-position:over;margin:0 1px}
+.han rt{font-family:var(--vi);font-size:.52em;font-weight:500;color:var(--muted);letter-spacing:0;user-select:none}
+:root[data-py="off"] .han rt{visibility:hidden}
+.py{font-family:var(--vi);font-weight:600}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top small{color:var(--muted)}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.pill.ok{color:var(--good);background:var(--good-soft);border-color:transparent}
+.pill.no{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.note{font-size:14px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.note b{color:var(--ink)}
+.stage{display:flex;flex-direction:column;gap:8px}
+.lesson{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lesson .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.lesson.done .num{background:var(--accent);color:var(--accent-ink)}
+.lesson .t{flex:1;min-width:0}
+.lesson .t b{display:block}
+.lesson .t span{font-size:13px;color:var(--muted)}
+.lesson .go{color:var(--muted);flex:none}
+.review{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.review.on{border-color:var(--accent);background:var(--accent-soft)}
+.review .t{flex:1;min-width:200px;display:flex;flex-direction:column}
+.review .t span{font-size:13.5px;color:var(--muted)}
+.review .t b .score{color:var(--accent);font-size:16px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;align-items:center}
+.tiles.slot{border:1px dashed var(--muted);border-radius:10px;padding:8px}
+.tile{font-size:22px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:2px 10px 4px;min-height:44px;min-width:44px}
+.tile .han{line-height:1.9}
+.okmsg{color:var(--good);font-weight:700}
+.badmsg{color:var(--bad);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.seg .btn{min-height:34px;padding:4px 14px}
+.back{align-self:flex-start;background:none;border:none;padding:6px 0;color:var(--accent);font-weight:600}
+.intro{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.intro table{border-collapse:collapse;width:100%;font-size:14px}
+.intro td,.intro th{border-bottom:1px solid var(--line);padding:6px 6px 6px 0;text-align:left;vertical-align:top}
+.intro th{color:var(--muted);font-weight:600;font-size:13px}
+.intro td.py{white-space:nowrap;font-size:16px}
+.scroll{overflow-x:auto}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.item .w{font-size:26px}
+.item .m{color:var(--ink)}
+.item .n{font-size:13.5px;color:var(--muted)}
+.hv{font-size:13.5px;color:var(--accent);font-weight:600}
+.hv i{font-style:normal;font-weight:400;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-size:14.5px;min-height:38px}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.rec{background:var(--bad);color:#fff;border-color:transparent;font-weight:600}
+.btn[disabled]{opacity:.5;cursor:default}
+.res{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.syls{display:flex;flex-wrap:wrap;gap:6px}
+.syl{font-size:21px;padding:0 8px 2px;border-radius:8px}
+.syl .han{line-height:1.9}
+.syl.ok{background:var(--good-soft);color:var(--good)}
+.syl.tone{background:var(--warn-soft);color:var(--warn)}
+.syl.bad{background:var(--bad-soft);color:var(--bad)}
+.syl .han rt{color:inherit}
+.score{font-weight:700;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:150px;display:block;background:var(--bg);border-radius:8px}
+audio{width:100%;height:36px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend i.d{border-top:3px dashed var(--muted)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.q .w{font-size:32px}
+.q .w.sm{font-size:24px}
+.q .w.vi{font-size:22px;font-weight:700;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 14px;min-height:44px}
+.opt.zh{font-size:21px;padding:4px 14px 8px}
+.opt.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.opt.right .han rt,.opt.wrong .han rt{color:inherit}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tonechart{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tonechart figure{margin:0;background:var(--bg);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tonechart svg{width:100%;height:48px}
+.tonechart figcaption{font-size:12px;color:var(--muted);line-height:1.4}
+.tonechart figcaption b{color:var(--ink);font-size:15px;display:block}
+.help{position:fixed;left:12px;right:12px;bottom:12px;max-width:616px;margin:0 auto;background:var(--surface);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-height:70%;overflow:auto}
+.help a{color:var(--accent);font-weight:600}
+.help .btn{align-self:flex-start}
+.code{width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;word-break:break-all}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.field input,.field select{font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+.namecard{background:var(--accent-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.namecard .han{font-size:38px;line-height:1.8}
+.lesson .t .tag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:600;vertical-align:2px}
+.pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.pts li{padding-left:14px;border-left:3px solid var(--accent)}
+.pts li b{display:block}
+.pts li span{font-size:14px;color:var(--muted)}
+.pts li .han{font-size:17px;line-height:1;color:var(--ink)}
+.opt.who{display:flex;flex-direction:column;gap:2px;padding:13px 14px}
+.opt.who b{font-size:16.5px}
+.opt.who span{font-size:13.5px;color:var(--muted)}
+.fine{font-size:12.5px;color:var(--muted)}
+.dlg{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:92%;align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px 8px;display:flex;flex-direction:column;gap:1px}
+.bub.me{align-self:flex-end;background:var(--accent-soft);border-color:transparent}
+.bub.on{outline:2px solid var(--accent)}
+.bub small{font-size:12px;color:var(--muted)}
+.bub .v{font-size:19px}
+.bub .z{font-size:13.5px;color:var(--muted)}
+.wide{align-self:stretch;padding:12px}
+.inapp{position:sticky;top:0;z-index:5;background:var(--warn-soft);border-bottom:1px solid var(--warn);padding:10px 16px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.inapp b{font-size:15px}
+.inapp .btn{min-height:34px;padding:4px 14px}
+@media (min-width:900px){
+  .wrap{max-width:1080px;padding:28px 32px 80px;gap:20px}
+  h1{font-size:28px}
+  .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stage h3{grid-column:1/-1}
+  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+  .intro{font-size:16px}
+  .intro>p{max-width:70ch}
+  .q,.bar{max-width:680px;width:100%;align-self:center}
+  .lesson:hover,.btn:hover,.opt:hover,.tile:hover{border-color:var(--accent)}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="inapp" class="inapp" hidden></div>
+<div class="wrap" id="app"></div>
+<div id="ttsHelp" class="help" hidden></div>
+<input type="file" id="filePick" accept="audio/*,video/*" hidden>
+
+<script>
+"use strict";
+/* ============ Dữ liệu bài học ============
+   Mỗi mục là [chữ Hán, pinyin, nghĩa tiếng Việt, ghi chú, âm Hán Việt].
+   Pinyin viết tách từng âm tiết, mỗi chữ Hán một âm tiết, để hiện pinyin ngay trên đầu từng chữ và để máy chấm từng chữ.
+   不 và 一 viết theo thanh thực tế khi đọc (bú shì, yí gè, yì diǎn). Chữ Hán luôn viết giản thể; phồn thể do bảng ZH_T chuyển khi hiển thị. */
+const TONES = {
+  1:{name:"Thanh 1", ex:"mā", mark:"ā gạch ngang", cmp:"cao và ngang, giữ đều từ đầu đến cuối; cao hơn thanh ngang tiếng Việt", f:t=>0, base:2.5},
+  2:{name:"Thanh 2", ex:"má", mark:"á dấu sắc", cmp:"đi lên, giống dấu sắc tiếng Việt", f:t=>5.5*t, base:-1.5},
+  3:{name:"Thanh 3", ex:"mǎ", mark:"ǎ dấu móc", cmp:"xuống thật thấp rồi hơi lên, gần dấu hỏi tiếng Việt", f:t=>t<.55?-4*t/.55:-4+3*(t-.55)/.45, base:-1},
+  4:{name:"Thanh 4", ex:"mà", mark:"à dấu huyền", cmp:"rơi mạnh từ cao xuống thấp, ngắn và dứt khoát như khi quát “Này!”; không phải dấu huyền, cũng không đọc ngang", f:t=>-8*t, base:3.5}
+};
+const RAW_LESSONS = [
+ {id:"tones", stage:"Phát âm", title:"Bốn thanh điệu", sub:"Thanh 4 là chỗ người Việt sai nhiều nhất",
+  intro:`<p>Tiếng Việt có 6 thanh, tiếng Trung phổ thông chỉ có <b>4 thanh</b> và một thanh nhẹ. Bạn đã quen nghe thanh điệu nên học nhanh hơn người nước khác nhiều.</p><div id="toneChart" class="tonechart"></div><p><b>Bẫy của người Việt:</b> thanh 4 hay bị đọc thành ngang hoặc thành dấu huyền. Thanh 4 phải bắt đầu thật cao rồi rơi nhanh xuống. Thanh 3 thì cứ đọc thấp như dấu hỏi là được.</p><p>Cách luyện: bấm “Nghe”, rồi bấm “Ghi âm xem thanh điệu” và đọc theo. Máy vẽ đường cao độ giọng bạn, so với nét đứt là hình chuẩn.</p>`,
+  items:[
+   ["妈","mā","mẹ","Thanh 1: cao và ngang, giữ đều."],
+   ["麻","má","tê; cây gai","Thanh 2: đi lên, giống dấu sắc."],
+   ["马","mǎ","con ngựa","Thanh 3: xuống thấp rồi hơi lên, gần dấu hỏi.","mã"],
+   ["骂","mà","mắng","Thanh 4: rơi mạnh từ cao xuống. Không phải dấu huyền."],
+   ["是","shì","là; vâng","Thanh 4. Chữ dùng nhiều nhất, luyện cho chắc.","thị"],
+   ["不","bù","không","Thanh 4. Đứng trước một chữ thanh 4 khác thì đổi thành thanh 2: bú shì.","bất"],
+   ["大","dà","to, lớn","Thanh 4.","đại"],
+   ["要","yào","muốn; cần; phải","Thanh 4.","yếu"],
+   ["好","hǎo","tốt; được","Thanh 3.","hảo"],
+   ["我","wǒ","tôi","Thanh 3.","ngã"],
+   ["人","rén","người","Thanh 2.","nhân"],
+   ["他","tā","anh ấy","Thanh 1.","tha"]
+  ]},
+ {id:"ini1", stage:"Phát âm", title:"b p · d t · g k", sub:"Chữ giống tiếng Việt nhưng đọc khác: bật hơi hay không",
+  intro:`<p>Pinyin dùng chữ Latinh nhưng <b>không đọc như tiếng Việt</b>. Ba cặp dưới đây chỉ khác nhau ở chỗ có bật hơi hay không. Đọc sai là người Trung nghe thành từ khác.</p><div class="scroll"><table><tr><th>Pinyin</th><th>Đọc thế nào (cho người Việt)</th></tr>
+  <tr><td class="py">b</td><td>như <b>p</b> trong “pin”, không bật hơi. Không phải b tiếng Việt</td></tr>
+  <tr><td class="py">p</td><td>như b ở trên nhưng <b>bật hơi mạnh</b>. Không phải ph</td></tr>
+  <tr><td class="py">d</td><td>như <b>t</b> tiếng Việt</td></tr>
+  <tr><td class="py">t</td><td>như <b>th</b> tiếng Việt</td></tr>
+  <tr><td class="py">g</td><td>như <b>c / k</b> tiếng Việt</td></tr>
+  <tr><td class="py">k</td><td>như c nhưng <b>bật hơi mạnh</b>. Không phải kh</td></tr>
+  <tr><td class="py">h</td><td>gần <b>kh</b> đọc nhẹ</td></tr></table></div><p>Mẹo kiểm tra: để tờ giấy mỏng trước miệng. Đọc p, t, k thì giấy phải rung; đọc b, d, g thì giấy đứng yên.</p>`,
+  items:[
+   ["爸爸","bà ba","bố","b đọc như p không bật hơi."],
+   ["怕","pà","sợ","p: bật hơi mạnh."],
+   ["弟弟","dì di","em trai","d pinyin = t tiếng Việt.","đệ đệ"],
+   ["踢","tī","đá (bóng)","t pinyin = th tiếng Việt."],
+   ["哥哥","gē ge","anh trai","g pinyin = c tiếng Việt.","ca ca"],
+   ["可以","kě yǐ","có thể, được","k: như c nhưng bật hơi, không phải kh.","khả dĩ"],
+   ["饱","bǎo","no","So với 跑 pǎo: chỉ khác ở bật hơi.","bão"],
+   ["跑","pǎo","chạy"],
+   ["肚子","dù zi","bụng"],
+   ["兔子","tù zi","con thỏ","Đọc như “thu”, không phải “tu”."],
+   ["干","gàn","làm","Sếp hay nói 干活: làm việc."],
+   ["看","kàn","xem, nhìn","","khán"]
+  ]},
+ {id:"ini2", stage:"Phát âm", title:"zh ch sh r · z c s · j q x", sub:"Ba nhóm âm dễ lẫn nhất, và chữ i đọc như ư",
+  intro:`<p>Đây là phần khó nhất của pinyin. Chia làm ba nhóm theo vị trí lưỡi:</p><div class="scroll"><table><tr><th>Pinyin</th><th>Đọc thế nào (cho người Việt)</th></tr>
+  <tr><td class="py">zh · ch · sh · r</td><td><b>cong lưỡi</b>. zh như “tr”; ch như “tr” bật hơi; sh như “s” đọc chuẩn (sáng); r cong lưỡi, không rung</td></tr>
+  <tr><td class="py">z · c · s</td><td><b>lưỡi thẳng</b>, đầu lưỡi chạm răng. z như “dz”; c như “ts” bật hơi (không phải c/k); s như “x” tiếng Việt</td></tr>
+  <tr><td class="py">j · q · x</td><td><b>lưỡi dẹt</b>, miệng cười. j gần “ch” tiếng Việt; q như j bật hơi (không phải “qu”); x gần “x” nhưng mềm hơn</td></tr></table></div><p><b>Chữ i:</b> sau zh, ch, sh, r, z, c, s thì đọc như <b>ư</b> (shì đọc gần “sư”). <b>Chữ u</b> sau j, q, x là ü, đọc như “uy” tròn môi (qù đọc gần “chuy”).</p>`,
+  items:[
+   ["知道","zhī dào","biết","zh: cong lưỡi như tr. Chữ i ở đây đọc như ư.","tri đạo"],
+   ["吃","chī","ăn","ch: như zh nhưng bật hơi."],
+   ["是","shì","là","sh: cong lưỡi.","thị"],
+   ["日","rì","ngày; mặt trời","r: cong lưỡi, không rung.","nhật"],
+   ["字","zì","chữ","z: lưỡi thẳng, như “dz”.","tự"],
+   ["次","cì","lần","c: như z nhưng bật hơi, gần “ts”.","thứ"],
+   ["四","sì","bốn","s = x tiếng Việt.","tứ"],
+   ["十","shí","mười","Khác 四 sì ở cong lưỡi và thanh 2.","thập"],
+   ["鸡","jī","con gà","j: gần ch tiếng Việt, lưỡi dẹt.","kê"],
+   ["七","qī","bảy","q: như j nhưng bật hơi. Không đọc là “qu”.","thất"],
+   ["西","xī","phía tây","x: mềm hơn x tiếng Việt.","tây"],
+   ["去","qù","đi","u sau j, q, x là ü: tròn môi.","khứ"],
+   ["热","rè","nóng","e đọc gần như ơ.","nhiệt"],
+   ["人","rén","người","","nhân"]
+  ]},
+
+ {id:"greet", stage:"Giao tiếp cơ bản", title:"Chào hỏi, cảm ơn, xin lỗi", sub:"Những câu nói mỗi ngày ở công ty",
+  intro:`<p>Với sếp, khách và người lớn tuổi, dùng <b>您</b> (nín) thay cho 你 (nǐ) để tỏ ý tôn trọng. Người Trung không xưng hô theo tuổi như tiếng Việt, nên chỉ cần nhớ hai chữ này.</p>`,
+  items:[
+   ["你好","nǐ hǎo","Xin chào","Hai thanh 3 liền nhau: chữ đầu đọc thành thanh 2 (ní hǎo)."],
+   ["您好","nín hǎo","Chào ông/bà (lịch sự)","Dùng với sếp, khách, người lớn tuổi."],
+   ["早上好","zǎo shang hǎo","Chào buổi sáng"],
+   ["谢谢","xiè xie","Cảm ơn","","tạ tạ"],
+   ["不客气","bú kè qi","Không có gì","","bất khách khí"],
+   ["对不起","duì bu qǐ","Xin lỗi"],
+   ["没关系","méi guān xi","Không sao"],
+   ["不好意思","bù hǎo yì si","Ngại quá; xin lỗi (nhẹ)","Dùng khi làm phiền hoặc nhờ ai việc gì."],
+   ["请问","qǐng wèn","Xin hỏi","","thỉnh vấn"],
+   ["好的","hǎo de","Vâng, được ạ"],
+   ["辛苦了","xīn kǔ le","Vất vả rồi","Câu người Trung nói rất nhiều khi tan ca hoặc cảm ơn ai vừa làm xong việc.","tân khổ"],
+   ["再见","zài jiàn","Tạm biệt","","tái kiến"],
+   ["明天见","míng tiān jiàn","Mai gặp lại"]
+  ]},
+ {id:"intro", stage:"Giao tiếp cơ bản", title:"Giới thiệu bản thân", sub:"Tôi là ai, nghe không hiểu thì nói gì",
+  intro:`<p>Trật tự câu tiếng Trung rất giống tiếng Việt: chủ ngữ, động từ, tân ngữ. Khác nhau lớn nhất: từ bổ nghĩa đứng <b>trước</b> danh từ. “Người Việt Nam” là 越南人 (Việt Nam + người).</p>`,
+  items:[
+   ["你叫什么名字？","nǐ jiào shén me míng zi","Bạn tên là gì?"],
+   ["我叫阿明","wǒ jiào ā míng","Tôi tên là Minh","Người Trung hay gọi thân mật: 阿 + tên."],
+   ["我是越南人","wǒ shì yuè nán rén","Tôi là người Việt Nam","","ngã thị Việt Nam nhân"],
+   ["你是哪里人？","nǐ shì nǎ lǐ rén","Bạn là người ở đâu?"],
+   ["我住在河内","wǒ zhù zài hé nèi","Tôi sống ở Hà Nội","河内 là Hà Nội theo âm Hán Việt."],
+   ["我今年二十五岁","wǒ jīn nián èr shí wǔ suì","Năm nay tôi 25 tuổi"],
+   ["认识您很高兴","rèn shi nín hěn gāo xìng","Rất vui được biết ông/bà"],
+   ["我听不懂","wǒ tīng bu dǒng","Tôi nghe không hiểu"],
+   ["请再说一遍","qǐng zài shuō yí biàn","Xin nói lại một lần nữa"],
+   ["请说慢一点","qǐng shuō màn yì diǎn","Xin nói chậm một chút"],
+   ["我的中文不太好","wǒ de zhōng wén bú tài hǎo","Tiếng Trung của tôi chưa tốt lắm"],
+   ["我正在学中文","wǒ zhèng zài xué zhōng wén","Tôi đang học tiếng Trung"],
+   ["这个用中文怎么说？","zhè ge yòng zhōng wén zěn me shuō","Cái này tiếng Trung nói thế nào?"]
+  ]},
+ {id:"nums", stage:"Giao tiếp cơ bản", title:"Số đếm và tiền", sub:"Từ 1 đến 10.000, hỏi giá",
+  intro:`<p>Số tiếng Trung đọc rất gần âm Hán Việt: nhất, nhị, tam, tứ, ngũ, lục, thất, bát, cửu, thập. Ghép số giống hệt tiếng Việt: 二十五 là hai-mươi-lăm.</p><p><b>Chú ý:</b> tiếng Trung đếm theo <b>vạn</b> (10.000). 100.000 đồng là 十万, 1 triệu là 一百万. Nói giá tiền Việt cho khách Trung phải đổi sang vạn.</p>`,
+  items:[
+   ["一","yī","một","","nhất"],["二","èr","hai","","nhị"],["三","sān","ba","","tam"],["四","sì","bốn","","tứ"],["五","wǔ","năm","","ngũ"],
+   ["六","liù","sáu","","lục"],["七","qī","bảy","","thất"],["八","bā","tám","","bát"],["九","jiǔ","chín","","cửu"],["十","shí","mười","","thập"],
+   ["两个","liǎng ge","hai cái","Đếm đồ vật thì dùng 两, không dùng 二."],
+   ["一百","yì bǎi","một trăm","","nhất bách"],
+   ["一千","yì qiān","một nghìn","","nhất thiên"],
+   ["一万","yí wàn","mười nghìn (một vạn)","","nhất vạn"],
+   ["多少钱？","duō shao qián","Bao nhiêu tiền?"],
+   ["几个？","jǐ ge","Mấy cái?"],
+   ["一共多少？","yí gòng duō shao","Tổng cộng bao nhiêu?"]
+  ]},
+ {id:"time", stage:"Giao tiếp cơ bản", title:"Thời gian", sub:"Hôm nay, mấy giờ, thứ mấy",
+  intro:`<p>Thứ trong tuần đếm từ thứ Hai là số 1: thứ Hai là 星期一, thứ Ba là 星期二. Luôn <b>lệch một số</b> so với tiếng Việt, rất dễ nhầm lịch làm việc.</p><p>Thời gian đứng <b>trước</b> động từ: “Ngày mai tôi đi làm” là 我明天上班, không nói “tôi đi làm ngày mai”.</p>`,
+  items:[
+   ["今天","jīn tiān","hôm nay","","kim thiên"],["明天","míng tiān","ngày mai","","minh thiên"],["昨天","zuó tiān","hôm qua"],
+   ["现在","xiàn zài","bây giờ","","hiện tại"],
+   ["现在几点？","xiàn zài jǐ diǎn","Bây giờ mấy giờ?"],["八点半","bā diǎn bàn","tám giờ rưỡi"],
+   ["上午","shàng wǔ","buổi sáng"],["下午","xià wǔ","buổi chiều"],["晚上","wǎn shang","buổi tối"],
+   ["星期一","xīng qī yī","thứ Hai","Thứ Hai là “số 1”."],
+   ["星期天","xīng qī tiān","Chủ nhật"],["这个月","zhè ge yuè","tháng này"],["十五号","shí wǔ hào","ngày 15"],
+   ["什么时候？","shén me shí hou","Khi nào?"],["等一下","děng yí xià","Đợi một chút"]
+  ]},
+ {id:"patterns", stage:"Giao tiếp cơ bản", title:"Mẫu câu vạn năng", sub:"Thay từ là nói được câu mới",
+  intro:`<p>Tiếng Trung không chia động từ, không có số ít số nhiều. Nắm chắc mười mấy khung câu này rồi thay từ vào là dùng được ngay.</p>`,
+  items:[
+   ["我要这个","wǒ yào zhè ge","Tôi muốn cái này","我要 + thứ mình muốn."],
+   ["我想休息","wǒ xiǎng xiū xi","Tôi muốn nghỉ","我想 + động từ: muốn làm gì."],
+   ["可以吗？","kě yǐ ma","Được không?","Thêm 吗 vào cuối câu là thành câu hỏi."],
+   ["有没有？","yǒu méi yǒu","Có không?"],
+   ["厕所在哪里？","cè suǒ zài nǎ lǐ","Nhà vệ sinh ở đâu?","… 在哪里？ là “… ở đâu?”"],
+   ["这是什么？","zhè shì shén me","Đây là cái gì?"],
+   ["为什么？","wèi shén me","Tại sao?"],
+   ["怎么办？","zěn me bàn","Làm thế nào bây giờ?"],
+   ["我会开车","wǒ huì kāi chē","Tôi biết lái xe","会 + động từ: biết làm (do học mà biết)."],
+   ["我不会","wǒ bú huì","Tôi không biết làm"],
+   ["我知道","wǒ zhī dào","Tôi biết (thông tin)"],
+   ["我不知道","wǒ bù zhī dào","Tôi không biết"],
+   ["我明白了","wǒ míng bai le","Tôi hiểu rồi","","minh bạch"],
+   ["没问题","méi wèn tí","Không vấn đề gì","","vấn đề"]
+  ]},
+
+ {id:"interview", stage:"Đi làm ở công ty Trung Quốc", title:"Phỏng vấn xin việc", sub:"Tự giới thiệu, kinh nghiệm, hỏi lương",
+  intro:`<p>Phỏng vấn ở công ty Trung Quốc thường ngắn và thẳng: bạn là ai, làm được gì, tăng ca được không, bao giờ đi làm. Trả lời <b>ngắn, rõ, đúng thanh điệu</b> quan trọng hơn nói dài.</p><p>Luyện xong bài này, vào “Tên tiếng Trung của bạn” ở trang chính để có câu tự giới thiệu bằng chính tên mình.</p>`,
+  items:[
+   ["我来面试","wǒ lái miàn shì","Tôi đến phỏng vấn","","diện thí"],
+   ["请自我介绍一下","qǐng zì wǒ jiè shào yí xià","Mời bạn tự giới thiệu","Câu người phỏng vấn hỏi đầu tiên.","tự ngã giới thiệu"],
+   ["我有三年工作经验","wǒ yǒu sān nián gōng zuò jīng yàn","Tôi có ba năm kinh nghiệm làm việc","","công tác kinh nghiệm"],
+   ["我以前在工厂工作","wǒ yǐ qián zài gōng chǎng gōng zuò","Trước đây tôi làm ở nhà máy"],
+   ["我会说一点中文","wǒ huì shuō yì diǎn zhōng wén","Tôi biết nói một chút tiếng Trung"],
+   ["我会用电脑","wǒ huì yòng diàn nǎo","Tôi biết dùng máy tính"],
+   ["我可以加班","wǒ kě yǐ jiā bān","Tôi có thể tăng ca"],
+   ["我学得很快","wǒ xué de hěn kuài","Tôi học rất nhanh"],
+   ["工资是多少？","gōng zī shì duō shao","Lương là bao nhiêu?"],
+   ["试用期多久？","shì yòng qī duō jiǔ","Thử việc bao lâu?","","thí dụng kỳ"],
+   ["有没有保险？","yǒu méi yǒu bǎo xiǎn","Có bảo hiểm không?","","bảo hiểm"],
+   ["什么时候可以上班？","shén me shí hou kě yǐ shàng bān","Khi nào có thể đi làm?"],
+   ["我明天就可以上班","wǒ míng tiān jiù kě yǐ shàng bān","Ngày mai tôi đi làm được luôn"],
+   ["谢谢您给我机会","xiè xie nín gěi wǒ jī huì","Cảm ơn ông/bà đã cho tôi cơ hội","","cơ hội"]
+  ]},
+ {id:"boss", stage:"Đi làm ở công ty Trung Quốc", title:"Nghe hiểu sếp nói", sub:"Những câu ngắn sếp Trung nói hằng ngày",
+  intro:`<p>Sếp Trung Quốc nói ngắn và nhanh, ít khi nói đủ câu như trong sách. Bài này gom những câu bạn sẽ <b>nghe</b> nhiều nhất trong xưởng và văn phòng, kèm câu trả lời.</p><p>Nghe không kịp thì cứ nói 请再说一遍 (xin nói lại). Hỏi lại tốt hơn nhiều so với gật đầu rồi làm sai.</p>`,
+  items:[
+   ["过来一下","guò lái yí xià","Lại đây một chút"],
+   ["快一点","kuài yì diǎn","Nhanh lên một chút"],
+   ["慢一点","màn yì diǎn","Chậm lại một chút"],
+   ["做完了吗？","zuò wán le ma","Làm xong chưa?"],
+   ["做完了","zuò wán le","Làm xong rồi"],
+   ["还没做完","hái méi zuò wán","Chưa làm xong"],
+   ["马上做","mǎ shàng zuò","Làm ngay","马上 nghĩa là ngay lập tức.","mã thượng"],
+   ["明白了吗？","míng bai le ma","Hiểu chưa?"],
+   ["这个不对","zhè ge bú duì","Cái này không đúng"],
+   ["重新做","chóng xīn zuò","Làm lại"],
+   ["做得很好","zuò de hěn hǎo","Làm tốt lắm"],
+   ["今天要加班","jīn tiān yào jiā bān","Hôm nay phải tăng ca"],
+   ["开会了","kāi huì le","Họp thôi","","khai hội"],
+   ["小心一点","xiǎo xīn yì diǎn","Cẩn thận một chút","小心 nghĩa là cẩn thận.","tiểu tâm"],
+   ["不要玩手机","bú yào wán shǒu jī","Đừng nghịch điện thoại"],
+   ["下班了","xià bān le","Tan ca rồi"]
+  ]},
+ {id:"factory", stage:"Đi làm ở công ty Trung Quốc", title:"Trong công xưởng", sub:"Dây chuyền, máy móc, hàng lỗi, an toàn",
+  intro:`<p>Từ vựng công xưởng phần lớn là <b>từ Hán Việt</b>: sản phẩm, chất lượng, số lượng, kiểm tra, an toàn. Nhìn âm Hán Việt bên dưới mỗi từ, bạn sẽ thấy mình nhớ rất nhanh.</p>`,
+  items:[
+   ["上班","shàng bān","đi làm, vào ca"],["下班","xià bān","tan ca"],["加班","jiā bān","tăng ca"],["打卡","dǎ kǎ","chấm công (quẹt thẻ)"],
+   ["车间","chē jiān","phân xưởng"],
+   ["生产线","shēng chǎn xiàn","dây chuyền sản xuất","","sinh sản tuyến"],
+   ["机器","jī qì","máy móc","","cơ khí"],
+   ["机器坏了","jī qì huài le","Máy hỏng rồi"],
+   ["产品","chǎn pǐn","sản phẩm","","sản phẩm"],
+   ["质量","zhì liàng","chất lượng","","chất lượng"],
+   ["不良品","bù liáng pǐn","hàng lỗi","","bất lương phẩm"],
+   ["数量","shù liàng","số lượng","","số lượng"],
+   ["检查","jiǎn chá","kiểm tra","","kiểm tra"],
+   ["包装","bāo zhuāng","đóng gói","","bao trang"],
+   ["仓库","cāng kù","kho","","thương khố"],
+   ["组长","zǔ zhǎng","tổ trưởng","","tổ trưởng"],
+   ["注意安全","zhù yì ān quán","Chú ý an toàn","Đọc lên gần như tiếng Việt.","chú ý an toàn"],
+   ["戴手套","dài shǒu tào","đeo găng tay"],
+   ["材料不够","cái liào bú gòu","Vật liệu không đủ","材料 là vật liệu, không phải tài liệu giấy tờ.","tài liệu"],
+   ["这个放哪里？","zhè ge fàng nǎ lǐ","Cái này để ở đâu?"]
+  ]},
+ {id:"office", stage:"Đi làm ở công ty Trung Quốc", title:"Trong văn phòng", sub:"Tài liệu, họp, hợp đồng, báo cáo sếp",
+  intro:`<p>Làm văn phòng thì nghe và nhắn tin nhiều hơn nói. Những từ dưới đây xuất hiện trong WeChat công việc mỗi ngày.</p>`,
+  items:[
+   ["文件","wén jiàn","tài liệu, văn bản","","văn kiện"],
+   ["打印","dǎ yìn","in"],["复印","fù yìn","photo"],["发邮件","fā yóu jiàn","gửi email"],
+   ["报告","bào gào","báo cáo","","báo cáo"],
+   ["会议室","huì yì shì","phòng họp","","hội nghị thất"],
+   ["电脑","diàn nǎo","máy tính","","điện não"],
+   ["合同","hé tong","hợp đồng","","hợp đồng"],
+   ["签字","qiān zì","ký tên"],["盖章","gài zhāng","đóng dấu"],
+   ["经理","jīng lǐ","giám đốc, quản lý","总经理 là tổng giám đốc.","kinh lý"],
+   ["同事","tóng shì","đồng nghiệp","","đồng sự"],
+   ["客户","kè hù","khách hàng","","khách hộ"],
+   ["请您看一下","qǐng nín kàn yí xià","Mời anh/chị xem qua"],
+   ["我发给您了","wǒ fā gěi nín le","Tôi gửi cho anh/chị rồi"],
+   ["我马上处理","wǒ mǎ shàng chǔ lǐ","Tôi xử lý ngay","","xử lý"],
+   ["今天下午三点开会","jīn tiān xià wǔ sān diǎn kāi huì","Ba giờ chiều nay họp"]
+  ]},
+ {id:"salary", stage:"Đi làm ở công ty Trung Quốc", title:"Lương và xin nghỉ", sub:"Hỏi lương, xin nghỉ phép, đi muộn, nghỉ việc",
+  intro:`<p>Xin nghỉ ở công ty Trung Quốc: nói <b>lý do trước, số ngày sau</b>, và báo sớm. Câu mẫu trong bài đủ dùng cho hầu hết trường hợp.</p>`,
+  items:[
+   ["工资","gōng zī","lương"],["发工资","fā gōng zī","phát lương"],["奖金","jiǎng jīn","tiền thưởng"],["加班费","jiā bān fèi","tiền tăng ca"],
+   ["请假","qǐng jià","xin nghỉ phép"],
+   ["我想请一天假","wǒ xiǎng qǐng yì tiān jià","Tôi muốn xin nghỉ một ngày"],
+   ["我身体不舒服","wǒ shēn tǐ bù shū fu","Tôi thấy không khỏe"],
+   ["我家里有事","wǒ jiā lǐ yǒu shì","Nhà tôi có việc"],
+   ["对不起，我迟到了","duì bu qǐ wǒ chí dào le","Xin lỗi, tôi đến muộn"],
+   ["休息","xiū xi","nghỉ ngơi"],["放假","fàng jià","nghỉ lễ"],
+   ["春节","chūn jié","Tết Nguyên đán","","xuân tiết"],
+   ["什么时候发工资？","shén me shí hou fā gōng zī","Khi nào phát lương?"],
+   ["我想辞职","wǒ xiǎng cí zhí","Tôi muốn nghỉ việc","","từ chức"],
+   ["合同到期了","hé tong dào qī le","Hợp đồng hết hạn rồi"]
+  ]},
+ {id:"phone", stage:"Đi làm ở công ty Trung Quốc", title:"Điện thoại và WeChat", sub:"Nghe máy, nhắn lại, kết bạn, gửi định vị",
+  intro:`<p>Làm với người Trung Quốc thì gần như chắc chắn phải dùng <b>WeChat</b> (微信). Sếp nhắn việc, bạn chỉ cần trả lời 收到 (đã nhận) là đúng phép lịch sự công việc.</p>`,
+  items:[
+   ["喂，你好","wéi nǐ hǎo","A lô, xin chào","Khi nghe máy, 喂 đọc thanh 2."],
+   ["请问您找谁？","qǐng wèn nín zhǎo shéi","Xin hỏi anh/chị tìm ai?"],
+   ["他不在","tā bú zài","Anh ấy không có ở đây"],
+   ["请稍等","qǐng shāo děng","Xin chờ một chút"],
+   ["我听不清楚","wǒ tīng bu qīng chu","Tôi nghe không rõ"],
+   ["信号不好","xìn hào bù hǎo","Sóng yếu","","tín hiệu"],
+   ["我等一下打给你","wǒ děng yí xià dǎ gěi nǐ","Lát nữa tôi gọi lại cho anh/chị"],
+   ["加个微信吧","jiā ge wēi xìn ba","Kết bạn WeChat nhé"],
+   ["我扫你","wǒ sǎo nǐ","Tôi quét mã của anh/chị"],
+   ["发个位置给我","fā ge wèi zhi gěi wǒ","Gửi định vị cho tôi","","vị trí"],
+   ["我发给你了","wǒ fā gěi nǐ le","Tôi gửi cho anh/chị rồi"],
+   ["收到了","shōu dào le","Nhận được rồi","Trả lời tin nhắn giao việc của sếp."],
+   ["有事打我电话","yǒu shì dǎ wǒ diàn huà","Có việc thì gọi cho tôi"]
+  ]},
+ {id:"trade", stage:"Đi làm ở công ty Trung Quốc", title:"Mua bán, đặt hàng", sub:"Báo giá, hàng mẫu, giao hàng, thanh toán",
+  intro:`<p>Dành cho người làm thu mua, kinh doanh, xuất nhập khẩu, hoặc tự nhập hàng Trung Quốc. Nhiều từ là Hán Việt: báo giá, vận phí, hải quan.</p>`,
+  items:[
+   ["报价","bào jià","báo giá","","báo giá"],
+   ["价格","jià gé","giá cả","","giá cách"],
+   ["便宜一点","pián yi yì diǎn","Rẻ hơn một chút"],
+   ["订单","dìng dān","đơn đặt hàng","","đính đơn"],
+   ["样品","yàng pǐn","hàng mẫu","","dạng phẩm"],
+   ["有现货吗？","yǒu xiàn huò ma","Có hàng sẵn không?"],
+   ["库存","kù cún","tồn kho","","khố tồn"],
+   ["发货","fā huò","gửi hàng, xuất hàng"],
+   ["什么时候交货？","shén me shí hou jiāo huò","Khi nào giao hàng?"],
+   ["付款","fù kuǎn","thanh toán"],["定金","dìng jīn","tiền đặt cọc"],["发票","fā piào","hóa đơn"],
+   ["运费","yùn fèi","phí vận chuyển","","vận phí"],
+   ["海关","hǎi guān","hải quan","","hải quan"],
+   ["质量有问题","zhì liàng yǒu wèn tí","Chất lượng có vấn đề","Cả câu là từ Hán Việt.","chất lượng hữu vấn đề"]
+  ]},
+
+ {id:"restaurant", stage:"Phục vụ khách Trung Quốc", title:"Nhà hàng, quán ăn", sub:"Đón khách, gọi món, thanh toán",
+  intro:`<p>Khách Trung Quốc rất quý khi được chào bằng tiếng Trung. Chỉ cần thuộc mười mấy câu này là phục vụ trọn một bàn.</p><p>Nói giá: đổi sang <b>vạn</b>. 500.000 đồng là 五十万 (năm mươi vạn).</p>`,
+  items:[
+   ["欢迎光临","huān yíng guāng lín","Kính chào quý khách","","hoan nghênh quang lâm"],
+   ["请问几位？","qǐng wèn jǐ wèi","Xin hỏi mấy người ạ?"],
+   ["请坐","qǐng zuò","Mời ngồi"],
+   ["这是菜单","zhè shì cài dān","Đây là thực đơn"],
+   ["您要喝什么？","nín yào hē shén me","Anh/chị uống gì ạ?"],
+   ["这个有点辣","zhè ge yǒu diǎn là","Món này hơi cay"],
+   ["要不要香菜？","yào bu yào xiāng cài","Có lấy rau mùi không ạ?"],
+   ["菜上齐了","cài shàng qí le","Món đã lên đủ rồi ạ"],
+   ["现在买单吗？","xiàn zài mǎi dān ma","Thanh toán bây giờ ạ?"],
+   ["一共五十万越南盾","yí gòng wǔ shí wàn yuè nán dùn","Tổng cộng 500 nghìn đồng","500.000 là 50 vạn."],
+   ["可以扫码","kě yǐ sǎo mǎ","Có thể quét mã"],
+   ["欢迎下次再来","huān yíng xià cì zài lái","Hẹn gặp lại quý khách"]
+  ]},
+ {id:"hotel", stage:"Phục vụ khách Trung Quốc", title:"Khách sạn, lễ tân", sub:"Nhận phòng, trả phòng, hỗ trợ khách",
+  intro:`<p>Câu của lễ tân dài hơn một chút nhưng lặp lại mỗi ngày. Học thuộc theo từng cụm rồi ghép lại.</p>`,
+  items:[
+   ["您预订了吗？","nín yù dìng le ma","Anh/chị đã đặt phòng chưa ạ?"],
+   ["请出示护照","qǐng chū shì hù zhào","Xin cho xem hộ chiếu","","hộ chiếu"],
+   ["这是您的房卡","zhè shì nín de fáng kǎ","Đây là thẻ phòng của anh/chị"],
+   ["您的房间在三楼","nín de fáng jiān zài sān lóu","Phòng của anh/chị ở tầng ba"],
+   ["早餐七点到十点","zǎo cān qī diǎn dào shí diǎn","Bữa sáng từ 7 giờ đến 10 giờ"],
+   ["退房时间是十二点","tuì fáng shí jiān shì shí èr diǎn","Giờ trả phòng là 12 giờ"],
+   ["无线网密码在这里","wú xiàn wǎng mì mǎ zài zhè lǐ","Mật khẩu wifi ở đây","","mật mã"],
+   ["需要帮忙吗？","xū yào bāng máng ma","Anh/chị có cần giúp không ạ?"],
+   ["押金两百万","yā jīn liǎng bǎi wàn","Tiền cọc hai triệu"],
+   ["行李放这里","xíng li fàng zhè lǐ","Hành lý để ở đây","","hành lý"],
+   ["我帮您叫车","wǒ bāng nín jiào chē","Tôi gọi xe giúp anh/chị"],
+   ["祝您旅途愉快","zhù nín lǚ tú yú kuài","Chúc anh/chị chuyến đi vui vẻ"]
+  ]},
+ {id:"shop", stage:"Phục vụ khách Trung Quốc", title:"Bán hàng", sub:"Mời khách, báo giá, mặc cả, thanh toán",
+  intro:`<p><b>Bẫy giảm giá:</b> 打八折 là khách <b>trả 80%</b>, tức giảm 20%. Nói 打二折 nghĩa là giảm tới 80%. Nhầm chỗ này là mất tiền thật.</p>`,
+  items:[
+   ["您想买什么？","nín xiǎng mǎi shén me","Anh/chị muốn mua gì ạ?"],
+   ["随便看看","suí biàn kàn kan","Cứ xem thoải mái ạ"],
+   ["可以试一下","kě yǐ shì yí xià","Có thể thử ạ"],
+   ["这个卖得最好","zhè ge mài de zuì hǎo","Cái này bán chạy nhất"],
+   ["还有别的颜色","hái yǒu bié de yán sè","Còn màu khác nữa"],
+   ["大一号","dà yí hào","lớn hơn một cỡ"],
+   ["现在打八折","xiàn zài dǎ bā zhé","Đang giảm 20%","打八折 là trả 80%."],
+   ["这是最低价了","zhè shì zuì dī jià le","Đây là giá thấp nhất rồi"],
+   ["不能再便宜了","bù néng zài pián yi le","Không rẻ hơn được nữa"],
+   ["买两个便宜一点","mǎi liǎng ge pián yi yì diǎn","Mua hai cái thì rẻ hơn một chút"],
+   ["现金还是扫码？","xiàn jīn hái shi sǎo mǎ","Tiền mặt hay quét mã ạ?"],
+   ["我给您包起来","wǒ gěi nín bāo qǐ lái","Tôi gói lại cho anh/chị"],
+   ["这是越南特产","zhè shì yuè nán tè chǎn","Đây là đặc sản Việt Nam","","đặc sản"]
+  ]},
+ {id:"guide", stage:"Phục vụ khách Trung Quốc", title:"Dẫn khách, đưa đón", sub:"Dẫn đường, hẹn giờ, chăm sóc khách và chuyên gia",
+  intro:`<p>Dành cho hướng dẫn viên, tài xế, trợ lý đi cùng chuyên gia Trung Quốc. Giọng nhẹ nhàng, luôn dùng 您 và 请.</p>`,
+  items:[
+   ["我带您去","wǒ dài nín qù","Tôi dẫn anh/chị đi"],
+   ["请跟我来","qǐng gēn wǒ lái","Mời đi theo tôi"],
+   ["请上车","qǐng shàng chē","Mời lên xe"],
+   ["我们到了","wǒ men dào le","Chúng ta đến rồi"],
+   ["厕所在那边","cè suǒ zài nà biān","Nhà vệ sinh ở bên kia"],
+   ["小心台阶","xiǎo xīn tái jiē","Cẩn thận bậc thang"],
+   ["大概要二十分钟","dà gài yào èr shí fēn zhōng","Khoảng 20 phút","","đại khái"],
+   ["我们八点出发","wǒ men bā diǎn chū fā","Chúng ta 8 giờ xuất phát","","xuất phát"],
+   ["在这里集合","zài zhè lǐ jí hé","Tập trung ở đây","","tập hợp"],
+   ["这里可以拍照","zhè lǐ kě yǐ pāi zhào","Ở đây được chụp ảnh"],
+   ["您吃得惯吗？","nín chī de guàn ma","Anh/chị ăn có quen không?"],
+   ["有什么需要告诉我","yǒu shén me xū yào gào su wǒ","Cần gì cứ nói với tôi"]
+  ]},
+
+ {id:"travel", stage:"Sang Trung Quốc", title:"Đi lại ở Trung Quốc", sub:"Sân bay, taxi, hỏi đường, thanh toán",
+  intro:`<p>Ở Trung Quốc gần như mọi nơi đều <b>quét mã</b> bằng 微信 (WeChat) hoặc 支付宝 (Alipay). Nên cài và liên kết thẻ trước khi đi, và mang theo ít tiền mặt dự phòng.</p>`,
+  items:[
+   ["机场","jī chǎng","sân bay","","cơ trường"],
+   ["火车站","huǒ chē zhàn","ga tàu hỏa","","hỏa xa trạm"],
+   ["地铁站","dì tiě zhàn","ga tàu điện ngầm"],
+   ["酒店","jiǔ diàn","khách sạn","","tửu điếm"],
+   ["我要去这个地方","wǒ yào qù zhè ge dì fang","Tôi muốn đến chỗ này","Vừa nói vừa chỉ địa chỉ trên điện thoại."],
+   ["怎么走？","zěn me zǒu","Đi thế nào?"],
+   ["我迷路了","wǒ mí lù le","Tôi bị lạc đường"],
+   ["多少钱？","duō shao qián","Bao nhiêu tiền?"],
+   ["可以用现金吗？","kě yǐ yòng xiàn jīn ma","Dùng tiền mặt được không?"],
+   ["太贵了","tài guì le","Đắt quá"],
+   ["我是越南人，来旅游","wǒ shì yuè nán rén lái lǚ yóu","Tôi là người Việt Nam, đến du lịch","","lữ du"],
+   ["请帮我一下","qǐng bāng wǒ yí xià","Xin giúp tôi một chút"],
+   ["我的护照丢了","wǒ de hù zhào diū le","Tôi mất hộ chiếu rồi"]
+  ]},
+ {id:"study", stage:"Sang Trung Quốc", title:"Du học", sub:"Trường lớp, ký túc xá, thi cử, học bổng",
+  intro:`<p>Từ vựng trường học gần như toàn Hán Việt: học hiệu, lão sư, đồng học, khảo thí, lưu học sinh. Đọc âm Hán Việt lên là đoán được nghĩa.</p>`,
+  items:[
+   ["学校","xué xiào","trường học","","học hiệu"],
+   ["老师","lǎo shī","thầy giáo, cô giáo","","lão sư"],
+   ["同学","tóng xué","bạn học","","đồng học"],
+   ["宿舍","sù shè","ký túc xá","","túc xá"],
+   ["上课","shàng kè","lên lớp"],["作业","zuò yè","bài tập","","tác nghiệp"],
+   ["考试","kǎo shì","thi","","khảo thí"],
+   ["图书馆","tú shū guǎn","thư viện","","đồ thư quán"],
+   ["奖学金","jiǎng xué jīn","học bổng","","tưởng học kim"],
+   ["留学生","liú xué shēng","du học sinh","","lưu học sinh"],
+   ["我是留学生","wǒ shì liú xué shēng","Tôi là du học sinh"],
+   ["我想报名","wǒ xiǎng bào míng","Tôi muốn đăng ký","","báo danh"],
+   ["老师，我有一个问题","lǎo shī wǒ yǒu yí ge wèn tí","Thưa thầy/cô, em có một câu hỏi"]
+  ]},
+
+ {id:"hanviet", stage:"Lối tắt từ vựng", title:"Từ Hán Việt", sub:"Lợi thế riêng của người Việt: từ bạn đã biết sẵn",
+  intro:`<p>Khoảng sáu, bảy phần mười từ vựng tiếng Việt có gốc Hán. Rất nhiều từ tiếng Trung đọc lên gần giống từ Hán Việt bạn dùng hằng ngày, nghĩa cũng giống. Đây là lợi thế mà người học từ nước khác không có.</p><p>Nhưng có <b>bẫy</b>: một số từ âm thì quen mà nghĩa đã khác. Hai mục cuối bài là ví dụ.</p>`,
+  items:[
+   ["注意","zhù yì","chú ý","","chú ý"],["同意","tóng yì","đồng ý","","đồng ý"],["公司","gōng sī","công ty","","công ty"],
+   ["电话","diàn huà","điện thoại","","điện thoại"],["银行","yín háng","ngân hàng","","ngân hàng"],["大学","dà xué","đại học","","đại học"],
+   ["历史","lì shǐ","lịch sử","","lịch sử"],["文化","wén huà","văn hóa","","văn hóa"],["经济","jīng jì","kinh tế","","kinh tế"],
+   ["成功","chéng gōng","thành công","","thành công"],["准备","zhǔn bèi","chuẩn bị","","chuẩn bị"],["管理","guǎn lǐ","quản lý","","quản lý"],
+   ["发展","fā zhǎn","phát triển","","phát triển"],["安全","ān quán","an toàn","","an toàn"],["经验","jīng yàn","kinh nghiệm","","kinh nghiệm"],
+   ["结婚","jié hūn","kết hôn","","kết hôn"],["国家","guó jiā","quốc gia","","quốc gia"],["市场","shì chǎng","thị trường","","thị trường"],
+   ["医生","yī shēng","bác sĩ","Bẫy: 博士 (bác sĩ) trong tiếng Trung là tiến sĩ. Bác sĩ khám bệnh là 医生.","y sinh"],
+   ["困难","kùn nan","khó khăn","Bẫy: âm Hán Việt là “khốn nan”, nhưng trong tiếng Trung chỉ có nghĩa là khó khăn.","khốn nan"]
+  ]}
+];
+
+/* ============ Hội thoại tình huống ============
+   Khóa là id bài học. a là vai của máy; mỗi dòng là [ai nói, chữ Hán, pinyin, tiếng Việt]. "a": máy nói, "me": người học nói. */
+const RAW_DIALOGS = {
+ greet:{scene:"Gặp sếp buổi sáng", a:"Sếp", lines:[
+  ["a","早上好","zǎo shang hǎo","Chào buổi sáng"],["me","老板，早上好","lǎo bǎn zǎo shang hǎo","Chào sếp ạ"],
+  ["a","吃饭了吗？","chī fàn le ma","Ăn cơm chưa?"],["me","吃了，谢谢","chī le xiè xie","Ăn rồi ạ, cảm ơn sếp"],
+  ["a","今天辛苦了","jīn tiān xīn kǔ le","Hôm nay vất vả rồi"],["me","不客气，明天见","bú kè qi míng tiān jiàn","Không có gì ạ, mai gặp lại"]]},
+ interview:{scene:"Phỏng vấn ở công ty Trung Quốc", a:"Người phỏng vấn", lines:[
+  ["a","请自我介绍一下","qǐng zì wǒ jiè shào yí xià","Mời bạn tự giới thiệu"],["me","您好，我叫阿明，我是越南人","nín hǎo wǒ jiào ā míng wǒ shì yuè nán rén","Chào ông, tôi tên là Minh, tôi là người Việt Nam"],
+  ["a","你有工作经验吗？","nǐ yǒu gōng zuò jīng yàn ma","Bạn có kinh nghiệm làm việc không?"],["me","我有三年工作经验","wǒ yǒu sān nián gōng zuò jīng yàn","Tôi có ba năm kinh nghiệm làm việc"],
+  ["a","你会说中文吗？","nǐ huì shuō zhōng wén ma","Bạn biết nói tiếng Trung không?"],["me","我会说一点中文，我学得很快","wǒ huì shuō yì diǎn zhōng wén wǒ xué de hěn kuài","Tôi biết nói một chút, tôi học rất nhanh"],
+  ["a","可以加班吗？","kě yǐ jiā bān ma","Tăng ca được không?"],["me","我可以加班","wǒ kě yǐ jiā bān","Tôi có thể tăng ca"],
+  ["a","什么时候可以上班？","shén me shí hou kě yǐ shàng bān","Khi nào có thể đi làm?"],["me","我明天就可以上班","wǒ míng tiān jiù kě yǐ shàng bān","Ngày mai tôi đi làm được luôn"],
+  ["a","好，明天八点来","hǎo míng tiān bā diǎn lái","Được, mai 8 giờ đến"],["me","谢谢您给我机会","xiè xie nín gěi wǒ jī huì","Cảm ơn ông đã cho tôi cơ hội"]]},
+ boss:{scene:"Sếp kiểm tra việc trong xưởng", a:"Sếp", lines:[
+  ["a","阿明，过来一下","ā míng guò lái yí xià","Minh, lại đây một chút"],["me","好的，马上来","hǎo de mǎ shàng lái","Vâng, tôi đến ngay"],
+  ["a","这个做完了吗？","zhè ge zuò wán le ma","Cái này làm xong chưa?"],["me","还没做完","hái méi zuò wán","Chưa làm xong ạ"],
+  ["a","快一点，今天要加班","kuài yì diǎn jīn tiān yào jiā bān","Nhanh lên, hôm nay phải tăng ca"],["me","明白了，我马上做","míng bai le wǒ mǎ shàng zuò","Tôi hiểu rồi, tôi làm ngay"],
+  ["a","这个不对，重新做","zhè ge bú duì chóng xīn zuò","Cái này không đúng, làm lại"],["me","对不起，我重新做","duì bu qǐ wǒ chóng xīn zuò","Xin lỗi, tôi làm lại"],
+  ["a","小心一点","xiǎo xīn yì diǎn","Cẩn thận một chút"],["me","好的，谢谢","hǎo de xiè xie","Vâng, cảm ơn sếp"]]},
+ salary:{scene:"Xin tổ trưởng nghỉ một ngày", a:"Tổ trưởng", lines:[
+  ["me","组长，我想请一天假","zǔ zhǎng wǒ xiǎng qǐng yì tiān jià","Tổ trưởng, tôi muốn xin nghỉ một ngày"],["a","为什么？","wèi shén me","Tại sao?"],
+  ["me","我身体不舒服","wǒ shēn tǐ bù shū fu","Tôi thấy không khỏe"],["a","明天可以上班吗？","míng tiān kě yǐ shàng bān ma","Ngày mai đi làm được không?"],
+  ["me","可以，没问题","kě yǐ méi wèn tí","Được, không vấn đề gì"],["a","好的，你休息吧","hǎo de nǐ xiū xi ba","Được rồi, bạn nghỉ đi"],
+  ["me","谢谢组长","xiè xie zǔ zhǎng","Cảm ơn tổ trưởng"]]},
+ phone:{scene:"Khách gọi đến công ty tìm giám đốc", a:"Người gọi", lines:[
+  ["a","喂，你好，王经理在吗？","wéi nǐ hǎo wáng jīng lǐ zài ma","A lô, xin chào, giám đốc Vương có đó không?"],["me","您好，他不在","nín hǎo tā bú zài","Chào anh, anh ấy không có ở đây"],
+  ["a","他什么时候回来？","tā shén me shí hou huí lái","Khi nào anh ấy về?"],["me","下午三点","xià wǔ sān diǎn","Ba giờ chiều"],
+  ["a","我听不清楚","wǒ tīng bu qīng chu","Tôi nghe không rõ"],["me","下午三点回来，有事打他电话","xià wǔ sān diǎn huí lái yǒu shì dǎ tā diàn huà","Ba giờ chiều về, có việc thì gọi cho anh ấy"],
+  ["a","好的，谢谢","hǎo de xiè xie","Vâng, cảm ơn"],["me","不客气，再见","bú kè qi zài jiàn","Không có gì, tạm biệt"]]},
+ restaurant:{scene:"Phục vụ một bàn khách Trung Quốc", a:"Khách", lines:[
+  ["me","欢迎光临，请问几位？","huān yíng guāng lín qǐng wèn jǐ wèi","Kính chào quý khách, xin hỏi mấy người ạ?"],["a","两位","liǎng wèi","Hai người"],
+  ["me","请坐，这是菜单","qǐng zuò zhè shì cài dān","Mời ngồi, đây là thực đơn"],["a","这个辣不辣？","zhè ge là bu là","Món này có cay không?"],
+  ["me","这个有点辣","zhè ge yǒu diǎn là","Món này hơi cay"],["a","来两碗牛肉粉","lái liǎng wǎn niú ròu fěn","Cho hai bát phở bò"],
+  ["me","好的，请稍等","hǎo de qǐng shāo děng","Vâng, xin chờ một chút"],["a","买单","mǎi dān","Tính tiền"],
+  ["me","一共五十万越南盾，可以扫码","yí gòng wǔ shí wàn yuè nán dùn kě yǐ sǎo mǎ","Tổng cộng 500 nghìn đồng, có thể quét mã"]]},
+ hotel:{scene:"Khách Trung Quốc nhận phòng", a:"Khách", lines:[
+  ["me","您好，您预订了吗？","nín hǎo nín yù dìng le ma","Chào anh, anh đã đặt phòng chưa ạ?"],["a","订了，这是我的护照","dìng le zhè shì wǒ de hù zhào","Đặt rồi, đây là hộ chiếu của tôi"],
+  ["me","这是您的房卡，您的房间在三楼","zhè shì nín de fáng kǎ nín de fáng jiān zài sān lóu","Đây là thẻ phòng, phòng của anh ở tầng ba"],["a","早餐几点？","zǎo cān jǐ diǎn","Bữa sáng mấy giờ?"],
+  ["me","早餐七点到十点","zǎo cān qī diǎn dào shí diǎn","Bữa sáng từ 7 giờ đến 10 giờ"],["a","无线网密码呢？","wú xiàn wǎng mì mǎ ne","Thế mật khẩu wifi?"],
+  ["me","无线网密码在这里","wú xiàn wǎng mì mǎ zài zhè lǐ","Mật khẩu wifi ở đây"],["a","谢谢","xiè xie","Cảm ơn"],
+  ["me","不客气，祝您旅途愉快","bú kè qi zhù nín lǚ tú yú kuài","Không có gì, chúc anh chuyến đi vui vẻ"]]},
+ shop:{scene:"Khách Trung Quốc mặc cả", a:"Khách", lines:[
+  ["me","您想买什么？","nín xiǎng mǎi shén me","Anh muốn mua gì ạ?"],["a","这个多少钱？","zhè ge duō shao qián","Cái này bao nhiêu tiền?"],
+  ["me","三十万越南盾，现在打八折","sān shí wàn yuè nán dùn xiàn zài dǎ bā zhé","300 nghìn đồng, đang giảm 20%"],["a","太贵了，便宜一点","tài guì le pián yi yì diǎn","Đắt quá, rẻ hơn chút đi"],
+  ["me","这是最低价了","zhè shì zuì dī jià le","Đây là giá thấp nhất rồi"],["a","买两个呢？","mǎi liǎng ge ne","Mua hai cái thì sao?"],
+  ["me","买两个便宜一点","mǎi liǎng ge pián yi yì diǎn","Mua hai cái thì rẻ hơn một chút"],["a","好，我要两个","hǎo wǒ yào liǎng ge","Được, tôi lấy hai cái"],
+  ["me","现金还是扫码？","xiàn jīn hái shi sǎo mǎ","Tiền mặt hay quét mã ạ?"],["a","扫码","sǎo mǎ","Quét mã"],
+  ["me","我给您包起来","wǒ gěi nín bāo qǐ lái","Tôi gói lại cho anh"]]},
+ travel:{scene:"Bắt taxi ở Trung Quốc", a:"Tài xế", lines:[
+  ["a","你好，去哪里？","nǐ hǎo qù nǎ lǐ","Xin chào, đi đâu?"],["me","我要去这个地方","wǒ yào qù zhè ge dì fang","Tôi muốn đến chỗ này"],
+  ["a","好的，上车吧","hǎo de shàng chē ba","Được, lên xe đi"],["me","大概多少钱？","dà gài duō shao qián","Khoảng bao nhiêu tiền?"],
+  ["a","五十块左右","wǔ shí kuài zuǒ yòu","Khoảng 50 tệ"],["me","可以用现金吗？","kě yǐ yòng xiàn jīn ma","Dùng tiền mặt được không?"],
+  ["a","可以","kě yǐ","Được"],["a","到了","dào le","Đến rồi"],["me","谢谢，再见","xiè xie zài jiàn","Cảm ơn, tạm biệt"]]}
+};
+
+/* ============ Lộ trình theo mục đích học ============ */
+const TRACKS={
+  factory:{name:"Làm ở công xưởng, nhà máy", sub:"Nghe hiểu sếp, từ vựng dây chuyền, xin nghỉ, hỏi lương", ids:["tones","greet","intro","nums","boss","factory","salary","interview","hanviet"]},
+  office:{name:"Làm văn phòng công ty Trung Quốc, Đài Loan", sub:"Phỏng vấn, báo cáo sếp, điện thoại, WeChat, đặt hàng", ids:["tones","ini2","greet","intro","interview","boss","office","phone","trade","salary","hanviet"]},
+  service:{name:"Phục vụ, bán hàng cho khách Trung Quốc", sub:"Nhà hàng, khách sạn, cửa hàng, dẫn khách", ids:["tones","greet","nums","restaurant","hotel","shop","guide","phone"]},
+  china:{name:"Sang Trung Quốc du lịch, du học, làm việc", sub:"Tự giới thiệu, đi lại, thanh toán, trường lớp", ids:["tones","ini1","ini2","greet","intro","nums","time","travel","study","patterns"]}
+};
+
+/* ============ Tên tiếng Trung ============
+   Tên người Việt đa số là từ Hán Việt, nên đổi sang chữ Hán theo từng tiếng. Một âm Hán Việt có thể ứng với nhiều chữ;
+   bảng này chọn chữ thường dùng nhất cho tên người. HO dùng cho tiếng đầu (họ), TEN cho các tiếng còn lại. */
+const HO={"nguyễn":"阮 ruǎn","trần":"陈 chén","lê":"黎 lí","phạm":"范 fàn","hoàng":"黄 huáng","huỳnh":"黄 huáng","phan":"潘 pān","vũ":"武 wǔ","võ":"武 wǔ","đặng":"邓 dèng","bùi":"裴 péi","đỗ":"杜 dù","hồ":"胡 hú","ngô":"吴 wú","dương":"杨 yáng","lý":"李 lǐ","đinh":"丁 dīng","đào":"陶 táo","đoàn":"段 duàn","trịnh":"郑 zhèng","lương":"梁 liáng","trương":"张 zhāng","mai":"梅 méi","tô":"苏 sū","hà":"何 hé","cao":"高 gāo","lâm":"林 lín","phùng":"冯 féng","tạ":"谢 xiè","chu":"朱 zhū","châu":"周 zhōu","vương":"王 wáng","quách":"郭 guō","thái":"蔡 cài","tăng":"曾 zēng","la":"罗 luó","lưu":"刘 liú","triệu":"赵 zhào","tống":"宋 sòng","lã":"吕 lǚ","lữ":"吕 lǚ","kiều":"乔 qiáo","nghiêm":"严 yán","doãn":"尹 yǐn","văn":"文 wén","từ":"徐 xú","tôn":"孙 sūn","khổng":"孔 kǒng","giang":"江 jiāng","thạch":"石 shí","trang":"庄 zhuāng","quan":"关 guān","mạc":"莫 mò","đàm":"谭 tán","lục":"陆 lù","kim":"金 jīn","diệp":"叶 yè","ông":"翁 wēng","hứa":"许 xǔ","âu":"欧 ōu","vi":"韦 wéi","nông":"农 nóng","phí":"费 fèi","khúc":"曲 qū","thân":"申 shēn","ninh":"宁 níng","tiêu":"萧 xiāo","bạch":"白 bái","giáp":"甲 jiǎ","phương":"方 fāng","khương":"姜 jiāng","hạ":"夏 xià"};
+const TEN={"văn":"文 wén","thị":"氏 shì","hữu":"友 yǒu","đức":"德 dé","ngọc":"玉 yù","minh":"明 míng","quang":"光 guāng","xuân":"春 chūn","thu":"秋 qiū","kim":"金 jīn","hồng":"红 hóng","thanh":"青 qīng","đình":"廷 tíng","công":"公 gōng","quốc":"国 guó","gia":"家 jiā","bảo":"宝 bǎo","anh":"英 yīng","mỹ":"美 měi","như":"如 rú","bích":"碧 bì","diệu":"妙 miào","khánh":"庆 qìng","thế":"世 shì","trọng":"重 zhòng","duy":"维 wéi","tuấn":"俊 jùn","mạnh":"孟 mèng","hoài":"怀 huái","phương":"芳 fāng","an":"安 ān","ánh":"映 yìng","bình":"平 píng","cường":"强 qiáng","chi":"芝 zhī","chiến":"战 zhàn","cúc":"菊 jú","dung":"蓉 róng","dũng":"勇 yǒng","duyên":"缘 yuán","đạt":"达 dá","điệp":"蝶 dié","đông":"东 dōng","giang":"江 jiāng","hà":"河 hé","hải":"海 hǎi","hạnh":"幸 xìng","hằng":"恒 héng","hân":"欣 xīn","hiền":"贤 xián","hiếu":"孝 xiào","hoa":"花 huā","hòa":"和 hé","hoà":"和 hé","hoàng":"黄 huáng","hùng":"雄 xióng","huy":"辉 huī","huyền":"玄 xuán","hương":"香 xiāng","hường":"红 hóng","khoa":"科 kē","khôi":"魁 kuí","kiên":"坚 jiān","lan":"兰 lán","lâm":"林 lín","liên":"莲 lián","linh":"灵 líng","loan":"鸾 luán","long":"龙 lóng","lộc":"禄 lù","mai":"梅 méi","nam":"南 nán","nga":"娥 é","ngân":"银 yín","nghĩa":"义 yì","nguyên":"原 yuán","nguyệt":"月 yuè","nhân":"仁 rén","nhi":"儿 ér","nhung":"绒 róng","oanh":"莺 yīng","phong":"风 fēng","phú":"富 fù","phúc":"福 fú","phước":"福 fú","phượng":"凤 fèng","quân":"军 jūn","quyên":"娟 juān","quỳnh":"琼 qióng","sơn":"山 shān","tâm":"心 xīn","tân":"新 xīn","thái":"泰 tài","thành":"成 chéng","thảo":"草 cǎo","thắng":"胜 shèng","thịnh":"盛 shèng","thủy":"水 shuǐ","thuỷ":"水 shuǐ","thúy":"翠 cuì","thuý":"翠 cuì","thư":"书 shū","tiến":"进 jìn","toàn":"全 quán","trang":"妆 zhuāng","trâm":"簪 zān","trinh":"贞 zhēn","trung":"忠 zhōng","trường":"长 cháng","tú":"秀 xiù","tùng":"松 sōng","tuyết":"雪 xuě","uyên":"鸳 yuān","vân":"云 yún","việt":"越 yuè","vinh":"荣 róng","vy":"薇 wēi","vi":"薇 wēi","yến":"燕 yàn","khang":"康 kāng","kiệt":"杰 jié","lợi":"利 lì","luân":"伦 lún","nhật":"日 rì","phát":"发 fā","quý":"贵 guì","tài":"才 cái","thiện":"善 shàn","thông":"通 tōng","tín":"信 xìn","trí":"智 zhì","vượng":"旺 wàng","đăng":"灯 dēng","đào":"桃 táo","diễm":"艳 yàn","hậu":"厚 hòu","khải":"凯 kǎi","lệ":"丽 lì","lực":"力 lì","nhàn":"闲 xián","ninh":"宁 níng","quế":"桂 guì","thoa":"钗 chāi","trúc":"竹 zhú","tường":"祥 xiáng","vũ":"武 wǔ","võ":"武 wǔ","bắc":"北 běi","đại":"大 dà","định":"定 dìng","hưng":"兴 xīng","hoàn":"环 huán","huệ":"惠 huì","kỳ":"琪 qí","lam":"蓝 lán","mẫn":"敏 mǐn","nhã":"雅 yǎ","phi":"飞 fēi","sinh":"生 shēng","thiên":"天 tiān","thục":"淑 shū","tiên":"仙 xiān","triều":"朝 cháo","tuệ":"慧 huì","tuyền":"泉 quán","thuận":"顺 shùn","thạch":"石 shí","băng":"冰 bīng","cẩm":"锦 jǐn","châu":"珠 zhū","chinh":"征 zhēng","diệp":"叶 yè","dương":"阳 yáng","đan":"丹 dān","hào":"豪 háo","hiển":"显 xiǎn","hợp":"合 hé","lương":"良 liáng","thìn":"辰 chén","tình":"情 qíng","trà":"茶 chá","uyển":"婉 wǎn","vương":"王 wáng","ý":"意 yì","yên":"安 ān","xuyến":"钏 chuàn","dân":"民 mín","bách":"柏 bǎi","cảnh":"景 jǐng","chí":"志 zhì","danh":"名 míng","đô":"都 dū","nhất":"一 yī","quyết":"决 jué","tấn":"晋 jìn","thọ":"寿 shòu","trực":"直 zhí","tuyên":"宣 xuān","lý":"理 lǐ","hạ":"夏 xià","lê":"黎 lí","nguyễn":"阮 ruǎn","trần":"陈 chén","phạm":"范 fàn","hồ":"胡 hú","ngô":"吴 wú","đỗ":"杜 dù","cao":"高 gāo","tô":"苏 sū","đức":"德 dé","sang":"创 chuàng","thơ":"诗 shī","thi":"诗 shī","my":"眉 méi","mi":"眉 méi","ly":"璃 lí","nhiên":"然 rán","khuê":"奎 kuí","kha":"轲 kē","đoan":"端 duān","tiệp":"捷 jié","hiệp":"侠 xiá","chung":"钟 zhōng","thương":"商 shāng"};
+/* Quê quán cho câu tự giới thiệu: tên tỉnh thành theo cách viết của người Trung Quốc. */
+const CITY=[["Hà Nội","河内","hé nèi"],["TP. Hồ Chí Minh","胡志明市","hú zhì míng shì"],["Hải Phòng","海防","hǎi fáng"],["Đà Nẵng","岘港","xiàn gǎng"],["Bắc Ninh","北宁","běi níng"],["Bắc Giang","北江","běi jiāng"],["Hải Dương","海阳","hǎi yáng"],["Hưng Yên","兴安","xīng ān"],["Thái Nguyên","太原","tài yuán"],["Vĩnh Phúc","永福","yǒng fú"],["Phú Thọ","富寿","fù shòu"],["Quảng Ninh","广宁","guǎng níng"],["Lạng Sơn","谅山","liàng shān"],["Lào Cai","老街","lǎo jiē"],["Thái Bình","太平","tài píng"],["Nam Định","南定","nán dìng"],["Hà Nam","河南","hé nán"],["Ninh Bình","宁平","níng píng"],["Thanh Hóa","清化","qīng huà"],["Nghệ An","义安","yì ān"],["Huế","顺化","shùn huà"],["Nha Trang","芽庄","yá zhuāng"],["Bình Dương","平阳","píng yáng"],["Đồng Nai","同奈","tóng nài"],["Cần Thơ","芹苴","qín jū"]];
+
+/* ============ Công cụ nhỏ ============ */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  if(attrs) for(const k in attrs){
+    if(k==="class") e.className = attrs[k];
+    else if(k==="html") e.innerHTML = attrs[k];
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else if(attrs[k]!==false && attrs[k]!=null) e.setAttribute(k, attrs[k]);
+  }
+  for(const k of kids.flat()) if(k!=null) e.append(k.nodeType?k:document.createTextNode(k));
+  return e;
+}
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("zhdilam")||"{}"); }catch(e){ return this.mem||{}; } },
+  set(v){ this.mem=v; try{ localStorage.setItem("zhdilam", JSON.stringify(v)); }catch(e){} }
+};
+function setCfg(k,v){ const st=store.get(); st.cfg=st.cfg||{}; st.cfg[k]=v; store.set(st); }
+const muted=t=>h("p",{class:"n",style:"color:var(--muted);font-size:14px"},t);
+
+/* ============ Chữ giản thể / phồn thể ============
+   Bài học luôn viết giản thể. Ở chế độ phồn thể (cho người làm công ty Đài Loan), chữ Hán được đổi theo bảng dưới đây
+   ngay trước khi hiện ra; dữ liệu bài học, máy đọc và phần chấm điểm không đổi.
+   Bảng do tools/build_zh_tw.py tạo bằng OpenCC: c là đổi từng chữ, x là những cụm phải đổi cả cụm mới đúng.
+   Sửa bất kỳ chữ Hán nào trong file này xong phải chạy lại: python3 tools/build_zh_tw.py tieng-trung/index.html */
+/* ZH-T:BEGIN */
+const ZH_T={"c":"万萬业業东東丢丟两兩严嚴个個临臨为為丽麗么麼义義乔喬书書买買云雲产產仓倉们們价價会會伦倫体體侠俠儿兒兰蘭关關兴興内內军軍农農冯馮决決准準几幾凤鳳凯凱刘劉创創别別办辦医醫单單卖賣厂廠历歷厕廁发發叶葉号號吕呂吗嗎听聽吴吳国國图圖场場坏壞块塊坚堅处處备備复復够夠奖獎妆妝妈媽孙孫学學宁寧宝寶对對寿壽岁歲岘峴师師带帶帮幫干幹广廣庄莊庆慶库庫开開张張强強怀懷总總恒恆惯慣战戰户戶扫掃护護报報数數无無时時显顯晋晉机機来來杨楊杰傑样樣检檢楼樓欢歡欧歐气氣没沒济濟游遊灯燈灵靈点點热熱环環现現琼瓊电電盖蓋码碼禄祿签籤红紅线線组組绍紹经經绒絨结結给給维維缘緣网網罗羅职職胜勝脑腦艳豔节節苏蘇荣榮莲蓮莺鶯萧蕭蓝藍装裝见見订訂认認议議许許识識诉訴试試诗詩话話说說请請课課谁誰谅諒谢謝谭譚贞貞贤賢货貨质質贵貴费費资資赵趙车車轲軻辉輝辞辭边邊达達过過运運还還这這进進迟遲邓鄧邮郵郑鄭里裡钏釧钗釵钟鍾钱錢铁鐵银銀锦錦长長问問闲閒间間阳陽阶階陆陸陈陳险險随隨难難韦韋顺順预預题題颜顏风風飞飛饭飯饱飽馆館马馬骂罵验驗鸡雞鸳鴛鸾鸞黄黃齐齊龙龍","x":{"复印":"複印","大概要二十分钟":"大概要二十分鐘","没关系":"沒關係","签字":"簽字","老板":"老闆"}};
+/* ZH-T:END */
+const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
+const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
+const zhHead={}; for(const k of zhWord.keys()) (zhHead[k[0]]=zhHead[k[0]]||[]).push(k);
+for(const k in zhHead) zhHead[k].sort((a,b)=>b.length-a.length);
+function zhRun(run){
+  const hit=zhWord.get(run); if(hit!==undefined) return hit;
+  let out="", i=0;
+  while(i<run.length){
+    const c=run[i], m=(zhHead[c]||[]).find(k=>run.startsWith(k,i));
+    if(m){ out+=zhWord.get(m); i+=m.length; } else { out+=zhChar.get(c)||c; i++; }
+  }
+  return out;
+}
+function toT(s){ return s.replace(/[一-鿿]+/g, zhRun); }
+function script(){ return (store.get().cfg||{}).script==="t" ? "t" : "s"; }
+const TRAD = script()==="t";
+const zhSeen=new WeakMap();
+function zhNode(n){
+  if(n.nodeType===3){
+    const p=n.parentElement; if(!p || p.closest("[data-raw]")) return;
+    const v=n.nodeValue; if(zhSeen.get(n)===v) return;
+    const t=toT(v); zhSeen.set(n,t); if(t!==v) n.nodeValue=t;
+  }else if(n.nodeType===1){
+    if(n.closest("[data-raw]")) return;
+    const w=document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; const all=[];
+    while((t=w.nextNode())) all.push(t);
+    all.forEach(zhNode);
+  }
+}
+function zhStart(){
+  if(!TRAD) return;
+  zhNode(document.body);
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="characterData") zhNode(m.target); else m.addedNodes.forEach(zhNode); } })
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function scriptToggle(){
+  const cur=script();
+  return h("div",{class:"seg",role:"group","aria-label":"Kiểu chữ Hán"}, h("span",null,"Chữ Hán"),
+    [["s","Giản thể"],["t","Phồn thể (Đài Loan)"]].map(([k,name])=>h("button",{class:"btn"+(k===cur?" pri":""),"aria-pressed":String(k===cur),
+      onclick:()=>{ if(k===cur) return; setCfg("script",k); stats.ev("script-"+k); setTimeout(()=>location.reload(),150); }},name)));
+}
+function pyOn(){ return (store.get().cfg||{}).py!=="off"; }
+function pyApply(){ document.documentElement.dataset.py = pyOn()?"on":"off"; }
+function pyToggle(){
+  const on=pyOn();
+  return h("div",{class:"seg",role:"group","aria-label":"Pinyin"}, h("span",null,"Pinyin"),
+    [[true,"Hiện"],[false,"Ẩn"]].map(([k,name])=>h("button",{class:"btn"+(k===on?" pri":""),"aria-pressed":String(k===on),
+      onclick:()=>{ if(k===on) return; setCfg("py",k?"on":"off"); pyApply(); home(); }},name)));
+}
+
+/* ============ Thống kê ẩn danh ============
+   Dùng chung tài khoản GoatCounter với ứng dụng tiếng Việt; mọi sự kiện ở đây có tiền tố "zh-" để tách riêng.
+   Chỉ đếm số lần một sự kiện xảy ra, không cookie, không thông tin cá nhân. Chỉ bật trên trang chính thức (github.io).
+   Máy của mình không muốn bị đếm: mở một lần địa-chỉ#nostats (#stats để bật lại). */
+const STATS={goat:"hoctiengviet", prefix:"zh-"};
+const stats=(()=>{
+  const KEY="zhdilam_st", queue=[]; let on=false, ready=false; const once={};
+  const read=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } };
+  const write=v=>{ try{ localStorage.setItem(KEY,JSON.stringify(v)); }catch(e){} };
+  const send=name=>{ try{ window.goatcounter.count({path:STATS.prefix+name,title:STATS.prefix+name,event:true}); }catch(e){} };
+  function ev(name, oncePerVisit){
+    if(oncePerVisit){ if(once[name]) return; once[name]=1; }
+    if(!on) return;
+    if(ready) send(name); else queue.push(name);
+  }
+  function init(){
+    const st=read();
+    if(location.hash==="#nostats") st.off=1; else if(location.hash==="#stats") delete st.off;
+    on=!!STATS.goat && !st.off && /^https?:$/.test(location.protocol) && /\.github\.io$/i.test(location.hostname);
+    const day=t=>{ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); };
+    const now=Date.now(), today=day(now); if(!st.first) st.first=now;
+    if(st.last!==today){
+      st.last=today; const n=Math.round((today-day(st.first))/864e5);
+      ev("day-"+(n<=1?n:n<7?"2-6":n<14?"7-13":"14-plus"));
+    }
+    write(st);
+    if(!on) return;
+    const s=document.createElement("script"); s.async=true; s.src="https://gc.zgo.at/count.js";
+    s.dataset.goatcounter="https://"+STATS.goat+".goatcounter.com/count";
+    s.onload=()=>{ ready=true; queue.splice(0).forEach(send); };
+    document.head.append(s);
+  }
+  return {ev, init, on:()=>on};
+})();
+
+/* ============ Chuẩn bị dữ liệu ============ */
+const isHan=c=>/[一-鿿]/.test(c);
+const mk=a=>({zh:a[0],py:a[1],vi:a[2],note:a[3]||"",hv:a[4]||""});
+const LESSONS=RAW_LESSONS.map(l=>Object.assign({},l,{items:l.items.map(mk)}));
+function who(){ const w=(store.get().cfg||{}).who; return TRACKS[w]?w:null; }
+const hanOf=it=>[...it.zh].filter(isHan);
+const sylOf=it=>it.py.trim().split(/\s+/);
+/* Thanh điệu của một âm tiết pinyin: 1 đến 4, 0 là thanh nhẹ. */
+function toneNum(s){ const d=s.normalize("NFD"); return /̄/.test(d)?1:/́/.test(d)?2:/̌/.test(d)?3:/̀/.test(d)?4:0; }
+function baseSyl(s){ return s.normalize("NFD").replace(/[̄́̌̀]/g,"").normalize("NFC").toLowerCase(); }
+const initialOf=s=>{ const m=baseSyl(s).match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/); return m?m[1]:""; };
+/* READ: mỗi chữ Hán có thể đọc những âm nào, gom từ toàn bộ bài học. Dùng để chấm: máy nghe ra chữ khác nhưng đồng âm thì vẫn tính đúng. */
+const READ=new Map();
+function learn(zh,py){ const c=[...zh].filter(isHan), s=py.trim().split(/\s+/); c.forEach((x,i)=>{ if(!s[i]) return; if(!READ.has(x)) READ.set(x,new Set()); READ.get(x).add(s[i].toLowerCase()); }); }
+for(const l of LESSONS) for(const it of l.items) learn(it.zh,it.py);
+for(const k in RAW_DIALOGS) for(const ln of RAW_DIALOGS[k].lines) learn(ln[1],ln[2]);
+for(const t of [HO,TEN]) for(const k in t){ const [c,p]=t[k].split(" "); learn(c,p); }
+for(const c of CITY) learn(c[1],c[2]);
+const NUMPY={"零":"líng","一":"yī","二":"èr","三":"sān","四":"sì","五":"wǔ","六":"liù","七":"qī","八":"bā","九":"jiǔ","十":"shí","百":"bǎi","千":"qiān","万":"wàn"};
+for(const c in NUMPY) learn(c,NUMPY[c]);
+function numZh(n){
+  n=Math.floor(n); const d="零一二三四五六七八九";
+  if(!(n>=0) || n>99999999) return String(n);
+  if(n<10) return d[n];
+  if(n>=10000){ const hi=Math.floor(n/1e4), lo=n%1e4; return numZh(hi)+"万"+(lo?(lo<1000?"零":"")+numZh(lo):""); }
+  let s="", zero=false, started=false;
+  for(const [v,name] of [[1000,"千"],[100,"百"],[10,"十"]]){
+    const q=Math.floor(n/v); n%=v;
+    if(q){ if(zero) s+="零"; zero=false; s+=(v===10&&q===1&&!started?"":d[q])+name; started=true; } else if(started) zero=true;
+  }
+  if(n){ if(zero) s+="零"; s+=d[n]; }
+  return s;
+}
+/* Hiện chữ Hán với pinyin trên đầu từng chữ. */
+function han(it, cls){
+  const e=h("span",{class:"han"+(cls?" "+cls:""),lang:"zh","data-raw":""}), s=it.py?it.py.trim().split(/\s+/):[];
+  const text=TRAD?toT(it.zh):it.zh; let k=0;
+  for(const c of text){
+    if(isHan(c)){ const r=document.createElement("ruby"); r.append(c); const rt=document.createElement("rt"); rt.textContent=s[k++]||""; r.append(rt); e.append(r); }
+    else e.append(c);
+  }
+  return e;
+}
+
+let statusEl=null, srBlocked=false, micBlocked=false;
+/* ============ Nghe: máy đọc ============ */
+const tts = {voice:null, voices:[], claude:null};
+function loadVoices(){
+  if(!("speechSynthesis" in window)) return;
+  tts.voices = speechSynthesis.getVoices()||[];
+  const zs = tts.voices.filter(v=>/^(zh|cmn)/i.test(v.lang) && !/HK|MO|yue/i.test(v.lang));
+  const cn = zs.filter(v=>/CN|Hans|cmn/i.test(v.lang)), pool = cn.length?cn:zs;
+  tts.voice = pool.find(v=>/natural|online/i.test(v.name)) || pool[0] || null;
+  renderStatus();
+}
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+if(window.claude && typeof window.claude.use==="function"){
+  window.claude.use("tts").then(t=>{ tts.claude=t; renderStatus(); }).catch(()=>{});
+}
+function ttsState(){
+  if(tts.voice) return "ok";
+  if(tts.claude) return "ok";
+  if(!("speechSynthesis" in window)) return "no";
+  return tts.voices.length ? "no" : "maybe";
+}
+function hideHelp(){ const b=$("#ttsHelp"); if(b) b.hidden=true; }
+function showHelp(text){
+  const b=$("#ttsHelp"); if(!b) return;
+  b.replaceChildren(
+    h("b",null,"Không có tiếng?"),
+    h("div",null,"Trước hết kiểm tra âm lượng media đã bật và máy không ở chế độ im lặng. Nếu vẫn không nghe được thì máy chưa có giọng đọc tiếng Trung:"),
+    h("div",null,"Android: Cài đặt → tìm “Chuyển văn bản thành giọng nói” → chọn Dịch vụ giọng nói của Google → Cài đặt dữ liệu giọng nói → Tiếng Trung (Trung Quốc)."),
+    h("div",null,"iPhone: gạt nút im lặng bên cạnh máy sang đổ chuông, tăng âm lượng. Vẫn không có tiếng thì vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung, tải một giọng."),
+    h("div",null,"Máy tính: mở trang này bằng trình duyệt Edge, có sẵn giọng tiếng Trung."),
+    h("div",null,"Trong lúc chờ, nghe tạm câu này trên Google Dịch: ",h("a",{href:"https://translate.google.com/?sl=zh-CN&tl=vi&op=translate&text="+encodeURIComponent(text),target:"_blank",rel:"noopener","data-raw":""},text)),
+    h("button",{class:"btn",onclick:hideHelp},"Đã hiểu"));
+  b.hidden=false;
+}
+/* iPhone và iPad hiểu tốc độ đọc khác các máy khác: yêu cầu 0.55 chỉ chậm hơn một chút, phải 0.1 mới chậm khoảng 1,5 lần.
+   Vì vậy đọc chậm trên máy Apple dùng 0.1, máy khác dùng 0.55. */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function speak(text, slow){
+  const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
+  if(native){
+    try{
+      if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel();
+      try{ speechSynthesis.resume(); }catch(e){}
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN"; if(tts.voice) u.voice = tts.voice;
+      u.rate = slow ? (IOS?0.1:0.55) : 0.9;
+      let started=false; u.onstart=()=>{ started=true; hideHelp(); };
+      u.onerror=()=>{ if(!started) showHelp(text); };
+      speechSynthesis.speak(u);
+      setTimeout(()=>{ if(!started) showHelp(text); }, 2500);
+    }catch(e){ showHelp(text); }
+  }else if(tts.claude){
+    tts.claude.speak(text, {language:"zh", rate: slow?0.7:1}).catch(()=>{});
+  }
+}
+/* Đọc liền một đoạn hội thoại. Mọi câu được xếp vào hàng đợi trong cùng một lần bấm, điện thoại mới không chặn. */
+function speakSeq(lines, onLine){
+  const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
+  if(native){
+    try{
+      speechSynthesis.cancel(); try{ speechSynthesis.resume(); }catch(e){}
+      let started=false;
+      lines.forEach((ln,i)=>{
+        const u=new SpeechSynthesisUtterance(ln.zh); u.lang="zh-CN"; if(tts.voice) u.voice=tts.voice;
+        u.rate=0.85; u.pitch=ln.who==="a"?0.85:1.1;
+        u.onstart=()=>{ started=true; hideHelp(); onLine(i); };
+        u.onend=()=>{ if(i===lines.length-1) onLine(-1); };
+        u.onerror=()=>{ if(!started) showHelp(lines[0].zh); onLine(-1); };
+        speechSynthesis.speak(u);
+      });
+      setTimeout(()=>{ if(!started) showHelp(lines[0].zh); }, 2500);
+    }catch(e){ showHelp(lines[0].zh); }
+  }else if(tts.claude){
+    (async()=>{ for(let i=0;i<lines.length;i++){ onLine(i); try{ await tts.claude.speak(lines[i].zh,{language:"zh",rate:0.9}); }catch(e){ break; } } onLine(-1); })();
+  }
+}
+
+/* ============ Chấm cách một: nhận dạng giọng nói ============
+   iPhone và iPad không dùng nhận dạng giọng nói của trình duyệt (lỗi WebKit 321436: từ lần thứ hai trở đi máy bật mic mà không nghe).
+   Ở đó dùng ghi âm so sánh. Xem CLAUDE.md. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function useSR(){ return !!SR && !IOS && !srBlocked; }
+const LEVELS={easy:{name:"Dễ",tone:0.15,pass:60}, mid:{name:"Vừa",tone:0.4,pass:80}, hard:{name:"Khó",tone:0.7,pass:90}};
+function level(){ const v=(store.get().cfg||{}).level; return LEVELS[v]?v:"easy"; }
+/* Máy trả về chữ Hán. So từng chữ với câu mẫu theo cách đọc: cùng chữ hoặc đồng âm là đúng, đúng âm sai thanh là lỗi thanh điệu. */
+function heardChars(s){ return [...s.replace(/\d+/g,m=>numZh(Number(m)))].filter(isHan); }
+function matchChar(ts, hc, tc){
+  if(hc===tc) return {c:0, hs:ts};
+  const R=READ.get(hc); if(!R) return {c:1, hs:""};
+  const tb=baseSyl(ts), tn=toneNum(ts); let toneHit=null;
+  for(const r of R){
+    if(baseSyl(r)!==tb) continue;
+    if(r===ts.toLowerCase() || tn===0 || toneNum(r)===0) return {c:0, hs:r};
+    toneHit=r;
+  }
+  if(toneHit) return {c:LEVELS[level()].tone, hs:toneHit};
+  return {c:1, hs:[...R][0]};
+}
+function compare(item, heard){
+  const T=hanOf(item), S=sylOf(item), H=heardChars(heard), n=T.length, m=H.length, d=[];
+  const cost=(i,j)=>matchChar(S[i],H[j],T[i]).c;
+  for(let i=0;i<=n;i++){ d[i]=[i]; }
+  for(let j=1;j<=m;j++) d[0][j]=j;
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++)
+    d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost(i-1,j-1));
+  const out=new Array(n); let i=n, j=m;
+  while(i>0){
+    if(j>0 && Math.abs(d[i][j]-(d[i-1][j-1]+cost(i-1,j-1)))<1e-9){
+      const r=matchChar(S[i-1],H[j-1],T[i-1]);
+      out[i-1]={t:T[i-1], s:S[i-1], h:H[j-1], hs:r.hs, k:r.c===0?"ok":r.c<1?"tone":"bad", c:r.c}; i--; j--;
+    }else if(j>0 && Math.abs(d[i][j]-(d[i][j-1]+1))<1e-9){ j--; }
+    else { out[i-1]={t:T[i-1], s:S[i-1], h:null, hs:"", k:"bad", c:1}; i--; }
+  }
+  const score = n ? Math.round(100*(1 - out.reduce((s,o)=>s+o.c,0)/n)) : 0;
+  return {out, score, dist:d[n][m]};
+}
+const PAIRS=[[["b","p"],["d","t"],["g","k"],["j","q"],["z","c"],["zh","ch"]],[["zh","z"],["ch","c"],["sh","s"]]];
+function soundTip(o){
+  const a=initialOf(o.s), b=o.hs?initialOf(o.hs):"";
+  const inP=(list)=>list.some(p=>p.includes(a)&&p.includes(b)&&a!==b);
+  if(b && inP(PAIRS[0])) return `“${o.t}” (${o.s}): máy nghe thành âm ${b}. Hai âm ${a} và ${b} chỉ khác ở bật hơi: ${["p","t","k","q","c","ch"].includes(a)?"âm này phải bật hơi mạnh":"âm này không bật hơi"}.`;
+  if(b && inP(PAIRS[1])) return `“${o.t}” (${o.s}): máy nghe thành âm ${b}. ${a.length===2?"Âm này phải cong lưỡi lên.":"Âm này lưỡi để thẳng, không cong."}`;
+  return o.h ? `“${o.t}” (${o.s}) bị nghe thành “${TRAD?toT(o.h):o.h}”${o.hs?" ("+o.hs+")":""}. Nghe chậm một lần rồi thử lại.` : `Máy không nghe thấy chữ “${o.t}” (${o.s}). Đọc rõ từng chữ.`;
+}
+function showCompare(res, item, heardAlts){
+  let best=null;
+  for(const a of heardAlts){ const r=compare(item,a); r.heard=a; if(!best||r.dist<best.dist) best=r; }
+  if(best.score<LEVELS[level()].pass) mark(item.zh,false);
+  res.replaceChildren();
+  res.append(h("div",null,"Điểm ",h("span",{class:"score"},best.score+" / 100")));
+  res.append(h("div",{class:"syls"}, best.out.map(o=>h("span",{class:"syl "+o.k},han({zh:o.t,py:o.s})))));
+  res.append(h("div",{class:"n"},"Máy nghe được: ",h("span",{class:"han",style:"line-height:1.4;font-weight:500"},best.heard||"(không rõ)")));
+  const tips=[];
+  for(const o of best.out){
+    if(o.k==="tone"){
+      const a=toneNum(o.s), b=toneNum(o.hs);
+      tips.push(`“${o.t}” (${o.s}) phải đọc ${TONES[a].name.toLowerCase()}: ${TONES[a].cmp}. Máy nghe thành ${b?TONES[b].name.toLowerCase():"thanh nhẹ"}.`);
+    }else if(o.k==="bad") tips.push(soundTip(o));
+  }
+  if(!tips.length) tips.push("Đọc đúng hết. Người Trung Quốc nghe hiểu được.");
+  for(const t of tips.slice(0,4)) res.append(h("div",null,t));
+  res.hidden=false;
+}
+let activeRec=null;
+function recognize(item, btn, res){
+  if(activeRec){ const same=activeRec.btn===btn; activeRec.stop(!same); if(same) return; }
+  if(!SR) return;
+  stats.ev("use-check",true);
+  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+  let rec; try{ rec=new SR(); }catch(e){ return; }
+  rec.lang="zh-CN"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
+  /* Từ lúc bấm đến lúc mic thật sự thu âm mất 0,1 đến 2 giây, nên hiện “Đang chuẩn bị” trước, có audiostart mới báo đọc. */
+  const label=btn.textContent; let alts=[], lastText="", err=null, ended=false, quiet=null, hard=null, kill=null, silent=false, live=false;
+  const goLive=()=>{ if(live||ended) return; live=true; btn.textContent="Đang nghe… đọc xong bấm vào đây"; clearTimeout(hard); hard=setTimeout(()=>stop(false), 9000); };
+  btn.textContent="Đang chuẩn bị, khoan đọc…"; btn.classList.add("rec");
+  function done(){
+    if(ended) return; ended=true;
+    clearTimeout(quiet); clearTimeout(hard); clearTimeout(kill);
+    if(activeRec && activeRec.rec===rec) activeRec=null;
+    btn.textContent=label; btn.classList.remove("rec");
+    if(silent) return;
+    if(alts.length || lastText){ stats.ev("sr-ok"); showCompare(res,item,alts.length?alts:[lastText]); return; }
+    res.replaceChildren(); res.hidden=false;
+    if(err==="not-allowed"||err==="service-not-allowed"){
+      srBlocked=true; renderStatus();
+      res.append(h("div",null,"Ở đây không dùng được micro để nhận dạng. Hãy cho phép trang này dùng micro trong cài đặt trình duyệt, hoặc chuyển sang “Ghi âm xem thanh điệu”."));
+    }else if(err==="network"){ res.append(h("div",null,"Không kết nối được dịch vụ nhận dạng. Kiểm tra mạng rồi thử lại, hoặc dùng “Ghi âm xem thanh điệu”.")); }
+    else res.append(h("div",null,"Máy chưa nghe rõ. Chờ nút hiện “Đang nghe” rồi mới đọc, đọc xong bấm lần nữa để kết thúc."));
+  }
+  function stop(quietly){
+    if(quietly) silent=true;
+    try{ rec.stop(); }catch(e){}
+    clearTimeout(kill);
+    kill=setTimeout(()=>{ try{ rec.abort(); }catch(e){} done(); }, quietly?0:1500);
+  }
+  rec.onresult=e=>{
+    const rs=Array.from(e.results);
+    lastText=rs.map(r=>r[0].transcript).join("").trim();
+    const last=rs[rs.length-1];
+    if(last.isFinal) alts = rs.length===1 ? Array.from(last).map(a=>a.transcript) : [lastText];
+    clearTimeout(hard); clearTimeout(quiet); quiet=setTimeout(()=>stop(false), last.isFinal?300:1600);
+  };
+  rec.onerror=e=>{ if(e.error!=="aborted" && e.error!=="no-speech") err=e.error; };
+  rec.onend=done;
+  rec.onaudiostart=goLive;
+  activeRec={rec,btn,stop};
+  hard=setTimeout(()=>stop(false),11000); setTimeout(goLive,2500);
+  try{ rec.start(); }catch(e){ done(); }
+}
+
+/* ============ Chấm cách hai: ghi âm + đường cao độ ============ */
+let actx=null;
+function getCtx(){ if(!actx){ const C=window.AudioContext||window.webkitAudioContext; actx=new C(); } return actx; }
+function decode(buf){ const c=getCtx(); return new Promise((ok,no)=>{ try{ const p=c.decodeAudioData(buf,ok,no); if(p&&p.catch) p.catch(no); }catch(e){ no(e); } }); }
+function pitchTrack(audio){
+  const src=audio.getChannelData(0), k=Math.max(1,Math.floor(audio.sampleRate/8000)), sr=audio.sampleRate/k;
+  const N=Math.min(Math.floor(src.length/k), Math.floor(sr*10)), x=new Float32Array(N);
+  for(let i=0;i<N;i++){ let s=0; for(let j=0;j<k;j++) s+=src[i*k+j]; x[i]=s/k; }
+  const W=Math.round(sr*0.04), hop=Math.round(sr*0.01), lo=Math.floor(sr/420), hi=Math.ceil(sr/70);
+  const frames=[]; let maxR=0;
+  for(let p=0;p+W+hi<N;p+=hop){ let e=0; for(let i=0;i<W;i++) e+=x[p+i]*x[p+i]; const r=Math.sqrt(e/W); frames.push({p,r,f:0}); if(r>maxR) maxR=r; }
+  if(maxR<0.004) return {frames:[],hop:0.01,quiet:true};
+  for(const fr of frames){
+    if(fr.r<maxR*0.12) continue;
+    const p=fr.p; let e0=0; for(let i=0;i<W;i++) e0+=x[p+i]*x[p+i];
+    let best=0; const cs=new Float32Array(hi+1);
+    for(let L=lo;L<=hi;L++){ let s=0,e1=0; for(let i=0;i<W;i++){ const b=x[p+i+L]; s+=x[p+i]*b; e1+=b*b; } const c=s/Math.sqrt(e0*e1+1e-12); cs[L]=c; if(c>best) best=c; }
+    if(best<0.55) continue;
+    let pick=0;
+    for(let L=lo+1;L<hi;L++){ if(cs[L]>=best*0.9 && cs[L]>=cs[L-1] && cs[L]>=cs[L+1]){ pick=L; break; } }
+    if(pick) fr.f=sr/pick;
+  }
+  const f=frames.map(o=>o.f);
+  for(let i=0;i<f.length;i++){ if(!f[i]) continue; const w=[]; for(let j=i-2;j<=i+2;j++) if(f[j]) w.push(f[j]); w.sort((a,b)=>a-b); frames[i].f=w[w.length>>1]; }
+  for(let i=0;i<frames.length;i++){ if(frames[i].f && !(frames[i-1]&&frames[i-1].f) && !(frames[i+1]&&frames[i+1].f)) frames[i].f=0; }
+  return {frames,hop:0.01};
+}
+function contour(track){
+  const pts=[]; track.frames.forEach((fr,i)=>{ if(fr.f) pts.push({t:i*track.hop,f:fr.f}); });
+  if(pts.length<6) return null;
+  const sorted=pts.map(p=>p.f).sort((a,b)=>a-b), med=sorted[sorted.length>>1];
+  const keep=pts.filter(p=>p.f>med/1.9 && p.f<med*1.9);
+  if(keep.length<6) return null;
+  for(const p of keep) p.st=12*Math.log2(p.f/med);
+  return {pts:keep, med, t0:keep[0].t, t1:keep[keep.length-1].t};
+}
+function resample(c,n){
+  const out=[], P=c.pts; let j=0;
+  for(let i=0;i<n;i++){ const t=c.t0+(c.t1-c.t0)*i/(n-1); while(j<P.length-2 && P[j+1].t<t) j++; const a=P[j], b=P[Math.min(j+1,P.length-1)]; const u=b.t>a.t?Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t))):0; out.push(a.st+(b.st-a.st)*u); }
+  const m=out.reduce((s,v)=>s+v,0)/n; return out.map(v=>v-m);
+}
+function tplCurve(key,n){ const o=[]; for(let i=0;i<n;i++) o.push(TONES[key].f(i/(n-1))); const m=o.reduce((s,v)=>s+v,0)/n; return o.map(v=>v-m); }
+function toneMatch(c){
+  const n=20, u=resample(c,n), r={};
+  for(const k in TONES){ const t=tplCurve(k,n); let s=0; for(let i=0;i<n;i++) s+=(u[i]-t[i])**2; r[k]=Math.sqrt(s/n); }
+  return r;
+}
+function drawContour(cv, c, toneKey){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, hh=cv.clientHeight;
+  cv.width=w*dpr; cv.height=hh*dpr; const g=cv.getContext("2d"); g.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement), col=n=>css.getPropertyValue(n).trim();
+  const pad=18, R=8, X=t=>pad+(w-2*pad)*((t-c.t0)/Math.max(0.05,c.t1-c.t0)), Y=st=>hh/2 - (hh/2-pad)*Math.max(-R,Math.min(R,st))/R;
+  g.strokeStyle=col("--line"); g.lineWidth=1; g.beginPath(); g.moveTo(pad,hh/2); g.lineTo(w-pad,hh/2); g.stroke();
+  g.fillStyle=col("--muted"); g.font="11px sans-serif"; g.fillText("cao",2,pad); g.fillText("thấp",2,hh-pad+8);
+  const mean=c.pts.reduce((s,p)=>s+p.st,0)/c.pts.length;
+  if(toneKey){
+    const n=40, t=tplCurve(toneKey,n); g.setLineDash([6,5]); g.strokeStyle=col("--muted"); g.lineWidth=3; g.beginPath();
+    for(let i=0;i<n;i++){ const x=pad+(w-2*pad)*i/(n-1), y=Y(t[i]); i?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); g.setLineDash([]);
+  }
+  g.strokeStyle=col("--accent"); g.lineWidth=3; g.lineJoin="round"; g.lineCap="round"; g.beginPath(); let prev=null;
+  for(const p of c.pts){ const x=X(p.t), y=Y(p.st-(toneKey?mean:0)); if(prev!==null && p.t-prev<0.08) g.lineTo(x,y); else g.moveTo(x,y); prev=p.t; }
+  g.stroke();
+}
+async function analyzeBlob(blob, item, res){
+  res.replaceChildren(h("div",null,"Đang phân tích…")); res.hidden=false;
+  let audio;
+  try{ audio=await decode(await blob.arrayBuffer()); }
+  catch(e){ res.replaceChildren(h("div",null,"Không đọc được âm thanh trong tệp này. Hãy thử ghi âm lại.")); return; }
+  const track=pitchTrack(audio), c=track.quiet?null:contour(track);
+  res.replaceChildren();
+  const url=URL.createObjectURL(blob);
+  if(!c){ res.append(h("div",null,"Không nghe thấy giọng nói rõ. Hãy để gần micro hơn và đọc to hơn."), h("audio",{controls:"",src:url})); return; }
+  stats.ev("rec-ok",true);
+  const single=hanOf(item).length===1, key=single?(toneNum(item.py)||null):null;
+  if(key){
+    const r=toneMatch(c), order=Object.keys(r).sort((a,b)=>r[a]-r[b]), top=order[0];
+    const sim=Math.max(0,Math.min(100,Math.round(100-r[key]*16)));
+    if(sim<50) mark(item.zh,false);
+    res.append(h("div",null,"Giống "+TONES[key].name.toLowerCase()+" ",h("span",{class:"score"},sim+" / 100")));
+    if(String(top)===String(key) || r[key]-r[top]<0.35) res.append(h("div",null,"Hướng lên xuống của giọng đã đúng."+(sim<70?" Có thể đọc rõ nét hơn nữa.":"")));
+    else res.append(h("div",null,"Đường giọng của bạn giống "+TONES[top].name.toLowerCase()+" hơn. Cần đọc: "+TONES[key].cmp+"."));
+  }else{
+    res.append(h("div",null,"Nghe giọng chuẩn, rồi nghe bản ghi của mình, so sánh từng chữ lên hay xuống. Bên dưới là đường cao độ của cả câu bạn đọc."));
+  }
+  const mine=h("audio",{src:url,preload:"auto"});
+  res.append(h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{ try{ mine.pause(); }catch(e){} speak(item.zh); }},"Nghe giọng chuẩn"),
+    h("button",{class:"btn pri",onclick:()=>{ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); mine.currentTime=0; const p=mine.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }},"Nghe giọng tôi"),
+    h("button",{class:"btn",onclick:()=>{ try{ mine.pause(); }catch(e){} speak(item.zh,true); }},"Chậm")), mine);
+  const cv=h("canvas"); res.append(cv);
+  res.append(h("div",{class:"legend"}, h("span",null,h("i"),"Giọng của bạn"), key?h("span",null,h("i",{class:"d"}),"Hình chuẩn"):null));
+  if(!key){
+    /* Cả câu thì không chấm tự động, người học tự so rồi tự đánh giá; câu “cần luyện thêm” sẽ vào phần ôn tập trong ngày. */
+    const ask=h("div",{class:"btns"}), say=h("div",{class:"n"});
+    ask.append(h("span",{style:"align-self:center"},"So sánh xong:"),
+      h("button",{class:"btn",onclick:()=>{ stats.ev("self-ok"); ask.hidden=true; say.textContent="Tốt. Đọc giống rồi thì học tiếp."; }},"Đọc giống rồi"),
+      h("button",{class:"btn",onclick:()=>{ stats.ev("self-redo"); mark(item.zh,false); ask.hidden=true; say.textContent="Đã đưa câu này vào phần ôn tập hôm nay. Nghe lại giọng chuẩn rồi ghi âm lần nữa."; }},"Cần luyện thêm"));
+    res.append(ask, say);
+  }
+  res.append(h("div",{class:"n"},"Đường cao độ do máy tự đo; nơi ồn hoặc giọng khàn có thể không chính xác, chỉ để tham khảo."));
+  drawContour(cv,c,key);
+}
+let recState=null, pickTarget=null;
+function askFile(item,res){ pickTarget={item,res}; const f=$("#filePick"); f.value=""; f.click(); }
+$("#filePick").addEventListener("change",e=>{ const f=e.target.files[0]; if(f&&pickTarget) analyzeBlob(f,pickTarget.item,pickTarget.res); });
+function fileFallback(item,res,why){
+  res.replaceChildren(
+    h("div",null,why),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>askFile(item,res)},"Ghi một đoạn rồi tải lên")),
+    h("div",{class:"n"},"Android sẽ mở máy ghi âm. iPhone thì chọn “Chụp ảnh hoặc quay video”, quay một đoạn ngắn; trang chỉ phân tích âm thanh.")
+  ); res.hidden=false;
+}
+let recPending=false;
+async function record(item, btn, res){
+  if(recState){ recState.stop(); return; }
+  if(recPending) return;
+  stats.ev("use-record",true);
+  if(micBlocked || !navigator.mediaDevices || !window.MediaRecorder){ fileFallback(item,res,"Ở đây không dùng micro trực tiếp được, hãy ghi âm rồi tải lên:"); return; }
+  let stream; const label=btn.textContent; recPending=true; btn.textContent="Đang chuẩn bị…";
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ recPending=false; btn.textContent=label; micBlocked=true; renderStatus(); fileFallback(item,res,"Ở đây không dùng micro trực tiếp được (trang đang mở trong ứng dụng khác, hoặc chưa cấp quyền), hãy ghi âm rồi tải lên:"); return; }
+  recPending=false;
+  const mr=new MediaRecorder(stream), chunks=[];
+  mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  const timer=setTimeout(()=>recState&&recState.stop(),8000);
+  recState={stop(){ clearTimeout(timer); try{ mr.stop(); }catch(e){} }};
+  mr.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); recState=null; btn.textContent=label; btn.classList.remove("rec");
+    analyzeBlob(new Blob(chunks,{type:mr.mimeType||"audio/webm"}),item,res); };
+  btn.textContent="Đang ghi, đọc xong bấm vào đây"; btn.classList.add("rec"); mr.start();
+}
+
+/* ============ Giao diện ============ */
+const app=$("#app");
+const BRAND="Tiếng Trung đi làm";
+function renderStatus(){
+  if(!statusEl) return;
+  const t=ttsState(), sr=useSR();
+  statusEl.replaceChildren(
+    h("span",{class:"pill "+(t==="ok"?"ok":t==="no"?"no":"")}, t==="ok"?"Máy đọc: dùng được":t==="no"?"Máy đọc: thiếu giọng tiếng Trung":"Máy đọc: bấm “Nghe” để thử"),
+    IOS?null:h("span",{class:"pill "+(sr?"ok":"no")}, sr?"Máy chấm phát âm: dùng được":"Máy chấm phát âm: ở đây không dùng được"),
+    h("span",{class:"pill ok"}, (IOS?"Ghi âm so sánh: ":"Đường thanh điệu: ")+(micBlocked?"ghi rồi tải lên":"dùng được"))
+  );
+  const tip=$("#ttsTip"); if(tip) tip.hidden = t!=="no";
+}
+/* Nút luyện cho một câu: nghe, nghe chậm, máy chấm, ghi âm. Dùng chung cho bài học và câu tự giới thiệu. */
+function itemCard(it, big){
+  const res=h("div",{class:"res",hidden:""});
+  const b1=h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe");
+  const b2=h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm");
+  const b3=(SR&&!IOS)?h("button",{class:"btn",onclick:e=>recognize(it,e.currentTarget,res)},"Đọc theo, máy chấm"):null;
+  const b4=h("button",{class:"btn",onclick:e=>record(it,e.currentTarget,res)},IOS?"Ghi âm so sánh":"Ghi âm xem thanh điệu");
+  return h("div",{class:"item"}, h("div",{class:"w"},han(it)), h("div",{class:"m"},it.vi),
+    it.hv?h("div",{class:"hv"},h("i",null,"Âm Hán Việt: "),it.hv):null,
+    it.note?h("div",{class:"n"},it.note):null, h("div",{class:"btns"},b1,b2,b3,b4), res);
+}
+function home(){
+  for(const l of LESSONS) if((store.get().done||{})[l.id]) seed(l);
+  const st=store.get(), done=st.done||{}, cnt=LESSONS.filter(l=>done[l.id]).length;
+  app.replaceChildren();
+  app.append(h("div",{class:"top"}, h("h1",null,BRAND), h("small",null,"Đã xong "+cnt+" / "+LESSONS.length+" bài")));
+  app.append(h("p",{class:"note"},"Tiếng Trung giao tiếp cho người Việt đi làm. Câu nào cũng nghe được giọng chuẩn, đọc theo, và để máy chấm phát âm của bạn."));
+  const w=who(), track=w?TRACKS[w].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean):[];
+  if(w){
+    const n=track.filter(l=>done[l.id]).length, next=track.find(l=>!done[l.id]);
+    app.append(h("div",{class:"review on"},
+      h("div",{class:"t"}, h("b",null,"Lộ trình: "+TRACKS[w].name+" ",h("span",{class:"score"},n+" / "+track.length+" bài")),
+        h("span",null, next?"Bài tiếp theo: "+next.title+". "+next.sub:"Bạn đã học xong lộ trình này. Có thể đổi lộ trình khác, hoặc chọn bài bên dưới.")),
+      next?h("button",{class:"btn pri",onclick:()=>lesson(next)},n?"Học tiếp":"Bắt đầu học"):null,
+      h("button",{class:"btn",onclick:welcome},"Đổi lộ trình")));
+  }else{
+    app.append(h("div",{class:"review"},
+      h("div",{class:"t"}, h("b",null,"Chưa biết bắt đầu từ bài nào?"), h("span",null,"Cho biết bạn học tiếng Trung để làm gì, trang sẽ xếp sẵn thứ tự bài cho bạn.")),
+      h("button",{class:"btn pri",onclick:welcome},"Chọn lộ trình")));
+  }
+  const nm=(st.cfg||{}).name;
+  app.append(h("div",{class:"review"},
+    h("div",{class:"t"}, h("b",null,"Tên tiếng Trung của bạn"), h("span",null,nm?"Xem lại tên và câu tự giới thiệu của bạn, luyện đọc trước khi phỏng vấn.":"Nhập họ tên, xem tên mình viết bằng chữ Hán, nghe cách sếp Trung Quốc sẽ gọi bạn, và có ngay câu tự giới thiệu để đi phỏng vấn.")),
+    h("button",{class:"btn pri",onclick:nameTool},nm?"Mở lại":"Xem tên tôi")));
+  statusEl=h("div",{class:"status"}); app.append(statusEl);
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Độ khó khi máy chấm"}, h("span",null,"Máy chấm"),
+    Object.keys(LEVELS).map(k=>h("button",{class:"btn"+(k===level()?" pri":""),"aria-pressed":String(k===level()),onclick:()=>{ setCfg("level",k); home(); }},LEVELS[k].name)));
+  app.append(IOS?null:seg, pyToggle(), scriptToggle());
+  app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"Máy chưa có giọng đọc tiếng Trung. "),"Android: Cài đặt → Chuyển văn bản thành giọng nói → cài dữ liệu giọng nói Tiếng Trung. iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung. Máy tính: mở trang bằng Edge."));
+  const due=dueList(), total=Object.keys(st.rev||{}).length;
+  app.append(h("div",{class:"review"+(due.length?" on":"")},
+    h("div",{class:"t"}, h("b",null,due.length?"Ôn tập hôm nay: ":"Ôn tập hôm nay", due.length?h("span",{class:"score"},due.length+" câu đến hạn"):null),
+      h("span",null, due.length?"Ôn trước rồi hãy học bài mới. Mỗi lượt tối đa 20 câu.":total?"Hiện chưa có câu nào đến hạn. Đã xếp "+total+" câu quay lại trong những ngày tới.":"Qua bài kiểm tra cuối bài, các câu đã học sẽ quay lại sau 1, 3, 7, 14, 30 ngày; câu trả lời sai và câu đọc chưa chuẩn sẽ hiện ngay trong ngày.")),
+    due.length?h("button",{class:"btn pri",onclick:review},"Bắt đầu ôn"):null));
+  app.append(h("div",{class:"review"},
+    h("div",{class:"t"}, h("b",null,"Luyện nhớ"), h("span",null,"Mỗi lượt 8 câu: nghe rồi chọn nghĩa, sau đó nhìn tiếng Việt chọn chữ Hán hoặc xếp chữ thành câu. Câu sai sẽ hiện lại đến khi đúng hết.")),
+    h("button",{class:"btn pri",onclick:drill},"Luyện ngay")));
+  let stage=null, box=null;
+  LESSONS.forEach((l,i)=>{
+    if(l.stage!==stage){ stage=l.stage; box=h("div",{class:"stage"},h("h3",null,stage)); app.append(box); }
+    box.append(h("button",{class:"lesson"+(done[l.id]?" done":""),onclick:()=>lesson(l)},
+      h("span",{class:"num"},done[l.id]?"✓":String(i+1)),
+      h("span",{class:"t"},h("b",null,l.title,track.includes(l)?h("span",{class:"tag"},"Lộ trình"):null,RAW_DIALOGS[l.id]?h("span",{class:"tag"},"Hội thoại"):null),h("span",null,l.sub+" · "+l.items.length+" câu")),
+      h("span",{class:"go","aria-hidden":"true"},"›")));
+  });
+  app.append(h("div",{class:"review"},
+    h("div",{class:"t"}, h("b",null,"Học trên máy khác"), h("span",null,"Điện thoại và máy tính mở cùng một địa chỉ là dùng được, nhưng tiến độ lưu riêng từng máy. Dùng mã tiến độ để chuyển sang máy khác.")),
+    h("button",{class:"btn",onclick:transfer},"Chuyển tiến độ")));
+  app.append(feedbackCard());
+  if(stats.on()) app.append(h("p",{class:"fine"},"Trang chỉ đếm ẩn danh số lần sử dụng (ví dụ bài nào được mở bao nhiêu lần), không thu thập thông tin cá nhân."));
+  renderStatus(); window.scrollTo(0,0);
+}
+/* ============ Lần đầu mở: đây là gì, chọn lộ trình ============ */
+function welcome(){
+  const cfg=store.get().cfg||{}, zh=(z,p)=>han({zh:z,py:p});
+  const pick=k=>{ setCfg("who",k); stats.ev("who-"+k); if(k==="all"||cfg.who) home(); else trial(k); };
+  statusEl=null; app.replaceChildren();
+  if(cfg.who) app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
+  app.append(h("div",{class:"top"}, h("h1",null,BRAND)));
+  app.append(h("div",{class:"q"}, h("h2",null,"Tiếng Trung để đi làm, làm riêng cho người Việt"),
+    h("ul",{class:"pts"},
+      h("li",null,h("b",null,"Học đúng câu sếp và khách Trung Quốc hay nói"),h("span",null,"Phỏng vấn, công xưởng, văn phòng, bán hàng. Mỗi bài là một tình huống thật, có hội thoại để bạn đóng vai trả lời.")),
+      IOS?h("li",null,h("b",null,"Ghi âm giọng bạn, so với giọng chuẩn"),h("span",null,"Chữ đơn được chấm điểm thanh điệu và vẽ đường lên xuống của giọng; cả câu thì nghe đi nghe lại để so."))
+         :h("li",null,h("b",null,"Máy nghe bạn đọc, chỉ ra chữ nào sai"),h("span",null,"Chính xác đến từng chữ: sai thanh điệu, thiếu bật hơi hay chưa cong lưỡi. Sửa đúng những lỗi người Việt hay mắc.")),
+      h("li",null,h("b",null,"Bạn đã biết sẵn rất nhiều từ"),h("span",null,zh("注意","zhù yì")," là chú ý, ",zh("安全","ān quán")," là an toàn. Từ nào cũng kèm âm Hán Việt để bạn nhớ nhanh."))),
+    h("p",{class:"fine"},"Miễn phí, không cần tải ứng dụng, không cần đăng ký. Tiến độ học lưu ngay trên điện thoại này.")));
+  app.append(h("div",{class:"q"}, h("h2",null,"Bạn học tiếng Trung để làm gì?"),
+    muted("Trang sẽ xếp sẵn thứ tự bài theo mục đích của bạn. Sau này đổi lúc nào cũng được."),
+    h("div",{class:"opts"}, Object.keys(TRACKS).map(k=>h("button",{class:"opt who"+(cfg.who===k?" right":""),onclick:()=>pick(k)},
+      h("b",null,TRACKS[k].name), h("span",null,TRACKS[k].sub+" · "+TRACKS[k].ids.length+" bài")))),
+    h("button",{class:"back",onclick:()=>pick("all")},"Chưa rõ, xem tất cả bài học ›")));
+  window.scrollTo(0,0);
+}
+function toneFig(k){
+  const T=TONES[k], n=24; let d="";
+  for(let i=0;i<n;i++){ const t=i/(n-1), x=8+84*t, y=26-(T.f(t)+T.base)*3.6; d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1); }
+  const fig=h("figure");
+  fig.innerHTML='<svg viewBox="0 0 100 52" aria-hidden="true"><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  fig.append(h("figcaption",null,h("b",null,T.ex),T.name)); fig.title=T.cmp; return fig;
+}
+function lesson(l){
+  stats.ev("open-"+l.id);
+  app.replaceChildren();
+  app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
+  app.append(h("div",null,h("h2",null,l.title),muted(l.sub)));
+  app.append(h("div",{class:"intro",html:l.intro}));
+  const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
+  const D=dialogOf(l);
+  if(D){
+    const bubs=D.lines.map(ln=>bubble(D,ln));
+    app.append(h("div",{class:"q"},
+      h("div",null,h("h2",null,"Hội thoại tình huống"),muted(D.scene+". Nghe một lượt, rồi bấm “Đóng vai”: máy làm "+D.a.toLowerCase()+", đến lượt bạn thì nói thành tiếng để máy "+(useSR()?"chấm.":"ghi lại cho bạn so sánh."))),
+      h("div",{class:"dlg"},bubs),
+      h("div",{class:"btns"},
+        h("button",{class:"btn",onclick:()=>{ stats.ev("dlg-listen",true); speakSeq(D.lines,i=>bubs.forEach((b,k)=>b.classList.toggle("on",k===i))); }},"Nghe cả đoạn"),
+        h("button",{class:"btn pri",onclick:()=>rehearse(l)},"Đóng vai"))));
+  }
+  const list=h("div",{class:"items"}); app.append(list);
+  for(const it of l.items) list.append(itemCard(it));
+  app.append(h("button",{class:"btn pri wide",onclick:()=>quiz(l)},"Học xong, làm bài kiểm tra"));
+  window.scrollTo(0,0);
+}
+/* ============ Hội thoại: xem và đóng vai ============ */
+function dialogOf(l){ const d=RAW_DIALOGS[l.id]; return d?{scene:d.scene,a:d.a,lines:d.lines.map(([who,zh,py,vi])=>({who,zh,py,vi}))}:null; }
+function bubble(D,ln){
+  return h("div",{class:"bub"+(ln.who==="me"?" me":"")}, h("small",null,ln.who==="me"?"Bạn":D.a), h("span",{class:"v"},han(ln)), h("span",{class:"z"},ln.vi));
+}
+function rehearse(l){
+  const D=dialogOf(l), n=D.lines.length; let i=0;
+  stats.ev("dlg-"+l.id);
+  function step(){
+    try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+    app.replaceChildren();
+    app.append(h("button",{class:"back",onclick:()=>lesson(l)},"‹ Quay lại bài học"));
+    app.append(h("div",null,h("h2",null,"Đóng vai: "+D.scene),muted("Máy làm "+D.a.toLowerCase()+".")));
+    app.append(h("div",{class:"bar"},h("i",{style:"width:"+(100*i/n)+"%"})));
+    if(i) app.append(h("div",{class:"dlg"},D.lines.slice(0,i).map(ln=>bubble(D,ln))));
+    let card;
+    if(i>=n){
+      stats.ev("dlg-done-"+l.id);
+      card=h("div",{class:"q"}, h("h2",null,"Bạn đã nói xong cả đoạn"),
+        h("p",null,"Mọi câu vừa rồi đều do chính bạn nói ra. Muốn trôi chảy hơn thì làm lại lần nữa, hoặc quay về luyện từng câu của bài."),
+        h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>lesson(l)},"Về bài học"), h("button",{class:"btn",onclick:()=>rehearse(l)},"Làm lại")), rateRow("dlg-"+l.id));
+    }else{
+      const ln=D.lines[i], last=i===n-1, next=h("button",{class:"btn pri",onclick:()=>{ i++; step(); }}, last?"Xong":(D.lines[i+1].who==="me"?"Đến lượt tôi":"Câu tiếp"));
+      if(ln.who==="a"){
+        card=h("div",{class:"q"}, muted(D.a+" nói:"),
+          h("div",{class:"w sm"},han(ln)), h("div",null,ln.vi),
+          h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(ln.zh)},"Nghe lại"), h("button",{class:"btn",onclick:()=>speak(ln.zh,true)},"Chậm")), next);
+        speak(ln.zh);
+      }else{
+        const res=h("div",{class:"res",hidden:""}), canSR=useSR();
+        card=h("div",{class:"q"}, muted("Đến lượt bạn nói: "+ln.vi),
+          h("div",{class:"w sm"},han(ln)),
+          h("div",{class:"btns"},
+            h("button",{class:"btn pri",onclick:e=>canSR?recognize(ln,e.currentTarget,res):record(ln,e.currentTarget,res)},canSR?"Tôi nói, máy nghe":"Tôi nói, ghi âm để so"),
+            h("button",{class:"btn",onclick:()=>speak(ln.zh)},"Nghe mẫu"), h("button",{class:"btn",onclick:()=>speak(ln.zh,true)},"Chậm")),
+          res, next);
+      }
+    }
+    app.append(card);
+    if(i) card.scrollIntoView({block:"center"}); else window.scrollTo(0,0);
+  }
+  step();
+}
+/* ============ Chọn lộ trình xong: thử ngay một câu, để phút đầu tiên đã thấy máy chấm phát âm ============ */
+function trial(k){
+  const first=TRACKS[k].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean)[0], canSR=useSR();
+  const it=canSR ? {zh:"谢谢",py:"xiè xie",vi:"Cảm ơn",note:"Âm Hán Việt là “tạ tạ”. Chữ đầu thanh 4: rơi mạnh từ cao xuống."}
+                 : {zh:"是",py:"shì",vi:"là; vâng",note:"Thanh 4: bắt đầu thật cao rồi rơi nhanh xuống. Người Việt hay đọc thành ngang."};
+  stats.ev("trial");
+  const res=h("div",{class:"res",hidden:""});
+  statusEl=null; app.replaceChildren();
+  app.append(h("div",{class:"top"}, h("h1",null,BRAND)));
+  app.append(h("div",{class:"q"}, h("div",null,h("h2",null,"Thử ngay một câu, mất nửa phút"),muted("Nghe một lần, rồi đọc thành tiếng, xem máy nhận xét phát âm của bạn thế nào.")),
+    h("div",{class:"w"},han(it)), h("div",null,it.vi), muted(it.note),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe"), h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm"),
+      h("button",{class:"btn pri",onclick:e=>{ stats.ev("trial-try",true); canSR?recognize(it,e.currentTarget,res):record(it,e.currentTarget,res); }},canSR?"Tôi đọc, máy nghe":"Tôi đọc, ghi âm xem thanh điệu")),
+    res));
+  app.append(h("button",{class:"btn pri wide",onclick:()=>lesson(first)},"Vào bài đầu tiên: "+first.title),
+    h("button",{class:"back",onclick:home},"Xem danh sách bài trước ›"));
+  window.scrollTo(0,0);
+}
+/* ============ Tên tiếng Trung và câu tự giới thiệu ============ */
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function toZhName(full){
+  const toks=full.trim().normalize("NFC").split(/\s+/).filter(Boolean), zh=[], py=[], miss=[], used=[];
+  toks.forEach((t,i)=>{
+    const k=t.toLowerCase(), hit=(i===0?(HO[k]||TEN[k]):(TEN[k]||HO[k]));
+    if(hit){ const [c,p]=hit.split(" "); zh.push(c); py.push(p); used.push(t); } else miss.push(t);
+  });
+  return {zh:zh.join(""), py:py.join(" "), miss, used:used.join(" ")};
+}
+function nameTool(){
+  stats.ev("name-open",true);
+  const saved=(store.get().cfg||{}).name||{};
+  statusEl=null; app.replaceChildren();
+  app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
+  app.append(h("div",null,h("h2",null,"Tên tiếng Trung của bạn"),muted("Tên người Việt đa số là từ Hán Việt nên đổi được sang chữ Hán. Người Trung Quốc sẽ đọc tên bạn theo chữ này.")));
+  const inName=h("input",{type:"text",autocomplete:"name",placeholder:"Ví dụ: Nguyễn Văn Minh",value:saved.full||""});
+  const inAge=h("input",{type:"number",inputmode:"numeric",min:"15",max:"70",placeholder:"Ví dụ: 25",value:saved.age||""});
+  const inCity=h("select",null, h("option",{value:""},"Không nói"), CITY.map(c=>h("option",{value:c[0],selected:saved.city===c[0]?"":null},c[0])));
+  const out=h("div",{class:"items"});
+  const form=h("div",{class:"q"},
+    h("label",{class:"field"},"Họ và tên (viết có dấu)",inName),
+    h("label",{class:"field"},"Tuổi (không bắt buộc)",inAge),
+    h("label",{class:"field"},"Nơi đang sống (không bắt buộc)",inCity),
+    h("button",{class:"btn pri wide",onclick:()=>show(true)},"Xem tên tiếng Trung"),
+    h("p",{class:"fine"},"Tên bạn nhập chỉ lưu trên máy này, không gửi đi đâu."));
+  app.append(form, out);
+  function show(fromClick){
+    const full=inName.value.trim(); out.replaceChildren(); if(!full) return;
+    const r=toZhName(full), age=parseInt(inAge.value,10), city=CITY.find(c=>c[0]===inCity.value);
+    if(!r.zh){ out.append(h("div",{class:"q"},h("p",null,"Chưa tìm được chữ Hán cho tên này. Hãy kiểm tra đã viết đủ dấu chưa (ví dụ “Nguyễn”, không phải “Nguyen”)."))); return; }
+    setCfg("name",{full,age:inAge.value,city:inCity.value}); if(fromClick) stats.ev("name");
+    const nm={zh:r.zh,py:r.py,vi:r.used};
+    const lines=[{zh:"您好，我叫"+r.zh, py:"nín hǎo wǒ jiào "+r.py, vi:"Chào ông/bà, tôi tên là "+r.used},
+                 {zh:"我是越南人", py:"wǒ shì yuè nán rén", vi:"Tôi là người Việt Nam"}];
+    if(age>=10 && age<=99){ const z=numZh(age); lines.push({zh:"我今年"+z+"岁", py:"wǒ jīn nián "+[...z].map(c=>NUMPY[c]).join(" ")+" suì", vi:"Năm nay tôi "+age+" tuổi"}); }
+    if(city) lines.push({zh:"我住在"+city[1], py:"wǒ zhù zài "+city[2], vi:"Tôi sống ở "+city[0]});
+    lines.push({zh:"认识您很高兴", py:"rèn shi nín hěn gāo xìng", vi:"Rất vui được biết ông/bà"});
+    const msg=h("span",{class:"fine"}), url=location.origin+location.pathname+"#ten";
+    const shareText="Tên tiếng Trung của mình là "+(TRAD?toT(r.zh):r.zh)+" ("+r.py.split(" ").map(cap).join(" ")+"). Xem tên tiếng Trung của bạn và nghe cách đọc: "+url;
+    const copy=()=>{ const fail=()=>{ msg.textContent="Không tự sao chép được. Hãy chụp màn hình để chia sẻ."; };
+      try{ navigator.clipboard.writeText(shareText).then(()=>{ msg.textContent="Đã sao chép. Dán vào Zalo, Facebook để khoe với bạn bè."; },fail); }catch(e){ fail(); } };
+    out.append(h("div",{class:"q"},
+      h("div",{class:"namecard"}, han(nm), h("div",{class:"hv"},h("i",null,"Tên tiếng Việt: "),r.used)),
+      r.miss.length?h("p",{class:"note"},h("b",null,"Chưa có chữ cho: "+r.miss.join(", ")+". "),"Tiếng này có thể không phải từ Hán Việt, hoặc bảng của trang chưa có. Tên ở trên tạm bỏ qua tiếng đó."):null,
+      h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(r.zh)},"Nghe sếp gọi tên bạn"), h("button",{class:"btn",onclick:()=>speak(r.zh,true)},"Chậm"),
+        h("button",{class:"btn",onclick:()=>{ stats.ev("name-share",true);
+          if(navigator.share){ navigator.share({text:shareText}).catch(()=>{}); } else copy(); }},"Chia sẻ")), msg,
+      h("p",{class:"fine"},"Một âm Hán Việt có thể ứng với nhiều chữ Hán. Trang chọn chữ thường dùng nhất cho tên người; nếu gia đình bạn có chữ riêng thì dùng chữ đó.")));
+    out.append(h("div",{class:"q"}, h("div",null,h("h2",null,"Câu tự giới thiệu của bạn"),muted("Dùng khi phỏng vấn hoặc lần đầu gặp sếp. Luyện từng câu bên dưới cho đến khi đọc trôi chảy.")),
+      h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{ stats.ev("name-listen",true); speakSeq(lines.map(l=>Object.assign({who:"me"},l)),()=>{}); }},"Nghe cả đoạn"))));
+    for(const ln of lines) out.append(itemCard(ln));
+    if(fromClick) out.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  if(saved.full) show(false);
+  window.scrollTo(0,0);
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+/* ============ Lịch ôn tập (lặp lại ngắt quãng) ============ */
+const DAY=864e5, IV=[0,1,3,7,14,30];
+const ALL={}; for(const l of LESSONS) for(const it of l.items) if(!ALL[it.zh]) ALL[it.zh]=it;
+function mark(zh, ok){
+  if(!ALL[zh]) return;
+  const st=store.get(), r=st.rev=st.rev||{}, e=r[zh];
+  if(ok){ if(!e) return; e.lvl=(e.lvl||0)+1; if(e.lvl>=IV.length) delete r[zh]; else e.due=Date.now()+IV[e.lvl]*DAY; }
+  else r[zh]={lvl:0,due:Date.now()};
+  store.set(st);
+}
+function seed(l){
+  const st=store.get(), r=st.rev=st.rev||{}, sd=st.sd=st.sd||{};
+  if(sd[l.id]) return; sd[l.id]=1;
+  for(const it of l.items) if(!r[it.zh]) r[it.zh]={lvl:1,due:Date.now()+DAY};
+  store.set(st);
+}
+function dueList(){
+  const r=store.get().rev||{}, now=Date.now();
+  return Object.keys(r).filter(k=>ALL[k]&&r[k].due<=now).sort((a,b)=>r[a].lvl-r[b].lvl||r[a].due-r[b].due);
+}
+function practiceBtns(q,res){
+  return h("div",{class:"btns",hidden:""},
+    (SR&&!IOS)?h("button",{class:"btn",onclick:e=>recognize(q,e.currentTarget,res)},"Đọc theo, máy chấm"):null,
+    h("button",{class:"btn",onclick:e=>record(q,e.currentTarget,res)},IOS?"Ghi âm so sánh":"Ghi âm xem thanh điệu"));
+}
+function runQuiz(cfg){
+  const qs=cfg.qs; let i=0, right=0;
+  function show(){
+    app.replaceChildren();
+    app.append(h("button",{class:"back",onclick:cfg.back},cfg.backLabel));
+    if(i>=qs.length){ app.append(cfg.end(right,qs.length)); window.scrollTo(0,0); return; }
+    const q=qs[i], others=shuffle(cfg.pool.filter(x=>x.vi!==q.vi && x.zh!==q.zh)).filter((x,k,a)=>a.findIndex(y=>y.vi===x.vi)===k).slice(0,3);
+    const opts=shuffle([q,...others]); let answered=false;
+    const res=h("div",{class:"res",hidden:""}), practice=practiceBtns(q,res);
+    const next=h("button",{class:"btn pri",hidden:"",onclick:()=>{ i++; show(); }}, i===qs.length-1?"Xem kết quả":"Câu tiếp");
+    const box=h("div",{class:"opts"}, opts.map(o=>h("button",{class:"opt",onclick:e=>{
+      if(answered) return; answered=true;
+      if(o===q){ right++; e.currentTarget.classList.add("right"); }
+      else{ e.currentTarget.classList.add("wrong"); [...box.children][opts.indexOf(q)].classList.add("right"); }
+      mark(q.zh, o===q);
+      practice.hidden=false; next.hidden=false;
+    }},o.vi)));
+    app.append(h("div",{class:"bar"},h("i",{style:"width:"+(100*i/qs.length)+"%"})));
+    app.append(h("div",{class:"q"}, muted("Câu "+(i+1)+" / "+qs.length+" · Câu này nghĩa là gì?"),
+      h("div",{class:"w"},han(q)), h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(q.zh)},"Nghe"),h("button",{class:"btn",onclick:()=>speak(q.zh,true)},"Chậm")), box, practice, res, next));
+    window.scrollTo(0,0);
+  }
+  show();
+}
+function quiz(l){
+  runQuiz({qs:shuffle(l.items).slice(0,Math.min(6,l.items.length)), pool:l.items, back:()=>lesson(l), backLabel:"‹ Quay lại bài học",
+    end(right,total){
+      const pass=right/total>=0.8;
+      if(pass){ const st=store.get(); st.done=st.done||{}; if(!st.done[l.id]) stats.ev("done-"+l.id); st.done[l.id]=true; store.set(st); seed(l); }
+      return h("div",{class:"q"}, h("h2",null,pass?"Đạt":"Luyện thêm chút nữa"), h("p",null,"Đúng "+right+" / "+total+". "+(pass?"Bài này đã được đánh dấu hoàn thành; các câu trong bài sẽ vào phần ôn tập từ ngày mai.":"Đúng từ 80% mới tính là đạt. Câu trả lời sai đã được đưa vào phần ôn tập.")),
+        h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:home},"Về danh sách bài"), h("button",{class:"btn",onclick:()=>quiz(l)},"Kiểm tra lại")), pass?rateRow(l.id):null);
+    }});
+}
+function review(){
+  const due=dueList(); if(!due.length){ home(); return; }
+  stats.ev("review",true);
+  runQuiz({qs:shuffle(due.slice(0,20)).map(k=>ALL[k]), pool:Object.values(ALL), back:home, backLabel:"‹ Tất cả bài học",
+    end(right,total){
+      const left=dueList().length;
+      return h("div",{class:"q"}, h("h2",null,"Xong lượt ôn này"), h("p",null,"Đúng "+right+" / "+total+". Câu đúng sẽ lâu hơn mới hiện lại, câu sai ở lại hôm nay. "+(left?"Còn "+left+" câu đến hạn.":"Hôm nay đã ôn hết.")),
+        h("div",{class:"btns"}, left?h("button",{class:"btn pri",onclick:review},"Ôn lượt nữa"):null, h("button",{class:"btn",onclick:home},"Về danh sách bài")));
+    }});
+}
+/* ============ Luyện nhớ: nghe chọn nghĩa + nhớ lại + xếp chữ, sai thì làm lại đến khi đúng hết ============ */
+function drillWords(){
+  const st=store.get(), r=st.rev||{};
+  const ks=shuffle(Object.keys(r).filter(k=>ALL[k])).sort((a,b)=>r[a].lvl-r[b].lvl);
+  const its=ks.slice(0,8).map(k=>ALL[k]);
+  if(its.length<8){
+    const done=st.done||{}, w=who(), order=w?TRACKS[w].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean):LESSONS;
+    const l=order.find(x=>!done[x.id])||LESSONS.find(x=>!done[x.id])||LESSONS[0];
+    for(const it of shuffle(l.items)){ if(its.length>=8) break; if(!its.includes(it)) its.push(it); }
+  }
+  return its;
+}
+function drill(){
+  stats.ev("drill",true);
+  const its=drillWords(), multi=it=>hanOf(it).length>1, pool=Object.values(ALL);
+  const queue=[...shuffle(its).map(it=>({it,type:"listen"})), ...shuffle(its).map(it=>({it,type:multi(it)?"build":"pick"}))];
+  const total=queue.length; let first=0, cleared=0, retries=0;
+  function distract(q,key){
+    return shuffle(pool.filter(x=>x.zh!==q.it.zh && x.vi!==q.it.vi && multi(x)===multi(q.it)))
+      .filter((x,k,a)=>a.findIndex(y=>y[key]===x[key])===k).slice(0,3);
+  }
+  function step(){
+    app.replaceChildren();
+    app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
+    if(!queue.length){
+      app.append(h("div",{class:"q"}, h("h2",null,"Xong lượt luyện này"),
+        h("p",null,"Tất cả "+its.length+" câu, mỗi câu luyện hai kiểu. Đúng ngay lần đầu "+first+" / "+total+" câu"+(retries?", làm lại "+retries+" lần sau khi sai, cuối cùng đúng hết.":".")),
+        h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:drill},"Luyện lượt nữa"), h("button",{class:"btn",onclick:home},"Về danh sách bài"))));
+      window.scrollTo(0,0); return;
+    }
+    const q=queue.shift(), it=q.it;
+    const reveal=h("div",{class:"res",hidden:""}), nextBtn=h("button",{class:"btn pri",hidden:"",onclick:step},"Tiếp tục");
+    function finish(ok){
+      if(!q.retry && ok) first++;
+      if(ok) cleared++; else { retries++; mark(it.zh,false); queue.splice(Math.min(queue.length,3),0,{it,type:q.type,retry:true}); }
+      reveal.replaceChildren(h("div",{class:ok?"okmsg":"badmsg"},ok?"Đúng rồi":"Sai rồi, lát nữa câu này sẽ hiện lại"),
+        h("div",{class:"w sm"},han(it)), h("div",null,it.vi), it.hv?h("div",{class:"hv"},h("i",null,"Âm Hán Việt: "),it.hv):null, it.note?h("div",{class:"n"},it.note):null,
+        h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>speak(it.zh)},"Nghe"),h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm")));
+      reveal.hidden=false; nextBtn.hidden=false;
+      if(q.type!=="listen") speak(it.zh);
+    }
+    const card=h("div",{class:"q"});
+    const head=t=>muted("Đã xong "+cleared+" / "+total+" · "+t+(q.retry?" · làm lại":""));
+    function choices(list,asZh){
+      let answered=false;
+      const box=h("div",{class:"opts"}, list.map(o=>h("button",{class:"opt"+(asZh?" zh":""),onclick:e=>{
+        if(answered) return; answered=true;
+        if(o===it) e.currentTarget.classList.add("right");
+        else{ e.currentTarget.classList.add("wrong"); [...box.children][list.indexOf(it)].classList.add("right"); }
+        finish(o===it);
+      }},asZh?han(o):o.vi)));
+      return box;
+    }
+    if(q.type==="listen"){
+      card.append(head("Nghe rồi chọn nghĩa"), h("div",{class:"btns"},h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Nghe lại"),h("button",{class:"btn",onclick:()=>speak(it.zh,true)},"Chậm")),
+        choices(shuffle([it,...distract(q,"vi")]),false));
+      speak(it.zh);
+    }else if(q.type==="pick"){
+      card.append(head("Chọn chữ Hán đúng"), h("div",{class:"w vi"},it.vi), choices(shuffle([it,...distract(q,"zh")]),true));
+    }else{
+      const T=hanOf(it), S=sylOf(it), target=T.map((c,k)=>({c,s:S[k]}));
+      const extra=shuffle(pool.flatMap(x=>{ const c=hanOf(x), s=sylOf(x); return c.map((ch,k)=>({c:ch,s:s[k]})); }).filter(o=>!T.includes(o.c))).filter((o,k,a)=>a.findIndex(y=>y.c===o.c)===k).slice(0,2);
+      const ans=h("div",{class:"tiles slot"}), bank=h("div",{class:"tiles"}); let locked=false;
+      const check=h("button",{class:"btn pri",onclick:()=>{
+        if(locked) return; locked=true; check.hidden=true;
+        const got=[...ans.children].map(c=>c.dataset.c);
+        finish(got.length===T.length && got.every((s,k)=>s===T[k]));
+      }},"Kiểm tra");
+      for(const o of shuffle([...target,...extra])){
+        const b=h("button",{class:"tile","data-c":o.c,onclick:()=>{ if(locked) return; (b.parentNode===bank?ans:bank).append(b); }},han({zh:o.c,py:o.s}));
+        bank.append(b);
+      }
+      card.append(head("Bấm các chữ theo đúng thứ tự"), h("div",{class:"w vi"},it.vi), ans, bank, check);
+    }
+    card.append(reveal,nextBtn);
+    app.append(h("div",{class:"bar"},h("i",{style:"width:"+(100*cleared/total)+"%"})), card);
+    window.scrollTo(0,0);
+  }
+  step();
+}
+/* ============ Chuyển tiến độ sang máy khác ============ */
+function transfer(){
+  app.replaceChildren();
+  app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"), h("h2",null,"Chuyển tiến độ sang máy khác"));
+  let code=""; try{ const v=store.get(), c=Object.assign({},v); if(c.cfg){ c.cfg=Object.assign({},c.cfg); delete c.cfg.name; } code=btoa(unescape(encodeURIComponent(JSON.stringify(c)))); }catch(e){}
+  const out=h("textarea",{class:"code",readonly:"",rows:"5","aria-label":"Mã tiến độ"}); out.value=code;
+  const msg1=h("div",{class:"n"});
+  app.append(h("div",{class:"q"}, h("b",null,"Bước 1: sao chép mã tiến độ trên máy này"),
+    h("p",{class:"n"},"Chuỗi ký tự này chứa các bài đã xong và lịch ôn tập. Gửi cho chính mình qua Zalo, ghi chú hoặc email."), out,
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{
+      out.focus(); out.select(); const fail=()=>{ msg1.textContent="Không tự sao chép được, hãy nhấn giữ vào đoạn mã ở trên để sao chép."; };
+      try{ navigator.clipboard.writeText(code).then(()=>{ msg1.textContent="Đã sao chép."; },fail); }catch(e){ fail(); }
+    }},"Sao chép mã")), msg1));
+  const inp=h("textarea",{class:"code",rows:"5",placeholder:"Dán mã tiến độ vào đây","aria-label":"Dán mã tiến độ"});
+  const msg2=h("div",{class:"n"});
+  app.append(h("div",{class:"q"}, h("b",null,"Bước 2: mở trang này trên máy kia, dán mã và nhập"),
+    h("p",{class:"n"},"Nhập mã sẽ thay thế tiến độ đang có trên máy đó."), inp,
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{
+      try{
+        const v=JSON.parse(decodeURIComponent(escape(atob(inp.value.trim().replace(/\s+/g,"")))));
+        if(!v || typeof v!=="object" || Array.isArray(v)) throw 0;
+        const clean={done:{},rev:{},sd:{}};
+        for(const l of LESSONS){ if(v.done&&v.done[l.id]) clean.done[l.id]=true; if(v.sd&&v.sd[l.id]) clean.sd[l.id]=1; }
+        for(const k in (v.rev||{})) if(ALL[k]){ const e=v.rev[k]; clean.rev[k]={lvl:Math.max(0,Math.min(5,e.lvl|0)),due:Number(e.due)||Date.now()}; }
+        const keep=store.get().cfg||{}; clean.cfg={};
+        if(v.cfg&&LEVELS[v.cfg.level]) clean.cfg.level=v.cfg.level;
+        if(v.cfg&&(TRACKS[v.cfg.who]||v.cfg.who==="all")) clean.cfg.who=v.cfg.who; else if(keep.who) clean.cfg.who=keep.who;
+        for(const k of ["script","py","name"]) if(keep[k]) clean.cfg[k]=keep[k];
+        store.set(clean); msg2.textContent="Nhập thành công: đã xong "+Object.keys(clean.done).length+" bài, đang ôn "+Object.keys(clean.rev).length+" câu.";
+      }catch(e){ msg2.textContent="Mã này thiếu hoặc không đúng. Hãy sao chép lại cả đoạn rồi thử lần nữa."; }
+    }},"Nhập tiến độ")), msg2));
+  window.scrollTo(0,0);
+}
+/* Mở trong Zalo, Facebook, TikTok… thì thường không có tiếng đọc và không ghi âm được: nhắc mở bằng trình duyệt. */
+function inAppNotice(){
+  const ua=navigator.userAgent, zalo=/Zalo/i.test(ua);
+  if(!zalo && !/FBAN|FBAV|FB_IAB|Messenger|Instagram|musical_ly|BytedanceWebview|TikTok|Line\/|MicroMessenger/i.test(ua)) return;
+  let seen=false; try{ seen=sessionStorage.getItem("zhdilam_inapp")==="1"; }catch(e){}
+  if(seen) return;
+  stats.ev(zalo?"inapp-zalo":"inapp-other");
+  const box=$("#inapp"), url=location.origin+location.pathname, msg=h("span",{class:"fine"});
+  box.replaceChildren(
+    h("b",null,"Nên mở bằng trình duyệt của điện thoại"),
+    h("div",null,"Bạn đang xem trang này trong "+(zalo?"Zalo":"một ứng dụng khác")+". Ở đây thường không có tiếng đọc và không ghi âm được. Hãy bấm dấu “···” hoặc “⋮” ở góc trên, chọn “Mở bằng trình duyệt”. iPhone dùng Safari, Android dùng Chrome."),
+    h("div",{class:"btns"},
+      h("button",{class:"btn pri",onclick:()=>{ const fail=()=>{ msg.textContent="Không tự sao chép được, hãy nhấn giữ để sao chép địa chỉ: "+url; };
+        try{ navigator.clipboard.writeText(url).then(()=>{ msg.textContent="Đã sao chép địa chỉ, dán vào trình duyệt để mở."; },fail); }catch(e){ fail(); } }},"Sao chép địa chỉ"),
+      h("button",{class:"btn",onclick:()=>{ box.hidden=true; try{ sessionStorage.setItem("zhdilam_inapp","1"); }catch(e){} }},"Đã hiểu, xem trước đã")),
+    msg);
+  box.hidden=false;
+}
+/* Góp ý: hiện số Zalo của người làm trang ở cuối trang chính. Để trống thì không hiện. Đây là thông tin công khai, hỏi chủ trang trước khi điền. */
+const FEEDBACK={zalo:""};
+function feedbackCard(){
+  if(!FEEDBACK.zalo) return null;
+  const msg=h("span",{class:"fine"});
+  return h("div",{class:"review"},
+    h("div",{class:"t"}, h("b",null,"Gặp lỗi, hoặc muốn góp ý?"),
+      h("span",null,"Chỗ nào khó dùng, câu nào chưa đúng, muốn học thêm tình huống nào, cứ nhắn cho người làm trang. Zalo: ",h("b",null,FEEDBACK.zalo),"."), msg),
+    h("button",{class:"btn",onclick:()=>{ stats.ev("feedback-copy",true); const fail=()=>{ msg.textContent="Không tự sao chép được, hãy ghi lại số Zalo."; };
+      try{ navigator.clipboard.writeText(FEEDBACK.zalo).then(()=>{ msg.textContent="Đã sao chép số Zalo."; },fail); }catch(e){ fail(); } }},"Sao chép số Zalo"));
+}
+/* Học xong một bài hoặc đóng vai xong thì hỏi một câu có ích không; chỉ đếm số lần, để biết bài nào cần sửa. */
+function rateRow(id){
+  const row=h("div",{class:"btns"});
+  row.append(h("span",{style:"align-self:center;font-size:14px;color:var(--muted)"},"Bài này có ích cho bạn không?"),
+    ...[["good","Có ích"],["ok","Bình thường"],["bad","Không"]].map(([k,name])=>h("button",{class:"btn",onclick:()=>{ stats.ev("rate-"+k+"-"+id); row.replaceChildren(h("span",{class:"fine"},"Cảm ơn bạn, đã ghi nhận.")); }},name)));
+  return row;
+}
+/* Khởi động: người mới thấy trang giới thiệu để chọn lộ trình; người đã học thì vào thẳng danh sách bài. Địa chỉ#ten mở thẳng công cụ tên tiếng Trung. */
+stats.init(); pyApply(); zhStart(); inAppNotice();
+if(location.hash==="#ten") nameTool();
+else { const st=store.get(); if(!(st.cfg||{}).who && !Object.keys(st.done||{}).length) welcome(); else home(); }
+</script>
+</body>
+</html>
