@@ -21,6 +21,7 @@
   2. 整条没出声，或者只出了半个音。
   3. 一个词连读两遍（男声尤其多；语音识别有时只听出一遍，所以单个音节的词一律只留第一段，不靠识别判断）。
 所以每条录音都要经过 clean()：去掉首尾孤立的咔声、裁掉静音、按说话部分的响度（不是峰值）统一音量。
+之后再按 tempo_for() 把语速拉齐（变速不变调）。
 哪一条用哪个随机种子、要不要只留第一遍、要不要换一种写法交给模型，记在 tools/audio_vi_takes.json 里：
     {声音: {条目: [种子, 是否只留第一遍, 写法编号]}}，没列出的条目用默认（种子 1、整段、原文）。
 这张表是逐条用越南语语音识别回听挑出来的：能一字不差听回来的那一版才算过。新增或改了条目后，必须同样逐条回听
@@ -30,7 +31,7 @@
 包的格式和 tieng-trung 一样：每课一个包（audio/f/greet.mp3），就是一段段 mp3 首尾相接；
 每个声音一份目录 audio/f/index.json：{包名: {条目: [位置, 长度]}}。
 """
-import hashlib, json, os, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "audio")
@@ -39,7 +40,7 @@ SPEED = 0.95
 SEED = 1
 TAKES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "audio_vi_takes.json"), encoding="utf-8"))
 VAR = ["{0}", "{0}.", "{0}!", "{0}, {0}.", "{0} {0} {0}."]   # 写法编号：原文、加句号、加叹号、连写两遍、连写三遍（后两种只留第一遍）
-CLEAN_VER = "c3"   # clean() 的做法变了就改这个，所有 mp3 会重新生成
+CLEAN_VER = "c6"   # clean() 的做法变了就改这个，所有 mp3 会重新生成
 # 编码和 tieng-trung 一致：48kHz、固定码率、不写 Xing 头（低采样率的 mp3 在 iPhone 上会变形）。
 ENC = ["-ac", "1", "-ar", "48000", "-c:a", "libmp3lame", "-b:a", "48k", "-write_xing", "0", "-id3v2_version", "0", "-write_id3v1", "0"]
 
@@ -70,10 +71,21 @@ def clean(x, sr, first_only=False, target=0.11):
     while segs and segs[0][1] - segs[0][0] < 4 and segs[0][0] <= 3: segs.pop(0); click = True                                       # 开头的
     if not segs: return x[:0], 0.0, click
     if first_only:                      # 单个词被读了两遍时只留第一遍（第一段太短就取最长的一段）
+        # 取第一段“够长、够响”的：有时正词前面先有一小段很轻的杂声（女声的 xin 就是，结果只留下杂声，听起来像没声音）
+        lv = lambda g: float(e[g[0]:g[1] + 1].mean())
         ok = [g for g in segs if g[1] - g[0] >= 8]
+        if ok: top = max(lv(g) for g in ok); ok = [g for g in ok if lv(g) >= 0.35 * top]
         segs = [ok[0] if ok else max(segs, key=lambda g: g[1] - g[0])]
     a = max(0, segs[0][0] - 3) * n; b = min(m, segs[-1][1] + 6) * n
-    y = x[a:b].copy(); speech = sum(s[1] - s[0] + 1 for s in segs) * 0.01
+    # 句子中间的停顿（逗号、句号处）长短不一，超过 0.22 秒的压到 0.22 秒，不然同样长的句子听起来一快一慢
+    parts = []; cur = a
+    for g, h in zip(segs, segs[1:]):
+        gap = h[0] - g[1] - 1
+        if gap > 22:
+            cut = (g[1] + 1 + 11) * n
+            parts.append(x[cur:cut]); cur = (h[0] - 11) * n
+    parts.append(x[cur:b])
+    y = np.concatenate(parts).copy(); speech = sum(s[1] - s[0] + 1 for s in segs) * 0.01
     ee = e[segs[0][0]:segs[-1][1] + 1]; lvl = float(np.sqrt((ee[ee > thr] ** 2).mean()))
     g = target / lvl; pk = float(np.abs(y).max()) * g
     if pk > 0.89: g *= 0.89 / pk
@@ -81,6 +93,19 @@ def clean(x, sr, first_only=False, target=0.11):
     f = min(len(y) // 2, int(sr * 0.008)); ramp = np.linspace(0, 1, f, dtype=np.float32)
     y[:f] *= ramp; y[-f:] *= ramp[::-1]
     return y, speech, click
+
+
+# 语速：模型每条读得快慢不一（男声整体还比女声快两成），用户听出来后要求统一。
+# 按“每个音节平均占多久”（从开口到收尾，扣掉逗号处的停顿）衡量，偏离目标的用 ffmpeg 的 atempo 变速（不变调）拉回来。
+# 单个音节本来就有长有短（ít、học 这种塞音结尾的天生短），所以放宽一些。
+def tempo_for(key, span):
+    n = len(re.sub(r"[^\w\s]", " ", key).split()) or 1
+    per = 0.32 if n == 1 else 0.28 if n == 2 else 0.265          # 目标：每个音节多少秒（取自女声的中位数）
+    lo, hi = (0.8, 1.25) if n == 1 else (0.93, 1.08)
+    commas = len(re.findall(r"[,.?!;:]\s*\S", key))                # 句中的逗号、句号处各留 0.2 秒停顿，不算进语速
+    r = max(0.05, span - 0.2 * commas) / (n * per)                # >1 读得慢，<1 读得快
+    t = r / hi if r > hi else r / lo if r < lo else 1.0
+    return round(min(1.5, max(0.67, t)), 3)
 
 
 def main():
@@ -119,7 +144,9 @@ def main():
                 y, speech, _ = clean(x, sr, first_only=first)
                 if speech < 0.1: print("注意：%s 的「%s」没录出声，换个种子（见 audio_vi_takes.json）" % (v, key), flush=True)
                 sf.write(stem + ".clean.wav", y if len(y) else x, sr)
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", stem + ".clean.wav", "-af", "apad=pad_dur=0.06", *ENC, mp3 + ".tmp.mp3"], check=True)
+                t = tempo_for(key, len(y) / sr - 0.09)
+                af = ("atempo=%s," % t if t != 1.0 else "") + "apad=pad_dur=0.06"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", stem + ".clean.wav", "-af", af, *ENC, mp3 + ".tmp.mp3"], check=True)
                 os.rename(mp3 + ".tmp.mp3", mp3); os.remove(stem + ".clean.wav")
             stem_mp3 = mp3
             packs.setdefault(pack, []).append((key, open(stem_mp3, "rb").read()))
