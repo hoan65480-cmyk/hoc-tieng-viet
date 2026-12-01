@@ -32,3 +32,7 @@
 ## 数据监控台
 
 `stats/index.html`：读 GoatCounter 接口的统计看板，网址是主站后加 `stats/`。第一次打开要粘贴一把只读的访问令牌（在 GoatCounter 的 API 页面新建，权限只勾 Read statistics），令牌只存在那台设备的浏览器里。**不要把令牌写进仓库。**
+
+## 互相纠音
+
+`voice/vx.js`（两个应用共用）和 `voice/admin.html`（管理页，网址是主站后加 `voice/admin.html`）。后台是 Supabase，表和规则在 `supabase/schema.sql`。只有语音：发一句课文的录音，对面应用的母语者语音回复。**`sb_secret_` 钥匙和数据库密码不要写进仓库。**

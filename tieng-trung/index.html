@@ -177,6 +177,7 @@ audio{width:100%;height:36px}
 <div id="ttsHelp" class="help" hidden></div>
 <input type="file" id="filePick" accept="audio/*,video/*" hidden>
 
+<script src="../voice/vx.js"></script>
 <script>
 "use strict";
 /* ============ Dữ liệu bài học ============
@@ -1328,7 +1329,7 @@ function itemCard(it, big){
   const b4=h("button",{class:"btn",onclick:e=>record(it,e.currentTarget,res)},IOS?"Ghi âm so sánh":"Ghi âm xem thanh điệu");
   return h("div",{class:"item"}, h("div",{class:"w"},han(it)), h("div",{class:"m"},it.vi),
     it.hv?h("div",{class:"hv"},h("i",null,"Âm Hán Việt: "),it.hv):null,
-    it.note?h("div",{class:"n"},it.note):null, h("div",{class:"btns"},b1,b2,b3,b4), res);
+    it.note?h("div",{class:"n"},it.note):null, h("div",{class:"btns"},b1,b2,b3,b4, window.VX?VX.askButton({phrase:it.zh,gloss:it.vi,lesson:PACK_OF[it.zh]||""}):null), res);
 }
 function home(){
   for(const l of LESSONS) if((store.get().done||{})[l.id]) seed(l);
@@ -1366,6 +1367,7 @@ function home(){
   app.append(h("div",{class:"review"},
     h("div",{class:"t"}, h("b",null,"Luyện nhớ"), h("span",null,"Mỗi lượt 8 câu: nghe rồi chọn nghĩa, sau đó nhìn tiếng Việt chọn chữ Hán hoặc xếp chữ thành câu. Câu sai sẽ hiện lại đến khi đúng hết.")),
     h("button",{class:"btn pri",onclick:drill},"Luyện ngay")));
+  if(window.VX) app.append(VX.homeCard());
   let stage=null, box=null;
   LESSONS.forEach((l,i)=>{
     if(l.stage!==stage){ stage=l.stage; box=h("div",{class:"stage"},h("h3",null,stage)); app.append(box); }
@@ -1771,6 +1773,13 @@ function rateRow(id){
     ...[["good","Có ích"],["ok","Bình thường"],["bad","Không"]].map(([k,name])=>h("button",{class:"btn",onclick:()=>{ stats.ev("rate-"+k+"-"+id); row.replaceChildren(h("span",{class:"fine"},"Cảm ơn bạn, đã ghi nhận.")); }},name)));
   return row;
 }
+/* ============ Sửa phát âm cho nhau ============
+   Người học thu âm một câu trong bài, gửi cho người Trung Quốc đang học tiếng Việt nghe; họ trả lời bằng giọng nói. Ngược lại người dùng
+   trang này nghe giúp họ đọc tiếng Việt. Chỉ có giọng nói. Phần xử lý nằm trong voice/vx.js (hai ứng dụng dùng chung), máy chủ là Supabase,
+   bảng và quy tắc ở supabase/schema.sql. Ở đây chỉ có phần chữ của ứng dụng này. */
+const VX_TEXT={askBtn:"Nhờ người Trung nghe",askTitle:"Nhờ người Trung Quốc nghe bạn đọc",askHint:"Thu âm câu này (tối đa 15 giây) và gửi cho các bạn Trung Quốc đang học tiếng Việt. Họ sẽ trả lời bằng giọng nói. Hôm nay còn gửi được {n} lần.",intro:"Đây là nơi giúp nhau sửa phát âm: bạn đọc tiếng Trung, bạn Trung Quốc nghe giúp; họ đọc tiếng Việt, bạn nghe giúp họ.",rule1:"Chỉ gửi được giọng nói, mỗi lần tối đa 15 giây, chỉ đọc câu trong bài.",rule2:"Người kia chỉ thấy biệt danh của bạn. Đừng nói số điện thoại, Zalo hay thông tin cá nhân.",rule3:"Quấy rối, quảng cáo sẽ bị báo cáo, gỡ và khóa. Bản thu tự xóa sau 30 ngày.",nickLabel:"Đặt một biệt danh (tối đa 20 ký tự)",nickPh:"Ví dụ: Lan Hà Nội",nickNeed:"Chưa nhập biệt danh.",nickGo:"Bắt đầu",recStart:"Bắt đầu thu",recStop:"Dừng",recAgain:"Thu lại",recPlay:"Nghe thử",send:"Gửi đi",sending:"Đang gửi…",sent:"Đã gửi.",sentHint:"Khi có người trả lời, mục «Sửa phát âm cho nhau» ở trang chủ sẽ báo. Chưa ai trực tuyến cũng không sao, câu trả lời sẽ chờ bạn.",ok:"Được",close:"Đóng",loading:"Chờ chút…",playing:"Đang phát…",cantPlay:"Máy bạn không phát được bản này",retry:"Thử lại",mineTitle:"Bản thu tôi đã gửi",mineEmpty:"Bạn chưa gửi lần nào. Trong bài học, bấm «Nhờ người Trung nghe» dưới mỗi câu.",myRec:"Bản thu của tôi",del:"Xóa",noReply:"Chưa có ai trả lời.",hear:"Nghe trả lời",new:"mới",vOk:"Đọc đúng",vAgain:"Luyện thêm",report:"Báo cáo",reported:"Đã báo cáo, bản này sẽ không hiện nữa.",hiddenNote:"Bản thu này đã bị gỡ vì bị báo cáo.",helpTitle:"Nghe giúp bạn Trung Quốc đọc tiếng Việt",helpEmpty:"Hiện chưa có bản nào chờ bạn nghe. Lát nữa quay lại nhé.",helpFrom:"{nick} đọc câu tiếng Việt này (còn {n} bản đang chờ)",hearLearner:"Nghe bạn ấy đọc",step1:"1. Bạn ấy đọc thế nào?",step2:"2. Bạn đọc mẫu một lần",sendReply:"Gửi cho bạn ấy",reportSkip:"Bản này có vấn đề: báo cáo và bỏ qua",cardTitle:"Sửa phát âm cho nhau",cardSub:"Đọc cho bạn Trung Quốc nghe, và nghe giúp họ đọc tiếng Việt. Chỉ có giọng nói, không nhắn tin.",cardCounts:"{new} trả lời mới · {wait} bản đang chờ bạn nghe",cardHelp:"Nghe giúp",cardMine:"Bản thu của tôi",eBanned:"Tài khoản của bạn đã bị khóa do bị báo cáo.",eLimit:"Hôm nay bạn đã dùng hết lượt, mai quay lại nhé.",eGone:"Bản này không còn nữa.",eNotYours:"Bản này không dành cho bạn.",eNet:"Không kết nối được, kiểm tra mạng rồi thử lại.",eMic:"Không dùng được micro. Hãy cho phép trình duyệt dùng micro; nếu đang mở trong Zalo hay Facebook, hãy mở bằng trình duyệt của điện thoại.",eShort:"Ngắn quá, chưa thu được. Thu lại nhé."};
+if(window.VX) VX.init({learn:"zh", t:VX_TEXT, ev:(n,once)=>stats.ev(n,once)});
+
 /* Cổng chung: địa chỉ gốc của trang (thư mục cha, ../) là cửa vào chung cho hai ứng dụng: «越南语起步» (người Trung học tiếng Việt)
    và trang này (người Việt học tiếng Trung). Lựa chọn lưu trong máy (khóa hoc_lang: vi = học tiếng Việt, zh = học tiếng Trung).
    Nút dưới đây đưa về trang chọn (../#chon) để chọn lại. Mở thẳng địa chỉ tieng-trung/ thì vẫn vào trang này như cũ. */

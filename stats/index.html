@@ -194,7 +194,7 @@ function digest(d){
 
 /* ---------- 画面 ---------- */
 const ROUTES={vi:{trip:"来越南旅游",live:"在越南生活",biz:"来做生意或上班",all:"先看全部课程"},zh:{factory:"工厂、车间",office:"办公室",service:"服务、销售",china:"去中国",all:"先看全部课程"}};
-const FEATURES=[["use-record","录音对比"],["use-check","语音识别校对"],["rec-ok","录音成功"],["use-spell","拼读（学中文）"],["dlg-listen","听整段对话"],["dlg-","开始情景演练",/^dlg-(?!listen|done-)/],["dlg-done-","演练做完"],["review","开始复习"],["drill","开始强化记忆"],["trial","看到试读页"],["trial-try","试读页开口读了"],["voice-m","切到男声"],["voice-f","切回女声"],["name","打开中文名工具"],["name-share","分享中文名"],["script-t","切到繁体"],["feedback-copy","复制反馈联系方式"],["to-entry","从学中文切回入口"]];
+const FEATURES=[["use-record","录音对比"],["use-check","语音识别校对"],["rec-ok","录音成功"],["use-spell","拼读（学中文）"],["dlg-listen","听整段对话"],["dlg-","开始情景演练",/^dlg-(?!listen|done-)/],["dlg-done-","演练做完"],["review","开始复习"],["drill","开始强化记忆"],["trial","看到试读页"],["trial-try","试读页开口读了"],["voice-m","切到男声"],["voice-f","切回女声"],["name","打开中文名工具"],["name-share","分享中文名"],["script-t","切到繁体"],["feedback-copy","复制反馈联系方式"],["to-entry","从学中文切回入口"],["vx-ask","纠音：点了请母语者听"],["vx-join","纠音：起了昵称"],["vx-sent","纠音：发出求纠音"],["vx-help","纠音：打开帮人听"],["vx-replied","纠音：回了一条"],["vx-report","纠音：举报"]];
 function rows(list,opt){ opt=opt||{};
   if(!list.length) return h("p",{class:"empty"},opt.empty||"这段时间还没有数据。");
   const max=Math.max(...list.map(x=>Math.max(x.count||0,x.open||0)),1);

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>纠音管理</title>
+<style>
+/* 布局：登录 → 一行总数 → 被举报的求纠音 → 被举报的回复。工具页，朴素、信息优先。 */
+:root{ --bg:#f5f6f4; --surface:#fff; --ink:#18201d; --muted:#5d6b66; --line:#d6ddd9; --accent:#0f6b55; --bad:#b3392f; --warn:#a86400; color-scheme:light dark }
+@media (prefers-color-scheme:dark){ :root{ --bg:#101614; --surface:#18211e; --ink:#e8efec; --muted:#9aa9a3; --line:#2b3733; --accent:#4fc3a1; --bad:#ff8a80; --warn:#ffc266 } }
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:0} h2{font-size:16px;margin:8px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+button.pri{background:var(--accent);color:#fff;border-color:transparent;font-weight:600} button.bad{color:var(--bad);border-color:var(--bad)}
+input{font:inherit;color:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+label{font-size:13px;color:var(--muted)} .muted{color:var(--muted);font-size:13px} .err{color:var(--bad)} .tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.tag.hid{color:var(--bad);border-color:var(--bad)} .phrase{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script>
+"use strict";
+/* 纠音管理页：听被举报的语音，恢复、删除、封禁，清理过期文件。只有 profiles.is_admin = true 的账号能看到内容，规则在后台（supabase/schema.sql）里把关，
+   这个页面本身公开也没关系。管理员用邮箱和密码登录（自己输入），登录状态存在这台设备的浏览器里（本地存储键 hoc_vx_admin）。
+   让一个账号成为管理员：在 Supabase 的 SQL Editor 里运行
+     update public.profiles set is_admin = true where id = (select id from auth.users where email = '那个邮箱'); */
+const URL_="https://pqkcofyfcgsbcmgjqhrk.supabase.co", KEY="sb_publishable_T2ddCkpg28QdaDLkx4hqzg_b4UQR26f", STORE="hoc_vx_admin";
+let sess=null; try{ sess=JSON.parse(localStorage.getItem(STORE)||"null"); }catch(e){}
+const root=document.getElementById("root"), player=new Audio();
+function h(tag,attrs,...kids){ const e=document.createElement(tag);
+  for(const k in attrs||{}){ const v=attrs[k]; if(v==null||v===false) continue; if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v===true?"":v); }
+  for(const k of kids.flat(Infinity)) if(k!=null&&k!==false) e.append(k.nodeType?k:document.createTextNode(String(k)));
+  return e; }
+function save(j){ sess={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:j.user&&j.user.email||(sess&&sess.email)}; try{ localStorage.setItem(STORE,JSON.stringify(sess)); }catch(e){} }
+async function auth(path,body){ const r=await fetch(URL_+"/auth/v1/"+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.msg||j.error_description||j.message||("错误 "+r.status)); return j; }
+async function fresh(){ if(sess&&sess.exp-Date.now()<120000) save(await auth("token?grant_type=refresh_token",{refresh_token:sess.refresh})); }
+async function rpc(fn,args){ await fresh(); const r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+sess.access,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  const t=await r.text(); let j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok) throw Object.assign(new Error((j&&j.message)||("错误 "+r.status)),{code:j&&j.code}); return j; }
+async function listen(path,btn){ const old=btn.textContent; btn.textContent="稍等…"; try{ await fresh(); const r=await fetch(URL_+"/storage/v1/object/authenticated/voice/"+path,{headers:{apikey:KEY,Authorization:"Bearer "+sess.access}}); if(!r.ok) throw 0; player.src=URL.createObjectURL(await r.blob()); await player.play(); btn.textContent=old; }catch(e){ btn.textContent="放不了"; } }
+async function removeFiles(paths){ for(const p of paths||[]) try{ await fetch(URL_+"/storage/v1/object/voice/"+p,{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+sess.access}}); }catch(e){} }
+
+function login(note){
+  const em=h("input",{id:"em",type:"email",autocomplete:"username",placeholder:"邮箱"}), pw=h("input",{id:"pw",type:"password",autocomplete:"current-password",placeholder:"密码"}), msg=h("p",{class:"err"},note||"");
+  const go=async signup=>{ msg.textContent="";
+    try{ const j=await auth(signup?"signup":"token?grant_type=password",{email:em.value.trim(),password:pw.value});
+      if(!j.access_token){ msg.className="muted"; msg.textContent="注册好了。去邮箱点确认链接，然后回来点「登录」。"; return; }
+      save(j); main(); }catch(e){ msg.className="err"; msg.textContent=e.message; } };
+  root.replaceChildren(h("h1",null,"纠音管理"), h("div",{class:"card"},
+    h("p",{class:"muted"},"只有管理员账号能看到内容。第一次用：填邮箱和一个新密码点「注册」，去邮箱确认后登录，再让搭建的人把这个邮箱设为管理员。"),
+    h("label",{for:"em"},"邮箱"), em, h("label",{for:"pw"},"密码"), pw,
+    h("div",{class:"row"}, h("button",{class:"pri",onclick:()=>go(false)},"登录"), h("button",{onclick:()=>go(true)},"注册")), msg));
+}
+function item(kind,x,reload){
+  const lang=kind==="clip"?(x.learn==="vi"?"学越南语的人读越南语":"学中文的人读中文"):(x.learn==="vi"?"越南语母语者的回复":"中文母语者的回复");
+  const act=async(a,btn)=>{ btn.disabled=true; try{ const r=await rpc("vx_admin_act",{p_kind:kind,p_id:x.id,p_action:a}); await removeFiles(r&&r.paths); reload(); }catch(e){ btn.disabled=false; btn.textContent=e.message; } };
+  return h("div",{class:"card"},
+    h("div",{class:"row"}, h("span",{class:"tag"},lang), h("span",{class:"tag"+(x.hidden?" hid":"")},x.hidden?"已下架":"还在显示"), h("span",{class:"tag"},"被举报 "+x.reports+" 次"), x.banned?h("span",{class:"tag hid"},"发布者已封禁"):null),
+    h("div",{class:"phrase"},x.phrase), h("div",{class:"muted"},"昵称："+x.nick+" · "+new Date(x.created_at).toLocaleString("zh-CN",{hour12:false})+(kind==="reply"?" · 评价："+(x.verdict==="ok"?"读得对":"再练练"):"")),
+    h("div",{class:"row"}, h("button",{class:"pri",onclick:e=>listen(x.path,e.currentTarget)},"听这条语音"),
+      h("button",{onclick:e=>act("show",e.currentTarget)},"没问题，恢复显示"), h("button",{class:"bad",onclick:e=>act("delete",e.currentTarget)},"删除这条"),
+      x.banned?h("button",{onclick:e=>act("unban",e.currentTarget)},"解封发布者"):h("button",{class:"bad",onclick:e=>act("ban",e.currentTarget)},"封禁发布者")));
+}
+async function main(){
+  if(!sess) return login();
+  root.replaceChildren(h("h1",null,"纠音管理"), h("p",{class:"muted"},"正在读取…"));
+  let st; try{ st=await rpc("vx_status"); if(!st.profile) st=await rpc("vx_set_profile",{p_nick:"管理员",p_learn:"vi"}); }catch(e){ sess=null; try{ localStorage.removeItem(STORE); }catch(x){} return login("登录已失效，请重新登录。"); }
+  const out=h("button",{onclick:()=>{ sess=null; try{ localStorage.removeItem(STORE); }catch(e){} login(); }},"退出登录");
+  if(!st.profile.is_admin) return root.replaceChildren(h("h1",null,"纠音管理"), h("div",{class:"card"}, h("p",null,"已登录："+(sess.email||"")+"。这个账号还不是管理员。"), h("p",{class:"muted"},"把这个邮箱告诉搭建的人，设为管理员后刷新本页。"), out));
+  let q; try{ q=await rpc("vx_admin_queue"); }catch(e){ return root.replaceChildren(h("p",{class:"err"},e.message), out); }
+  const clean=h("button",{onclick:async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="清理中…"; try{ const r=await rpc("vx_admin_expired"); await removeFiles(r.paths); b.textContent="清掉了 "+(r.paths||[]).length+" 个过期文件"; }catch(x){ b.textContent=x.message; } }},"清理过期语音");
+  root.replaceChildren(h("h1",null,"纠音管理"),
+    h("div",{class:"card"}, h("div",{class:"row"}, h("span",null,"用过的人 "+q.totals.people), h("span",null,"· 求纠音 "+q.totals.clips), h("span",null,"· 回复 "+q.totals.replies), h("span",null,"· 已封禁 "+q.totals.banned)),
+      h("div",{class:"row"}, h("button",{class:"pri",onclick:main},"刷新"), clean, out), h("p",{class:"muted"},"语音满 30 天自动从列表里消失；文件本身要点「清理过期语音」才会真正删掉，每次打开顺手点一下。")),
+    h("h2",null,"被举报的求纠音（"+q.clips.length+"）"), q.clips.length?q.clips.map(x=>item("clip",x,main)):h("p",{class:"muted"},"没有。"),
+    h("h2",null,"被举报的回复（"+q.replies.length+"）"), q.replies.length?q.replies.map(x=>item("reply",x,main)):h("p",{class:"muted"},"没有。"));
+}
+main();
+</script>
+</body>
+</html>
