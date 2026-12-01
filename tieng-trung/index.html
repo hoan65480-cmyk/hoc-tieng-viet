@@ -965,7 +965,15 @@ async function playParts(parts, onPart, gap, fallback){
   next();
 }
 /* alt: đọc bằng giọng còn lại (vai của máy trong hội thoại). */
+/* Chữ đơn (một âm tiết) thì phát bản thu người thật trong audio/h/: giọng tổng hợp đọc một âm tiết đứng riêng nghe máy móc và
+   sai thanh, nhất là ở ba bài phát âm. Từ hai chữ trở lên mới dùng giọng nữ/nam đã chọn. */
 function speak(text, alt){
+  const it=ALL[text];
+  if(it && hanOf(it).length===1){
+    const name=pyParts(it.py,it.zh,TONE0).clips.slice(-1)[0];
+    playParts([{v:"h", pack:pyPack(name), key:name}], ()=>{}, 0, ()=>speakNative(text));
+    return;
+  }
   playParts([{v:alt?otherVoice():voice(), pack:PACK_OF[text], key:text}], ()=>{}, 0, ()=>speakNative(text));
 }
 function speakSeq(lines, onLine){
