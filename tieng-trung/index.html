@@ -813,6 +813,7 @@ if(window.claude && typeof window.claude.use==="function"){
   window.claude.use("tts").then(t=>{ tts.claude=t; renderStatus(); }).catch(()=>{});
 }
 function ttsState(){
+  if(AUDIO.ok && /^https?:$/.test(location.protocol)) return "ok";
   if(tts.voice) return "ok";
   if(tts.claude) return "ok";
   if(!("speechSynthesis" in window)) return "no";
@@ -832,7 +833,7 @@ function showHelp(text){
   b.hidden=false;
 }
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function speak(text){
+function speakNative(text){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
     try{
@@ -858,18 +859,17 @@ function speak(text){
 /* SPELL:BEGIN */
 const SPELL_FIX={"要yào":"药","干gàn":"赣","没méi":"玫","兴xìng":"杏","中zhōng":"忠","正zhèng":"郑","为wèi":"未","还hái":"孩","重chóng":"崇","量liàng":"辆","数shù":"述","长zhǎng":"掌","处chǔ":"楚","假jià":"稼","喂wéi":"韦","便pián":"","行xíng":"刑","便biàn":"变","分fēn":"芬","地dì":"蒂","宿sù":"素","舍shè":"摄","行háng":"航"};
 /* SPELL:END */
-function speakSpell(it, el){
-  const C=hanOf(it), S=sylOf(it), rubies=el?[...el.querySelectorAll("ruby")]:[];
-  const mark=(i,j)=>rubies.forEach((r,k)=>r.classList.toggle("on",k>=i&&k<=(j===undefined?i:j)&&i>=0));
-  stats.ev("use-spell",true);
-  if(C.length<2){ speak(it.zh); return; }
-  const parts=[];
+function spellParts(it){
+  const C=hanOf(it), S=sylOf(it), parts=[];
   for(let i=0;i<C.length;i++){
     const f=SPELL_FIX[C[i]+S[i]];
-    if(f==="" && i+1<C.length){ parts.push({t:C[i]+C[i+1], i, j:i+1}); i++; }   /* không có chữ đồng âm: đọc liền với chữ sau */
-    else parts.push({t:f||C[i], i, j:i});
+    if(f==="" && i+1<C.length){ parts.push({t:C[i]+C[i+1], key:C[i]+C[i+1]+"|"+S[i]+" "+S[i+1], i, j:i+1}); i++; }   /* không có chữ đồng âm: đọc liền với chữ sau */
+    else parts.push({t:f||C[i], key:C[i]+"|"+S[i], i, j:i});
   }
   parts.push({t:it.zh, i:-1, j:-1});
+  return parts;
+}
+function speakSpellNative(it, parts, mark){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
     try{
@@ -889,12 +889,104 @@ function speakSpell(it, el){
     (async()=>{ for(const p of parts){ mark(p.i,p.j); try{ await tts.claude.speak(p.t,{language:"zh",rate:0.9}); }catch(e){ break; } } mark(-1); })();
   }
 }
+/* ============ Giọng đọc thu sẵn ============
+   Giọng máy của điện thoại mỗi máy một kiểu và nghe cứng, nên mọi câu trong bài học và hội thoại được thu sẵn bằng hai giọng
+   (nữ: f, nam: m) và đóng thành gói trong thư mục audio/: mỗi bài một gói (audio/f/greet.bin), chữ đơn để đọc từng chữ chia
+   thành 8 gói (c0 đến c7). Một gói gồm: 4 byte độ dài mục lục, mục lục JSON {câu:[vị trí, độ dài]}, rồi các đoạn mp3 nối nhau.
+   Gói do tools/build_audio.py tạo; sửa câu chữ Hán nào thì phải thu lại câu đó.
+   Câu không có trong gói (tên riêng trong “Tên tiếng Trung”, hoặc khi không tải được gói) thì dùng giọng máy của điện thoại.
+   Trong hội thoại, vai của máy đọc bằng giọng còn lại để nghe ra hai người. */
+const AUDIO={base:"audio/", packs:new Map(), urls:new Map(), el:null, ok:true, unlocked:false, silence:null};
+function voice(){ return (store.get().cfg||{}).voice==="m"?"m":"f"; }
+const otherVoice=()=>voice()==="m"?"f":"m";
+const PACK_OF={};
+for(const l of LESSONS){
+  for(const it of l.items) if(!PACK_OF[it.zh]) PACK_OF[it.zh]=l.id;
+  const d=RAW_DIALOGS[l.id]; if(d) for(const ln of d.lines) if(!PACK_OF[ln[1]]) PACK_OF[ln[1]]=l.id;
+}
+function charPack(key){ let n=0; for(const ch of key) n=(n+ch.codePointAt(0))%8; return "c"+n; }
+function loadPack(v,name){
+  const k=v+"/"+name;
+  if(!AUDIO.packs.has(k)) AUDIO.packs.set(k, fetch(AUDIO.base+k+".bin").then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(buf=>{
+    const n=new DataView(buf).getUint32(0,true), idx=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));
+    if(!AUDIO.ok){ AUDIO.ok=true; renderStatus(); }
+    return {buf,idx,base:4+n};
+  }).catch(()=>{ AUDIO.packs.delete(k); if(AUDIO.ok){ AUDIO.ok=false; renderStatus(); } return null; }));
+  return AUDIO.packs.get(k);
+}
+async function clipUrl(v,pack,key){
+  if(!pack) return null;
+  const id=v+"/"+pack+"/"+key; if(AUDIO.urls.has(id)) return AUDIO.urls.get(id);
+  const p=await loadPack(v,pack); if(!p||!p.idx[key]) return null;
+  const url=URL.createObjectURL(new Blob([new Uint8Array(p.buf,p.base+p.idx[key][0],p.idx[key][1])],{type:"audio/mpeg"}));
+  AUDIO.urls.set(id,url); return url;
+}
+function player(){ if(!AUDIO.el){ AUDIO.el=new Audio(); AUDIO.el.preload="auto"; } return AUDIO.el; }
+/* iPhone chỉ cho phát tiếng nếu lệnh phát nằm ngay trong lần bấm. Gói âm thanh phải tải xong mới phát được, nên ngay lúc bấm
+   phát trước một đoạn im lặng rất ngắn để “mở khóa” trình phát; sau đó đổi sang đoạn thật. */
+function unlock(){
+  if(AUDIO.unlocked) return; AUDIO.unlocked=true;
+  try{
+    if(!AUDIO.silence){ const n=400, b=new ArrayBuffer(44+n), d=new DataView(b), w=(o,t)=>{ for(let i=0;i<t.length;i++) d.setUint8(o+i,t.charCodeAt(i)); };
+      w(0,"RIFF"); d.setUint32(4,36+n,true); w(8,"WAVEfmt "); d.setUint32(16,16,true); d.setUint16(20,1,true); d.setUint16(22,1,true);
+      d.setUint32(24,8000,true); d.setUint32(28,8000,true); d.setUint16(32,1,true); d.setUint16(34,8,true); w(36,"data"); d.setUint32(40,n,true);
+      for(let i=0;i<n;i++) d.setUint8(44+i,128);
+      AUDIO.silence=URL.createObjectURL(new Blob([b],{type:"audio/wav"})); }
+    const a=player(); a.src=AUDIO.silence; const p=a.play(); if(p&&p.catch) p.catch(()=>{ AUDIO.unlocked=false; });
+  }catch(e){}
+}
+let playTok=0;
+function stopAll(){
+  playTok++;
+  try{ if(AUDIO.el){ AUDIO.el.onended=null; AUDIO.el.pause(); } }catch(e){}
+  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+}
+/* Phát lần lượt các đoạn thu sẵn. parts: [{v, pack, key}]. Thiếu bất kỳ đoạn nào thì gọi fallback (giọng máy) cho cả lượt. */
+async function playParts(parts, onPart, gap, fallback){
+  stopAll(); const tok=playTok; unlock();
+  let urls;
+  try{ urls=await Promise.all(parts.map(p=>clipUrl(p.v,p.pack,p.key))); }catch(e){ urls=[null]; }
+  if(tok!==playTok) return;
+  if(urls.some(u=>!u)){ fallback(); return; }
+  const a=player(); let i=0;
+  const next=()=>{
+    if(tok!==playTok) return;
+    if(i>=parts.length){ onPart(-1); return; }
+    const k=i++; onPart(k); a.src=urls[k];
+    a.onended=()=>setTimeout(next,gap);
+    a.onerror=()=>{ if(tok===playTok) onPart(-1); };
+    const p=a.play(); if(p&&p.catch) p.catch(()=>{ if(tok!==playTok) return; onPart(-1); if(k===0) fallback(); });
+  };
+  next();
+}
+/* alt: đọc bằng giọng còn lại (vai của máy trong hội thoại). */
+function speak(text, alt){
+  playParts([{v:alt?otherVoice():voice(), pack:PACK_OF[text], key:text}], ()=>{}, 0, ()=>speakNative(text));
+}
+function speakSeq(lines, onLine){
+  playParts(lines.map(ln=>({v:ln.who==="a"?otherVoice():voice(), pack:PACK_OF[ln.zh], key:ln.zh})), onLine, 280, ()=>speakSeqNative(lines,onLine));
+}
+function speakSpell(it, el){
+  const rubies=el?[...el.querySelectorAll("ruby")]:[];
+  const mark=(i,j)=>rubies.forEach((r,k)=>r.classList.toggle("on",i>=0&&k>=i&&k<=(j===undefined?i:j)));
+  stats.ev("use-spell",true);
+  if(hanOf(it).length<2){ speak(it.zh); return; }
+  const parts=spellParts(it), v=voice();
+  const clips=parts.map(p=>p.i<0?{v,pack:PACK_OF[it.zh],key:it.zh}:{v,pack:charPack(p.key),key:p.key});
+  playParts(clips, k=>{ if(k<0) mark(-1); else mark(parts[k].i,parts[k].j); }, 140, ()=>speakSpellNative(it,parts,mark));
+}
+function voiceToggle(){
+  const cur=voice();
+  return h("div",{class:"seg",role:"group","aria-label":"Giọng đọc"}, h("span",null,"Giọng đọc"),
+    [["f","Nữ"],["m","Nam"]].map(([k,name])=>h("button",{class:"btn"+(k===cur?" pri":""),"aria-pressed":String(k===cur),
+      onclick:()=>{ if(k===cur) return; setCfg("voice",k); stats.ev("voice-"+k); home(); speak("你好"); }},name)));
+}
 /* Nút “Từng chữ”: tìm chữ Hán đang hiện gần nút nhất để tô màu theo tiếng đọc. */
 function spellBtn(it, before){
   return h("button",{class:"btn",onclick:e=>{ if(before) try{ before(); }catch(x){} const box=e.currentTarget.closest(".item,.q,.res"); speakSpell(it, box?box.querySelector(".han"):null); }},"Từng chữ");
 }
 /* Đọc liền một đoạn hội thoại. Mọi câu được xếp vào hàng đợi trong cùng một lần bấm, điện thoại mới không chặn. */
-function speakSeq(lines, onLine){
+function speakSeqNative(lines, onLine){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
     try{
@@ -986,7 +1078,7 @@ function recognize(item, btn, res){
   if(activeRec){ const same=activeRec.btn===btn; activeRec.stop(!same); if(same) return; }
   if(!SR) return;
   stats.ev("use-check",true);
-  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+  stopAll();
   let rec; try{ rec=new SR(); }catch(e){ return; }
   rec.lang="zh-CN"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
   /* Từ lúc bấm đến lúc mic thật sự thu âm mất 0,1 đến 2 giây, nên hiện “Đang chuẩn bị” trước, có audiostart mới báo đọc. */
@@ -1114,7 +1206,7 @@ async function analyzeBlob(blob, item, res){
   }
   const mine=h("audio",{src:url,preload:"auto"});
   res.append(h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>{ try{ mine.pause(); }catch(e){} speak(item.zh); }},"Nghe giọng chuẩn"),
-    h("button",{class:"btn pri",onclick:()=>{ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); mine.currentTime=0; const p=mine.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }},"Nghe giọng tôi"),
+    h("button",{class:"btn pri",onclick:()=>{ try{ stopAll(); mine.currentTime=0; const p=mine.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }},"Nghe giọng tôi"),
     spellBtn(item,()=>mine.pause())), mine);
   const cv=h("canvas"); res.append(cv);
   res.append(h("div",{class:"legend"}, h("span",null,h("i"),"Giọng của bạn"), key?h("span",null,h("i",{class:"d"}),"Hình chuẩn"):null));
@@ -1143,6 +1235,7 @@ let recPending=false;
 async function record(item, btn, res){
   if(recState){ recState.stop(); return; }
   if(recPending) return;
+  stopAll();
   stats.ev("use-record",true);
   if(micBlocked || !navigator.mediaDevices || !window.MediaRecorder){ fileFallback(item,res,"Ở đây không dùng micro trực tiếp được, hãy ghi âm rồi tải lên:"); return; }
   let stream; const label=btn.textContent; recPending=true; btn.textContent="Đang chuẩn bị…";
@@ -1208,7 +1301,7 @@ function home(){
   statusEl=h("div",{class:"status"}); app.append(statusEl);
   const seg=h("div",{class:"seg",role:"group","aria-label":"Độ khó khi máy chấm"}, h("span",null,"Máy chấm"),
     Object.keys(LEVELS).map(k=>h("button",{class:"btn"+(k===level()?" pri":""),"aria-pressed":String(k===level()),onclick:()=>{ setCfg("level",k); home(); }},LEVELS[k].name)));
-  app.append(IOS?null:seg, pyToggle(), scriptToggle());
+  app.append(voiceToggle(), IOS?null:seg, pyToggle(), scriptToggle());
   app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"Máy chưa có giọng đọc tiếng Trung. "),"Android: Cài đặt → Chuyển văn bản thành giọng nói → cài dữ liệu giọng nói Tiếng Trung. iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung. Máy tính: mở trang bằng Edge."));
   const due=dueList(), total=Object.keys(st.rev||{}).length;
   app.append(h("div",{class:"review"+(due.length?" on":"")},
@@ -1268,8 +1361,10 @@ function lesson(l){
   app.append(h("div",null,h("h2",null,l.title),muted(l.sub)));
   app.append(h("div",{class:"intro",html:l.intro}));
   const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
+  loadPack(voice(),l.id);
   const D=dialogOf(l);
   if(D){
+    loadPack(otherVoice(),l.id);
     const bubs=D.lines.map(ln=>bubble(D,ln));
     app.append(h("div",{class:"q"},
       h("div",null,h("h2",null,"Hội thoại tình huống"),muted(D.scene+". Nghe một lượt, rồi bấm “Đóng vai”: máy làm "+D.a.toLowerCase()+", đến lượt bạn thì nói thành tiếng để máy "+(useSR()?"chấm.":"ghi lại cho bạn so sánh."))),
@@ -1292,7 +1387,7 @@ function rehearse(l){
   const D=dialogOf(l), n=D.lines.length; let i=0;
   stats.ev("dlg-"+l.id);
   function step(){
-    try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+    stopAll();
     app.replaceChildren();
     app.append(h("button",{class:"back",onclick:()=>lesson(l)},"‹ Quay lại bài học"));
     app.append(h("div",null,h("h2",null,"Đóng vai: "+D.scene),muted("Máy làm "+D.a.toLowerCase()+".")));
@@ -1309,8 +1404,8 @@ function rehearse(l){
       if(ln.who==="a"){
         card=h("div",{class:"q"}, muted(D.a+" nói:"),
           h("div",{class:"w sm"},han(ln)), h("div",null,ln.vi),
-          h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(ln.zh)},"Nghe lại"), spellBtn(ln)), next);
-        speak(ln.zh);
+          h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(ln.zh,true)},"Nghe lại"), spellBtn(ln)), next);
+        speak(ln.zh,true);
       }else{
         const res=h("div",{class:"res",hidden:""}), canSR=useSR();
         card=h("div",{class:"q"}, muted("Đến lượt bạn nói: "+ln.vi),
