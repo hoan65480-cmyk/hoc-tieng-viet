@@ -184,7 +184,7 @@ const TONES = {
 
 const LESSONS = [
  /* 起步课：每条路线的第一课，5 句今天就能用的话，测 3 题对 2 题算学完。句子全部取自后面的课，录音也用那几课的（start:true 的课没有自己的录音包）。 */
- {id:"starttrip", stage:"马上能用", title:"先学 5 句：旅游必备", sub:"打招呼、道谢、问价、要东西、找厕所", start:true, quiz:3,
+ {id:"starttrip", stage:"马上能用", title:"旅游必备 5 句", sub:"打招呼、道谢、问价、要东西、找厕所", start:true, quiz:3,
   intro:`<p>这 5 句今天就能用上。每句先点「听」，再跟着说一遍。学完测 3 题，答对 2 题就算完成。</p>`,
   items:[
    {vi:"Xin chào",zh:"你好"},
@@ -193,7 +193,7 @@ const LESSONS = [
    {vi:"Tôi lấy cái này",zh:"我要这个"},
    {vi:"Nhà vệ sinh ở đâu?",zh:"厕所在哪？",note:"汉越词「卫生」"}
   ]},
- {id:"startlive", stage:"马上能用", title:"先学 5 句：接电话、取快递", sub:"快递员打电话来，这几句最常用", start:true, quiz:3,
+ {id:"startlive", stage:"马上能用", title:"接电话、取快递 5 句", sub:"快递员打电话来，这几句最常用", start:true, quiz:3,
   intro:`<p>快递员打电话来，先用这 5 句就能应付。每句先点「听」，再跟着说一遍。学完测 3 题，答对 2 题就算完成。</p>`,
   items:[
    {vi:"Alô, ai đấy ạ?",zh:"喂，哪位？",note:"đấy 是北方说法"},
@@ -202,7 +202,7 @@ const LESSONS = [
    {vi:"Tôi xuống ngay",zh:"我马上下来"},
    {vi:"Gửi ở lễ tân giúp tôi",zh:"帮我放在前台"}
   ]},
- {id:"startbiz", stage:"马上能用", title:"先学 5 句：谈生意开口", sub:"问货、问最低价、问交货、要报价", start:true, quiz:3,
+ {id:"startbiz", stage:"马上能用", title:"谈生意开口 5 句", sub:"问货、问最低价、问交货、要报价", start:true, quiz:3,
   intro:`<p>谈生意先开得了口，用这 5 句。每句先点「听」，再跟着说一遍。学完测 3 题，答对 2 题就算完成。</p>`,
   items:[
    {vi:"Còn hàng không?",zh:"还有货吗？"},
@@ -1254,8 +1254,8 @@ function lesson(l){
   app.append(h("div",{class:"intro",html:l.intro}));
   const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
   const D=dialogOf(l);
-  const packs=[...new Set(l.items.map(it=>PACK_OF[it.vi]).filter(Boolean))];
-  packs.forEach(p=>loadPack(voice(),p));   /* 进课就先把这一课用到的录音包下载好，点「听」时不用等 */
+  const packs=l.start?[...new Set(l.items.map(it=>PACK_OF[it.vi]).filter(Boolean))]:[l.id];   /* 起步课的录音在别的课的包里 */
+  packs.forEach(p=>loadPack(voice(),p));   /* 进课就先把这一课的录音包下载好，点「听」时不用等 */
   if(D){
     packs.forEach(p=>loadPack(otherVoice(),p));
     const bubs=D.lines.map(ln=>bubble(D,ln));

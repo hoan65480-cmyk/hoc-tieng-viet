@@ -192,7 +192,7 @@ const TONES = {
 };
 const RAW_LESSONS = [
  /* Bài khởi động: bài đầu tiên của mỗi lộ trình, 5 câu dùng ngay; kiểm tra 3 câu, đúng 2 là đạt. Câu lấy từ các bài sau, ghi âm cũng dùng của các bài đó (bài start:true không có gói ghi âm riêng). */
- {id:"startfactory", stage:"Dùng ngay", title:"5 câu dùng ngay: công xưởng", sub:"Sếp gọi, báo làm xong, báo máy hỏng", start:true, quiz:3,
+ {id:"startfactory", stage:"Dùng ngay", title:"5 câu dùng ngay ở xưởng", sub:"Sếp gọi, báo làm xong, báo máy hỏng", start:true, quiz:3,
   intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
   items:[
    ["过来一下","guò lái yí xià","Lại đây một chút"],
@@ -201,7 +201,7 @@ const RAW_LESSONS = [
    ["机器坏了","jī qì huài le","Máy hỏng rồi"],
    ["注意安全","zhù yì ān quán","Chú ý an toàn","Đọc lên gần như tiếng Việt.","chú ý an toàn"]
   ]},
- {id:"startoffice", stage:"Dùng ngay", title:"5 câu dùng ngay: văn phòng", sub:"Chào sếp, gửi tài liệu, nhận việc", start:true, quiz:3,
+ {id:"startoffice", stage:"Dùng ngay", title:"5 câu dùng ngay ở văn phòng", sub:"Chào sếp, gửi tài liệu, nhận việc", start:true, quiz:3,
   intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
   items:[
    ["您好","nín hǎo","Chào ông/bà (lịch sự)","Dùng với sếp, khách, người lớn tuổi."],
@@ -210,7 +210,7 @@ const RAW_LESSONS = [
    ["我马上处理","wǒ mǎ shàng chǔ lǐ","Tôi xử lý ngay","","xử lý"],
    ["好的","hǎo de","Vâng, được ạ"]
   ]},
- {id:"startservice", stage:"Dùng ngay", title:"5 câu dùng ngay: phục vụ khách", sub:"Chào khách, hỏi mấy người, thanh toán", start:true, quiz:3,
+ {id:"startservice", stage:"Dùng ngay", title:"5 câu dùng ngay khi phục vụ khách", sub:"Chào khách, hỏi mấy người, thanh toán", start:true, quiz:3,
   intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
   items:[
    ["欢迎光临","huān yíng guāng lín","Kính chào quý khách","","hoan nghênh quang lâm"],
@@ -219,7 +219,7 @@ const RAW_LESSONS = [
    ["现金还是扫码？","xiàn jīn hái shi sǎo mǎ","Tiền mặt hay quét mã ạ?"],
    ["欢迎下次再来","huān yíng xià cì zài lái","Hẹn gặp lại quý khách"]
   ]},
- {id:"startchina", stage:"Dùng ngay", title:"5 câu dùng ngay: sang Trung Quốc", sub:"Chào, cảm ơn, hỏi giá, hỏi đường, nhờ giúp", start:true, quiz:3,
+ {id:"startchina", stage:"Dùng ngay", title:"5 câu dùng ngay khi sang Trung Quốc", sub:"Chào, cảm ơn, hỏi giá, hỏi đường, nhờ giúp", start:true, quiz:3,
   intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
   items:[
    ["你好","nǐ hǎo","Xin chào","Hai thanh 3 liền nhau: chữ đầu đọc thành thanh 2 (ní hǎo)."],
@@ -921,7 +921,7 @@ function speakNative(text){
    phổ biến nhất, nên SPELL_FIX đổi sang một chữ đồng âm chỉ có một cách đọc; chữ hiện trên màn hình không đổi.
    Bảng do tools/build_spell_fix.py tạo. */
 /* SPELL:BEGIN */
-const SPELL_FIX={"要yào":"药","干gàn":"赣","没méi":"玫","兴xìng":"杏","中zhōng":"忠","正zhèng":"郑","为wèi":"未","还hái":"孩","重chóng":"崇","量liàng":"辆","数shù":"述","长zhǎng":"掌","处chǔ":"楚","假jià":"稼","喂wéi":"韦","便pián":"","行xíng":"刑","便biàn":"变","分fēn":"芬","地dì":"蒂","宿sù":"素","舍shè":"摄","行háng":"航"};
+const SPELL_FIX={"处chǔ":"楚","还hái":"孩","要yào":"药","干gàn":"赣","没méi":"玫","兴xìng":"杏","中zhōng":"忠","正zhèng":"郑","为wèi":"未","重chóng":"崇","量liàng":"辆","数shù":"述","长zhǎng":"掌","假jià":"稼","喂wéi":"韦","便pián":"","行xíng":"刑","便biàn":"变","分fēn":"芬","地dì":"蒂","宿sù":"素","舍shè":"摄","行háng":"航"};
 /* SPELL:END */
 function spellParts(it){
   const C=hanOf(it), S=sylOf(it), parts=[];
@@ -1052,7 +1052,7 @@ function speakSeq(lines, onLine){
    Thanh nhẹ không có bản thu riêng: đọc theo thanh gốc của chữ (bảng TONE0 do tools/build_spell_fix.py tạo).
    Khối PINYIN dưới đây được tools/audio_units.js chạy lại để biết cần đóng gói những đoạn nào, nên phải tự đủ, không gọi hàm bên ngoài. */
 /* TONE0:BEGIN */
-const TONE0={"上":4,"谢":4,"气":4,"不":4,"系":4,"思":1,"字":4,"识":2,"个":4,"少":3,"候":4,"息":1,"吗":2,"白":2,"得":2,"同":2,"服":2,"楚":3,"吧":1,"置":4,"宜":2,"李":3,"看":4,"是":4,"们":2,"诉":4,"方":1,"难":2};
+const TONE0={"是":4,"谢":4,"少":3,"上":4,"气":4,"不":4,"系":4,"思":1,"字":4,"识":2,"个":4,"候":4,"息":1,"吗":2,"白":2,"得":2,"同":2,"服":2,"楚":3,"吧":1,"置":4,"宜":2,"李":3,"看":4,"们":2,"诉":4,"方":1,"难":2};
 /* TONE0:END */
 /* PINYIN:BEGIN */
 const PY_INI={b:"bo1",p:"po1",m:"mo1",f:"fo1",d:"de1",t:"te1",n:"ne1",l:"le1",g:"ge1",k:"ke1",h:"he1",j:"ji1",q:"qi1",x:"xi1",zh:"zhi1",ch:"chi1",sh:"shi1",r:"ri1",z:"zi1",c:"ci1",s:"si1"};
@@ -1483,7 +1483,7 @@ function lesson(l){
   app.append(h("div",null,h("h2",null,l.title),muted(l.sub)));
   app.append(h("div",{class:"intro",html:l.intro}));
   const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
-  const packs=[...new Set(l.items.map(it=>PACK_OF[it.zh]).filter(Boolean))];
+  const packs=l.start?[...new Set(l.items.map(it=>PACK_OF[it.zh]).filter(Boolean))]:[l.id];   /* bài khởi động dùng gói của bài gốc */
   packs.forEach(p=>loadPack(voice(),p));
   const D=dialogOf(l);
   if(D){
