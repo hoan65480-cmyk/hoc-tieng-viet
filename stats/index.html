@@ -174,7 +174,7 @@ function demoData(){
   [["entry",5],["pick-vi",3],["pick-zh",1.6],["day-0",4],["day-1",1.6],["day-2-6",1.1],["day-7-13",.5],["day-14-plus",.2],["who-live",1.4],["who-trip",.9],["who-biz",.6],["who-all",.4],
    ["open-tones",2.4],["done-tones",1.2],["open-greet",2],["done-greet",1.3],["open-nums",1.3],["done-nums",.6],["open-food",1.1],["done-food",.5],["open-express",.9],["done-express",.5],["open-calls",.7],["done-calls",.2],
    ["use-record",2.6],["use-check",1.4],["rec-ok",1.9],["voice-m",.5],["voice-f",.2],["dlg-listen",.9],["dlg-food",.5],["dlg-done-food",.3],["review",.8],["drill",.6],["trial",2.1],["trial-try",1.2],
-   ["rate-good-greet",.4],["rate-ok-nums",.15],["rate-bad-tones",.08],["inapp-wechat",1.5],["inapp-other",.3],
+   ["rate-good-greet",.4],["rate-ok-nums",.15],["rate-bad-tones",.08],["inapp-wechat",1.5],["inapp-other",.3],["wx-copy",.6],["wx-arrive",.4],["wx-later",.3],["zh-inapp-zalo",.8],["zh-inapp-copy",.3],
    ["zh-day-0",2.2],["zh-day-1",.8],["zh-day-2-6",.4],["zh-who-factory",.9],["zh-who-office",.6],["zh-who-service",.3],["zh-open-tones",1.5],["zh-done-tones",.7],["zh-open-greet",1.1],["zh-done-greet",.6],["zh-open-boss",.8],["zh-done-boss",.3],
    ["zh-use-record",1.2],["zh-use-spell",1.6],["zh-voice-m",.3],["zh-name",.9],["zh-name-share",.2],["zh-rate-good-greet",.2],
    ["dev-new",3.1],["app-new",2.2],["zh-dev-new",.9],["zh-app-new",1.7],["ret-1",.8],["zh-ret-1",.5],["ret-7",1.1],["zh-ret-7",.7],
@@ -278,7 +278,7 @@ function chanTable(list){
 
 /* ---------- 画面 ---------- */
 const ROUTES={vi:{trip:"来越南旅游",live:"在越南生活",biz:"来做生意或上班",all:"先看全部课程"},zh:{factory:"工厂、车间",office:"办公室",service:"服务、销售",china:"去中国",all:"先看全部课程"}};
-const FEATURES=[["use-record","录音对比"],["use-check","语音识别校对"],["rec-ok","录音成功"],["use-spell","拼读（学中文）"],["dlg-listen","听整段对话"],["dlg-","开始情景演练",/^dlg-(?!listen|done-)/],["dlg-done-","演练做完"],["review","开始复习"],["drill","开始强化记忆"],["trial","看到试读页"],["trial-try","试读页开口读了"],["voice-m","切到男声"],["voice-f","切回女声"],["name","打开中文名工具"],["name-share","分享中文名"],["script-t","切到繁体"],["feedback-copy","复制反馈联系方式"],["to-entry","从学中文切回入口"],["vx-ask","纠音：点了请母语者听"],["vx-join","纠音：起了昵称"],["vx-sent","纠音：发出求纠音"],["vx-help","纠音：打开帮人听"],["vx-replied","纠音：回了一条"],["vx-report","纠音：举报"],["cards-open","打开现场卡片"],["cards-play","现场卡片放录音"],["cards-big","现场卡片放大给人看"],["today-learn","今日一句：点了学会了"],["remind-open","打开每日提醒页"],["remind-","选了提醒时间",/^remind-\d{4}$/],["a2hs-open","看加到主屏幕的方法"],["a2hs-ok","安卓一键装到主屏幕"],["standalone","从主屏幕图标打开（按天）"],["pwa-new","苹果主屏幕图标第一次打开"],["streak-3","连续学满 3 天"],["streak-7","连续学满 7 天"]];
+const FEATURES=[["use-record","录音对比"],["use-check","语音识别校对"],["rec-ok","录音成功"],["use-spell","拼读（学中文）"],["dlg-listen","听整段对话"],["dlg-","开始情景演练",/^dlg-(?!listen|done-)/],["dlg-done-","演练做完"],["review","开始复习"],["drill","开始强化记忆"],["trial","看到试读页"],["trial-try","试读页开口读了"],["voice-m","切到男声"],["voice-f","切回女声"],["name","打开中文名工具"],["name-share","分享中文名"],["script-t","切到繁体"],["feedback-copy","复制反馈联系方式"],["to-entry","从学中文切回入口"],["vx-ask","纠音：点了请母语者听"],["vx-join","纠音：起了昵称"],["vx-sent","纠音：发出求纠音"],["vx-help","纠音：打开帮人听"],["vx-replied","纠音：回了一条"],["vx-report","纠音：举报"],["cards-open","打开现场卡片"],["cards-play","现场卡片放录音"],["cards-big","现场卡片放大给人看"],["today-learn","今日一句：点了学会了"],["remind-open","打开每日提醒页"],["remind-","选了提醒时间",/^remind-\d{4}$/],["a2hs-open","看加到主屏幕的方法"],["a2hs-ok","安卓一键装到主屏幕"],["standalone","从主屏幕图标打开（按天）"],["pwa-new","苹果主屏幕图标第一次打开"],["streak-3","连续学满 3 天"],["streak-7","连续学满 7 天"],["wx-copy","微信里点了复制网址"],["wx-copy-fail","微信里没能复制"],["wx-later","微信里选了先看看"],["wx-reprompt","微信里点录音时又提醒"],["wx-arrive","复制后到浏览器打开了"],["inapp-copy","Zalo 等应用里复制了地址"],["inapp-copy-fail","Zalo 等应用里没能复制"],["inapp-later","Zalo 等应用里选了先看看"],["inapp-arrive","复制后到浏览器打开了（学中文）"]];
 function rows(list,opt){ opt=opt||{};
   if(!list.length) return h("p",{class:"empty"},opt.empty||"这段时间还没有数据。");
   const max=Math.max(...list.map(x=>Math.max(x.count||0,x.open||0)),1);
@@ -364,7 +364,8 @@ function render(){
       panel("留存率","按设备","第 2 天回来：最近一周的新设备里，第二天又打开的比例。一周后还回来：满 7 天的新设备里，第 7 天以后又打开过的比例。下面的表把第一周用过现场卡片、加了每日提醒的设备单独拿出来，和全部新设备比。",retBox(retention(state.data.all,state.app))),
       panel("学习路线","选了哪条","",rows(D.group("who-",(a,n)=>ROUTES[a][n]),{limit:10,empty:"这段时间还没有人选路线。"})),
       panel("课后评价","有用 / 一般 / 没用","",rateBox(D.rate)),
-      panel("在别的应用里打开","微信等内嵌浏览器","这些人会看到「换到浏览器打开」的提醒。",rows(D.group("inapp-",(a,n)=>n==="wechat"?"微信里打开":"其他应用里打开"),{limit:4,empty:"这段时间没有人在内嵌浏览器里打开。"}))),
+      panel("在别的应用里打开","微信、Zalo 等内嵌浏览器","这些人会看到「换到浏览器打开」的提醒。",rows(D.group("inapp-",(a,n)=>({wechat:"微信里打开",zalo:"Zalo 里打开",other:"其他应用里打开"})[n]).filter(x=>/打开$/.test(x.name)),{limit:4,empty:"这段时间没有人在内嵌浏览器里打开。"}),
+        wxLine(D))),
     h("div",{class:"col"},
       panel("国家和地区","","",side("locations")),
       panel("语言","浏览器语言","刚打开收集，之前的访问没有这项。",side("languages","还没有语言数据。")),
@@ -379,6 +380,9 @@ function render(){
   root.append(h("p",{class:"fine"},"访客按设备算，同一台设备只算一次。清掉浏览器数据、换个浏览器打开（比如先在微信里打开，再到 Safari 打开），会算成新的设备。"+Number(CUTOVER.slice(5,7))+" 月 "+Number(CUTOVER.slice(8))+" 日和以前的数据还没有设备记录，是按旧数据估算的。"));
   drawTrend(cv,D); window.onresize=()=>drawTrend(cv,D);
 }
+/* 微信里看到提醒的人，有多少点了复制网址、多少真的到浏览器打开了 */
+function wxLine(D){ const o=D.want("vi")?D.ev.vi:{}, n=o["inapp-wechat"]||0; if(!n) return null;
+  return h("p",{class:"hint",style:"margin-top:8px"},"微信里打开 "+fmt(n)+" 次：点了复制网址 "+fmt(o["wx-copy"]||0)+" 次（"+pct(o["wx-copy"]||0,n)+"），复制后到浏览器打开 "+fmt(o["wx-arrive"]||0)+" 次。"); }
 function split2(fresh,back){ const t=fresh+back; if(!t) return null;
   return h("div",{style:"margin-bottom:10px"}, h("div",{class:"split"}, h("div",{style:"width:"+(fresh/t*100)+"%;background:var(--hot)"},fresh?pct(fresh,t):""), h("div",{style:"width:"+(back/t*100)+"%;background:var(--good)"},back?pct(back,t):"")),
     h("div",{class:"legend"}, h("span",null,h("i",{style:"background:var(--hot)"}),"新访客 "+fmt(fresh)), h("span",null,h("i",{style:"background:var(--good)"}),"回访 "+fmt(back)))); }

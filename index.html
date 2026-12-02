@@ -189,7 +189,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .bub .z{font-size:13.5px;color:var(--muted)}
 .q .w.sm{font-size:21px}
 .wide{align-self:stretch;padding:12px}
-.inapp{position:sticky;top:0;z-index:5;background:var(--warn-soft);border-bottom:1px solid var(--warn);padding:10px 16px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.inapp{position:relative;z-index:5;background:var(--warn-soft);border-bottom:1px solid var(--warn);padding:10px 16px;font-size:14px;display:flex;flex-direction:column;gap:6px}
 .inapp b{font-size:15px}
 .inapp .btn{min-height:34px;padding:4px 14px}
 :root[lang="zh-Hant"]{--zh:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
@@ -646,7 +646,7 @@ function setCfg(k,v){ const st=store.get(); st.cfg=st.cfg||{}; st.cfg[k]=v; stor
    表由 tools/build_zh_tw.py 用 OpenCC 生成：c 是逐字对照，x 是逐字转会出错、需要整词替换的词。
    改了任何中文（加课、改文案）之后要重新运行那个脚本。 */
 /* ZH-T:BEGIN */
-const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個临臨为為举舉么麼义義乌烏乐樂习習书書买買于於亲親仅僅从從仓倉们們价價优優会會伞傘传傳体體余餘侧側储儲儿兒关關兴興内內册冊写寫冲衝况況准準几幾击擊刘劉则則刚剛创創删刪别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國图圖圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將尽盡属屬岘峴币幣师師带帶帮幫干幹并並广廣库庫应應开開异異张張弹彈强強当當录錄径徑忆憶态態惯慣户戶托託扩擴扫掃扬揚扰擾护護报報拦攔拨撥择擇换換据據数數断斷无無旧舊时時昵暱显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊满滿灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電画畫监監盘盤着著码碼础礎确確礼禮离離种種称稱稳穩签籤简簡类類粤粵粮糧紧緊纠糾红紅约約线線练練组組终終绍紹经經结結给給络絡统統继繼续續绿綠缓緩缩縮网網联聯肤膚脑腦脚腳脸臉腭顎节節苹蘋范範药藥营營蓝藍虚虛补補装裝见見规規视視览覽计計订訂认認让讓议議记記讲講许許设設访訪证證评評识識诉訴词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹败敗账賬货貨质質购購贱賤贴貼贵貴费費资資赖賴车車转轉轮輪软軟轻輕载載较較辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀链鏈锁鎖锐銳错錯键鍵长長门門闭閉问問间間队隊阳陽际際险險随隨难難霉黴静靜韵韻页頁顶頂项項顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓馈饋马馬驾駕验驗骚騷骤驟鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","下载日历文件":"下載日曆文件","下载的日历文件也能导入":"下載的日曆文件也能導入","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","他们用语音回复":"他們用語音回覆","先花半分钟试一句":"先花半分鐘試一句","出入境与签证":"出入境與簽證","分钟":"分鐘","分钟内补发":"分鐘內補發","分钟日程":"分鐘日程","刮胡子":"刮鬍子","加到手机日历":"加到手機日曆","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","听回复":"聽回覆","周末你做什么":"週末你做什麼","回复会留着等你":"回覆會留著等你","在手机日历里删掉这个日程就行":"在手機日曆裡刪掉這個日程就行","在手机日历里加一个每天重复的":"在手機日曆裡加一個每天重複的","在这台设备上复制进度码":"在這台設備上複製進度碼","备注":"備註","复习":"複習","复习中":"複習中","复习到期的词":"複習到期的詞","复习安排":"複習安排","复习完一轮":"複習完一輪","复制失败":"複製失敗","复制微信号":"複製微信號","复制结果":"複製結果","复制网址":"複製網址","复制进度码":"複製進度碼","复用识别器":"複用識別器","大约四十分钟":"大約四十分鐘","天后自动删除":"天后自動刪除","字尽量大":"字儘量大","宽松":"寬鬆","尽量用本课已经教过的句子":"儘量用本課已經教過的句子","已复制":"已複製","已复制网址":"已複製網址","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","很多国行手机干脆没有":"很多國行手機乾脆沒有","微信号已复制":"微信號已複製","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","或苹果日历":"或蘋果日曆","手机日历里会加一个每天重复的":"手機日曆裡會加一個每天重複的","手机自带的日历能打开日历文件的话":"手機自帶的日曆能打開日曆文件的話","摩托":"摩托","摩托车":"摩托車","整句可以反复对比着听":"整句可以反覆對比著聽","新回复":"新回覆","日历":"日曆","日历加最省事":"日曆加最省事","日历打不开":"日曆打不開","日历的添加页面":"日曆的添加頁面","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","有人回复后":"有人回覆後","染发":"染髮","没关系":"沒關係","没填联系方式时是空的":"沒填聯繫方式時是空的","没能自动复制":"沒能自動複製","点了以后在弹出的日历窗口里点":"點了以後在彈出的日曆窗口裡點","现在没人在线也没关系":"現在沒人在線也沒關係","理发":"理髮","的句子当天会进复习":"的句子當天會進複習","第一周用过的功能":"第一週用過的功能","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","让人第一分钟就体验到发音校对":"讓人第一分鐘就體驗到發音校對","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","请长按这个网址复制":"請長按這個網址複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","还没有人回复":"還沒有人回覆","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","这句已放进今天的复习":"這句已放進今天的複習","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
+const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個临臨为為举舉么麼义義乌烏乐樂习習书書买買于於亲親仅僅从從仓倉们們价價优優会會伞傘传傳体體余餘侧側储儲儿兒关關兴興内內册冊写寫冲衝况況准準几幾击擊刘劉则則刚剛创創删刪别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國图圖圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將尽盡属屬岘峴币幣师師带帶帮幫干幹并並广廣库庫应應开開异異张張弹彈强強当當录錄径徑忆憶态態惯慣户戶托託扩擴扫掃扬揚扰擾护護报報拦攔拨撥择擇换換据據摆擺数數断斷无無旧舊时時昵暱显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊满滿灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電画畫监監盘盤着著码碼础礎确確礼禮离離种種称稱稳穩签籤简簡类類粤粵粮糧紧緊纠糾红紅约約线線练練组組终終绍紹经經结結给給络絡统統继繼续續绿綠缓緩缩縮网網联聯肤膚脑腦脚腳脸臉腭顎节節苹蘋范範药藥营營蓝藍虚虛补補装裝见見规規视視览覽计計订訂认認让讓议議记記讲講许許设設访訪证證评評识識诉訴词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹败敗账賬货貨质質购購贱賤贴貼贵貴费費资資赖賴车車转轉轮輪软軟轻輕载載较較辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀链鏈锁鎖锐銳错錯键鍵长長门門闭閉问問间間队隊阳陽际際险險随隨难難霉黴静靜韵韻页頁顶頂项項顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓馈饋马馬驾駕验驗骚騷骤驟鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","下载日历文件":"下載日曆文件","下载的日历文件也能导入":"下載的日曆文件也能導入","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","他们用语音回复":"他們用語音回覆","先花半分钟试一句":"先花半分鐘試一句","出入境与签证":"出入境與簽證","分钟":"分鐘","分钟内补发":"分鐘內補發","分钟日程":"分鐘日程","刮胡子":"刮鬍子","加到手机日历":"加到手機日曆","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","听回复":"聽回覆","周末你做什么":"週末你做什麼","回复会留着等你":"回覆會留著等你","在手机日历里删掉这个日程就行":"在手機日曆裡刪掉這個日程就行","在手机日历里加一个每天重复的":"在手機日曆裡加一個每天重複的","在这台设备上复制进度码":"在這台設備上複製進度碼","备注":"備註","复习":"複習","复习中":"複習中","复习到期的词":"複習到期的詞","复习安排":"複習安排","复习完一轮":"複習完一輪","复制失败":"複製失敗","复制微信号":"複製微信號","复制文字":"複製文字","复制的网址带":"複製的網址帶","复制结果":"複製結果","复制网址":"複製網址","复制进度码":"複製進度碼","复制链接":"複製鏈接","复用识别器":"複用識別器","大约四十分钟":"大約四十分鐘","天后自动删除":"天后自動刪除","字尽量大":"字儘量大","宽松":"寬鬆","尽量用本课已经教过的句子":"儘量用本課已經教過的句子","已复制":"已複製","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","很多国行手机干脆没有":"很多國行手機乾脆沒有","微信号已复制":"微信號已複製","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","或者复制网址":"或者複製網址","或苹果日历":"或蘋果日曆","手机日历里会加一个每天重复的":"手機日曆裡會加一個每天重複的","手机自带的日历能打开日历文件的话":"手機自帶的日曆能打開日曆文件的話","摩托":"摩托","摩托车":"摩托車","整句可以反复对比着听":"整句可以反覆對比著聽","新回复":"新回覆","日历":"日曆","日历加最省事":"日曆加最省事","日历打不开":"日曆打不開","日历的添加页面":"日曆的添加頁面","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","有人回复后":"有人回覆後","染发":"染髮","没关系":"沒關係","没填联系方式时是空的":"沒填聯繫方式時是空的","没能自动复制":"沒能自動複製","点了以后在弹出的日历窗口里点":"點了以後在彈出的日曆窗口裡點","现在没人在线也没关系":"現在沒人在線也沒關係","理发":"理髮","的句子当天会进复习":"的句子當天會進複習","第一周用过的功能":"第一週用過的功能","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","让人第一分钟就体验到发音校对":"讓人第一分鐘就體驗到發音校對","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","请长按下面的网址复制":"請長按下面的網址複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","还没有人回复":"還沒有人回覆","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","这句已放进今天的复习":"這句已放進今天的複習","邻里寒暄":"鄰里寒暄","都不行就把网址摆出来让人长按复制":"都不行就把網址擺出來讓人長按複製","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
 /* ZH-T:END */
 const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
 const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
@@ -840,6 +840,7 @@ function showHelp(text){
   const b=$("#ttsHelp"); if(!b) return;
   b.replaceChildren(
     h("b",null,"没有声音？"),
+    INAPP?h("div",null,h("b",null,"你在"+(WX?"微信":"别的应用")+"里打开的："),"换到手机浏览器（点右上角「···」→「在浏览器打开」）通常就有声音了。"):null,
     h("div",null,"这台手机多半没装越南语语音。先确认媒体音量已开、没开静音，然后："),
     h("div",null,"安卓：设置 → 搜索「文字转语音」→ 首选引擎选 Google 语音服务 → 安装语音数据 → 越南语。华为、小米等国行手机需要先装「Google 语音服务」。"),
     h("div",null,"苹果：先把机身侧面的静音开关拨到响铃，调大音量。还没声音就打开 设置 → 辅助功能 → 朗读内容 → 声音 → 越南语，下载一个声音。"),
@@ -1041,7 +1042,7 @@ let activeRec=null;
 function recognize(item, btn, res){
   if(activeRec){ const same=activeRec.btn===btn; activeRec.stop(!same); if(same) return; }
   if(!SR) return;
-  stats.ev("use-check",true);
+  stats.ev("use-check",true); inAppTip(res);
   stopAll();
   let rec; try{ rec=new SR(); }catch(e){ return; }
   rec.lang="vi-VN"; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
@@ -1210,7 +1211,7 @@ async function record(item, btn, res){
   if(recState){ recState.stop(); return; }
   if(recPending) return;   /* 麦克风还在打开时又点了一次：忽略，不然会同时开两个录音 */
   stats.ev("use-record",true);
-  stopAll();
+  stopAll(); inAppTip(res);
   if(micBlocked || !navigator.mediaDevices || !window.MediaRecorder){ fileFallback(item,res,"这里不能直接用麦克风，改为录好后上传："); return; }
   let stream; const label=btn.textContent; recPending=true; btn.textContent="准备中…";
   try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
@@ -1853,24 +1854,72 @@ document.addEventListener("keydown",e=>{
   }
 });
 /* ============ 在微信等应用里打开时，提醒换到手机浏览器 ============
-   微信、QQ、抖音这类应用自带的浏览器常常没有朗读声音，也可能录不了音，用户会以为应用坏了。
-   链接多半是在微信群里被点开的，所以一进来就在页面顶部提示。点“知道了”后本次不再出现。 */
+   微信、QQ、抖音这类应用自带的浏览器常常录不了音，有的也没有朗读声音，用户会以为应用坏了。
+   链接多半是在微信群里被点开的，所以一进来就在页面顶部提示，配一张图说明点哪里。点“先在这里看看”后本次不再出现；
+   之后点录音时再在那一句下面提醒一次。复制的网址带 utm_source=wx-copy，到浏览器打开时记 wx-arrive，看有多少人真的换过去了。 */
+const WX=/MicroMessenger/i.test(navigator.userAgent);
+const INAPP=WX||/\bQQ\/|Weibo|DingTalk|AlipayClient|aweme|BytedanceWebview|xhsdiscover/i.test(navigator.userAgent);
+const WX_FIG=`<svg viewBox="0 0 360 150" role="img" aria-label="点右上角的「···」，再选「在浏览器打开」" style="width:100%;max-width:380px;height:auto;display:block">
+<rect x="3" y="6" width="162" height="138" rx="14" fill="var(--surface)" stroke="var(--line)"/>
+<path d="M3 20a14 14 0 0 1 14-14h134a14 14 0 0 1 14 14v22H3z" fill="var(--bg)"/>
+<text x="16" y="29" font-size="12" fill="var(--muted)">越南语起步</text>
+<circle cx="140" cy="24" r="13" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+<text x="140" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">···</text>
+<circle cx="152" cy="48" r="9" fill="var(--bad)"/><text x="152" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text>
+<rect x="16" y="56" width="110" height="8" rx="4" fill="var(--line)"/><rect x="16" y="72" width="132" height="8" rx="4" fill="var(--line)"/>
+<rect x="16" y="88" width="96" height="8" rx="4" fill="var(--line)"/><rect x="16" y="104" width="120" height="8" rx="4" fill="var(--line)"/>
+<path d="M172 75h12m-5-5 5 5-5 5" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="195" y="6" width="162" height="138" rx="14" fill="var(--surface)" stroke="var(--line)"/>
+<path d="M195 70h162v60a14 14 0 0 1-14 14H209a14 14 0 0 1-14-14z" fill="var(--bg)"/>
+<circle cx="220" cy="96" r="13" fill="var(--line)"/><text x="220" y="125" text-anchor="middle" font-size="9.5" fill="var(--muted)">收藏</text>
+<circle cx="262" cy="96" r="13" fill="var(--line)"/><text x="262" y="125" text-anchor="middle" font-size="9.5" fill="var(--muted)">复制链接</text>
+<circle cx="316" cy="96" r="13" fill="var(--accent-soft)" stroke="var(--bad)" stroke-width="2.5"/>
+<circle cx="316" cy="96" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<text x="316" y="125" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">在浏览器打开</text>
+<circle cx="332" cy="80" r="9" fill="var(--bad)"/><text x="332" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">2</text>
+<rect x="210" y="22" width="100" height="8" rx="4" fill="var(--line)"/><rect x="210" y="38" width="124" height="8" rx="4" fill="var(--line)"/>
+</svg>`;
+function switchUrl(){
+  let camp=""; try{ const q=new URLSearchParams(location.search); camp=q.get("utm_campaign")||q.get("campaign")||""; }catch(e){}
+  return location.origin+location.pathname+"?utm_source=wx-copy"+(camp?"&utm_campaign="+encodeURIComponent(camp):"");
+}
+/* 复制文字：先用新接口，不行再用老办法（微信里新接口常常用不了）；都不行就把网址摆出来让人长按复制 */
+function copyText(text, ok, fail){
+  const old=()=>{ try{ const t=document.createElement("textarea"); t.value=text; t.setAttribute("readonly",""); t.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+    document.body.append(t); t.focus(); t.select(); t.setSelectionRange(0,text.length); const r=document.execCommand("copy"); t.remove(); r?ok():fail(); }catch(e){ fail(); } };
+  try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(ok,old); else old(); }catch(e){ old(); }
+}
+function copyUrlRow(){
+  const url=switchUrl(), msg=h("div",{class:"fine"});
+  const btn=h("button",{class:"btn pri",onclick:()=>copyText(url,
+    ()=>{ stats.ev("wx-copy",true); msg.replaceChildren("已复制。打开 Safari 或 Chrome，在地址栏粘贴就能接着用。"); },
+    ()=>{ stats.ev("wx-copy-fail",true); msg.replaceChildren("没能自动复制，请长按下面的网址复制：", h("input",{class:"code",value:url,readonly:"","aria-label":"网址",onclick:e=>e.target.select()})); })},"复制网址");
+  return {btn,msg};
+}
 function inAppNotice(){
-  const ua=navigator.userAgent, wx=/MicroMessenger/i.test(ua);
-  if(!wx && !/\bQQ\/|Weibo|DingTalk|AlipayClient|aweme|BytedanceWebview|xhsdiscover/i.test(ua)) return;
+  if(!INAPP){ if(/[?&]utm_source=wx-copy/.test(location.search)) stats.ev("wx-arrive",true); return; }
   let seen=false; try{ seen=sessionStorage.getItem("viqibu_inapp")==="1"; }catch(e){}
   if(seen) return;
-  stats.ev(wx?"inapp-wechat":"inapp-other");
-  const box=$("#inapp"), url=location.origin+location.pathname, msg=h("span",{class:"fine"});
+  stats.ev(WX?"inapp-wechat":"inapp-other");
+  const box=$("#inapp"), c=copyUrlRow();
   box.replaceChildren(
     h("b",null,"建议换到手机浏览器里打开"),
-    h("div",null,"你正在"+(wx?"微信":"别的应用")+"里看这个页面，这里常常没有朗读声音，也可能录不了音。请点右上角的「···」，选择「在浏览器打开」。苹果手机用 Safari，安卓手机用 Chrome。"),
-    h("div",{class:"btns"},
-      h("button",{class:"btn pri",onclick:()=>{ const fail=()=>{ msg.textContent="没能自动复制，请长按这个网址复制："+url; };
-        try{ navigator.clipboard.writeText(url).then(()=>{ msg.textContent="已复制网址，到浏览器里粘贴打开。"; },fail); }catch(e){ fail(); } }},"复制网址"),
-      h("button",{class:"btn",onclick:()=>{ box.hidden=true; try{ sessionStorage.setItem("viqibu_inapp","1"); }catch(e){} }},"知道了，先看看")),
-    msg);
+    h("div",null,"你正在"+(WX?"微信":"别的应用")+"里看这个页面，这里常常录不了音，有的手机也没有朗读声音。换到浏览器只要两步："),
+    WX?h("div",{html:WX_FIG}):null,
+    h("div",null,"① 点右上角的「···」　② 选「在浏览器打开」"+(IOS?"（也可能叫「在 Safari 中打开」或「在默认浏览器中打开」）":"")+"。打开后苹果手机用的是 Safari，安卓手机用的是 Chrome 或手机自带浏览器。"),
+    h("div",{class:"btns"}, c.btn,
+      h("button",{class:"btn",onclick:()=>{ stats.ev("wx-later",true); box.hidden=true; try{ sessionStorage.setItem("viqibu_inapp","1"); }catch(e){} }},"先在这里看看")),
+    c.msg,
+    h("div",{class:"fine"},"不换也能先看课文、听录音；要录音、跟读的时候再换。"));
   box.hidden=false;
+}
+/* 在微信等应用里点了录音或跟读：在这一句下面再提醒一次（每次打开页面只提醒一次） */
+let inAppTipped=false;
+function inAppTip(res){
+  if(!INAPP||inAppTipped) return; inAppTipped=true; stats.ev("wx-reprompt",true);
+  const c=copyUrlRow();
+  res.before(h("div",{class:"note"}, h("b",null,"在"+(WX?"微信":"这个应用")+"里多半录不了音。"),"点右上角「···」，选「在浏览器打开」；或者复制网址，到浏览器里打开。",
+    h("div",{class:"btns",style:"margin-top:6px"},c.btn), c.msg));
 }
 /* 反馈入口：首页底部显示开发者的微信号，留空则不显示。这个号码是公开的，改之前先问用户。 */
 const FEEDBACK={wechat:"13510679997"};

@@ -2020,20 +2020,29 @@ function transfer(){
   window.scrollTo(0,0);
 }
 /* Mở trong Zalo, Facebook, TikTok… thì thường không có tiếng đọc và không ghi âm được: nhắc mở bằng trình duyệt. */
+/* Sao chép: thử cách mới trước, không được thì dùng cách cũ (trong Zalo, Facebook cách mới hay không chạy); vẫn không được thì hiện địa chỉ để nhấn giữ sao chép */
+function copyText(text, ok, fail){
+  const old=()=>{ try{ const t=document.createElement("textarea"); t.value=text; t.setAttribute("readonly",""); t.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+    document.body.append(t); t.focus(); t.select(); t.setSelectionRange(0,text.length); const r=document.execCommand("copy"); t.remove(); r?ok():fail(); }catch(e){ fail(); } };
+  try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(ok,old); else old(); }catch(e){ old(); }
+}
+/* Địa chỉ sao chép có utm_source=inapp-copy: mở bằng trình duyệt thì ghi inapp-arrive, xem có bao nhiêu người chuyển sang được. Mã kênh cũ vẫn giữ. */
 function inAppNotice(){
   const ua=navigator.userAgent, zalo=/Zalo/i.test(ua);
-  if(!zalo && !/FBAN|FBAV|FB_IAB|Messenger|Instagram|musical_ly|BytedanceWebview|TikTok|Line\/|MicroMessenger/i.test(ua)) return;
+  if(!zalo && !/FBAN|FBAV|FB_IAB|Messenger|Instagram|musical_ly|BytedanceWebview|TikTok|Line\/|MicroMessenger/i.test(ua)){ if(/[?&]utm_source=inapp-copy/.test(location.search)) stats.ev("inapp-arrive",true); return; }
   let seen=false; try{ seen=sessionStorage.getItem("zhdilam_inapp")==="1"; }catch(e){}
   if(seen) return;
   stats.ev(zalo?"inapp-zalo":"inapp-other");
-  const box=$("#inapp"), url=location.origin+location.pathname, msg=h("span",{class:"fine"});
+  let camp=""; try{ const q=new URLSearchParams(location.search); camp=q.get("utm_campaign")||q.get("campaign")||""; }catch(e){}
+  const box=$("#inapp"), url=location.origin+location.pathname+"?utm_source=inapp-copy"+(camp?"&utm_campaign="+encodeURIComponent(camp):""), msg=h("span",{class:"fine"});
   box.replaceChildren(
     h("b",null,"Nên mở bằng trình duyệt của điện thoại"),
     h("div",null,"Bạn đang xem trang này trong "+(zalo?"Zalo":"một ứng dụng khác")+". Ở đây thường không có tiếng đọc và không ghi âm được. Hãy bấm dấu “···” hoặc “⋮” ở góc trên, chọn “Mở bằng trình duyệt”. iPhone dùng Safari, Android dùng Chrome."),
     h("div",{class:"btns"},
-      h("button",{class:"btn pri",onclick:()=>{ const fail=()=>{ msg.textContent="Không tự sao chép được, hãy nhấn giữ để sao chép địa chỉ: "+url; };
-        try{ navigator.clipboard.writeText(url).then(()=>{ msg.textContent="Đã sao chép địa chỉ, dán vào trình duyệt để mở."; },fail); }catch(e){ fail(); } }},"Sao chép địa chỉ"),
-      h("button",{class:"btn",onclick:()=>{ box.hidden=true; try{ sessionStorage.setItem("zhdilam_inapp","1"); }catch(e){} }},"Đã hiểu, xem trước đã")),
+      h("button",{class:"btn pri",onclick:()=>copyText(url,
+        ()=>{ stats.ev("inapp-copy",true); msg.replaceChildren("Đã sao chép địa chỉ, dán vào trình duyệt để mở."); },
+        ()=>{ stats.ev("inapp-copy-fail",true); msg.replaceChildren("Không tự sao chép được, hãy nhấn giữ để sao chép địa chỉ: ", h("input",{class:"code",value:url,readonly:"","aria-label":"Địa chỉ",onclick:e=>e.target.select()})); })},"Sao chép địa chỉ"),
+      h("button",{class:"btn",onclick:()=>{ stats.ev("inapp-later",true); box.hidden=true; try{ sessionStorage.setItem("zhdilam_inapp","1"); }catch(e){} }},"Đã hiểu, xem trước đã")),
     msg);
   box.hidden=false;
 }
