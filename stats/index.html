@@ -88,6 +88,7 @@ details summary{cursor:pointer;color:var(--muted);font-family:var(--mono);font-s
 table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
 td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
 .scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+.retg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.retg .kpi .v{font-size:30px}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.kpi .v{font-size:28px}canvas{height:200px}}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
@@ -174,7 +175,8 @@ function demoData(){
    ["rate-good-greet",.4],["rate-ok-nums",.15],["rate-bad-tones",.08],["inapp-wechat",1.5],["inapp-other",.3],
    ["zh-day-0",2.2],["zh-day-1",.8],["zh-day-2-6",.4],["zh-who-factory",.9],["zh-who-office",.6],["zh-who-service",.3],["zh-open-tones",1.5],["zh-done-tones",.7],["zh-open-greet",1.1],["zh-done-greet",.6],["zh-open-boss",.8],["zh-done-boss",.3],
    ["zh-use-record",1.2],["zh-use-spell",1.6],["zh-voice-m",.3],["zh-name",.9],["zh-name-share",.2],["zh-rate-good-greet",.2],
-   ["dev-new",3.1],["app-new",2.2],["zh-dev-new",.9],["zh-app-new",1.7]].forEach(([n,s])=>ev(n,s));
+   ["dev-new",3.1],["app-new",2.2],["zh-dev-new",.9],["zh-app-new",1.7],["ret-1",.8],["zh-ret-1",.5],["ret-7",.4],["zh-ret-7",.2],
+   ["src-wx-dianshang",1.2],["src-fb-group",.8],["r1-wx-dianshang",.4],["r7-wx-dianshang",.2],["zh-r1-fb-group",.3]].forEach(([n,s])=>ev(n,s));
   const tot=mk(11), list=a=>a.map(([name,count])=>({name,count,id:name}));
   return {total:{total:hits.reduce((a,x)=>a+x.count,0),total_events:hits.filter(x=>x.event).reduce((a,x)=>a+x.count,0),stats:tot},hits,all,
     side:{locations:list([["Vietnam",120*days],["China",44*days],["Taiwan",12*days],["Thailand",5*days]]),languages:list([["Chinese (zh-CN)",96*days],["Vietnamese (vi)",61*days],["Chinese (zh-TW)",11*days],["English",7*days]]),
@@ -217,6 +219,48 @@ function devices(hits,app){
     else t+= app==="vi"?v("app-new") : app==="zh"?z("app-new") : v("dev-new")+z("dev-new");
   }
   return t;
+}
+
+/* ---------- 留存和渠道（按设备） ---------- */
+function dayMap(hits){ const m={vi:{},zh:{}};
+  for(const x of hits||[]){ if(!x.event) continue; const zh=x.path.startsWith("zh-"), a=zh?"zh":"vi", n=zh?x.path.slice(3):x.path;
+    const o=m[a][n]||(m[a][n]={}); for(const s of x.stats||[]) o[s.day]=(o[s.day]||0)+(s.daily||0); }
+  return m; }
+function newOn(m,a,d){ const v=k=>(m.vi[k]||{})[d]||0, z=k=>(m.zh[k]||{})[d]||0;   /* 某一天第一次进入这个应用的设备，算法同 devices() */
+  if(d<=CUTOVER) return a==="vi"?Math.max(0,v("day-0")-v("pick-zh")):z("day-0");
+  return a==="vi"?v("app-new"):z("app-new"); }
+const dayStr=(t,add)=>{ const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+(add||0)); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+/* 第 2 天回来：最近 7 批已经过完第二天的新设备（前天往回数 7 天）里，第二天又打开的比例。
+   一周后还回来：上线以来所有满 7 天的新设备里，第 7 天以后又打开过的比例。两个应用分开算再相加。 */
+function retention(hits,app){
+  const m=dayMap(hits), apps=app==="all"?["vi","zh"]:[app], now=new Date();
+  let c1=0,r1=0,c7=0,r7=0;
+  for(let k=2;k<=8;k++){ const c=dayStr(now,-k); if(c<CUTOVER) continue; const nx=dayStr(now,-k+1);
+    for(const a of apps){ c1+=newOn(m,a,c); r1+=(m[a]["ret-1"]||{})[nx]||0; } }
+  const last=dayStr(now,-7);
+  for(const a of apps){
+    const days=new Set(); for(const n of ["day-0","app-new","pick-zh"]) for(const d in (m[a][n]||{})) days.add(d);
+    for(const d of days) if(d<=last) c7+=newOn(m,a,d);
+    for(const d in (m[a]["ret-7"]||{})) r7+=m[a]["ret-7"][d];
+  }
+  return {c1,r1,c7,r7};
+}
+function channels(hits,app){
+  const m=dayMap(hits), apps=app==="all"?["vi","zh"]:[app], tot=(a,n)=>Object.values(m[a][n]||{}).reduce((x,y)=>x+y,0), out={};
+  const row=s=>out[s]||(out[s]={src:s,n:0,r1:0,r7:0});
+  for(const a of ["vi","zh"]) for(const n in m[a]){ const k=n.match(/^src-(.+)$/); if(k) row(k[1]).n+=tot(a,n); }
+  for(const a of apps) for(const n in m[a]){ const k=n.match(/^r([17])-(.+)$/); if(k) row(k[2])["r"+k[1]]+=tot(a,n); }
+  return Object.values(out).sort((x,y)=>y.n-x.n||x.src.localeCompare(y.src));
+}
+function retBox(r){
+  const one=(label,hit,base,wait)=>h("div",{class:"kpi",style:"--c:var(--good)"}, h("div",{class:"l"},label), h("div",{class:"v"},base?pct(hit,base):"—"),
+    h("div",{class:"s"},base?fmt(base)+" 台里回来了 "+fmt(hit)+" 台":wait));
+  return h("div",{class:"retg"}, one("第 2 天回来",r.r1,r.c1,"前天和更早的新设备过完第二天才有数"), one("一周后还回来",r.r7,r.c7,"第一批设备满一周后才有数"));
+}
+function chanTable(list){
+  if(!list.length) return h("p",{class:"empty"},"还没有带渠道标记的新设备。发链接时在后面加 ?utm_campaign=名字。");
+  return h("table",null, h("tr",null,h("th",null,"渠道"),h("th",null,"新设备"),h("th",null,"第 2 天回来"),h("th",null,"一周后回来")),
+    list.map(x=>h("tr",null,h("td",null,x.src),h("td",null,fmt(x.n)),h("td",null,fmt(x.r1)),h("td",null,fmt(x.r7)))));
 }
 
 /* ---------- 画面 ---------- */
@@ -303,6 +347,7 @@ function render(){
       panel("入口选择","学越南语 / 学中文","第一次打开主链接时选了哪一边。",split(D.ev.vi["pick-vi"]||0,D.ev.vi["pick-zh"]||0,"我要学越南语","Tôi muốn học tiếng Trung")),
       panel("新访客与回访","按设备","新访客每台设备只算一次；回访按天算，同一台设备隔天又来，每天算一次。回访多说明真的在用。",
         split2(fresh,back), rows(D.group("day-",(a,n)=>({"1":"第 2 天回来","2-6":"第 3–7 天回来","7-13":"第 2 周回来","14-plus":"两周后还在用"}[n])).filter(x=>x.name!=="0"),{limit:10,empty:"这段时间还没有人隔天回来。"})),
+      panel("留存率","按设备","第 2 天回来：最近一周的新设备里，第二天又打开的比例。一周后还回来：满 7 天的新设备里，第 7 天以后又打开过的比例。",retBox(retention(state.data.all,state.app))),
       panel("学习路线","选了哪条","",rows(D.group("who-",(a,n)=>ROUTES[a][n]),{limit:10,empty:"这段时间还没有人选路线。"})),
       panel("课后评价","有用 / 一般 / 没用","",rateBox(D.rate)),
       panel("在别的应用里打开","微信等内嵌浏览器","这些人会看到「换到浏览器打开」的提醒。",rows(D.group("inapp-",(a,n)=>n==="wechat"?"微信里打开":"其他应用里打开"),{limit:4,empty:"这段时间没有人在内嵌浏览器里打开。"}))),
@@ -311,6 +356,7 @@ function render(){
       panel("语言","浏览器语言","刚打开收集，之前的访问没有这项。",side("languages","还没有语言数据。")),
       panel("来源","从哪里点进来","",side("toprefs")),
       panel("推广活动","带活动标记的链接","链接后面加 ?utm_campaign=名字 才会出现在这里。",side("campaigns","还没有带活动标记的访问。")),
+      panel("渠道效果","按设备，上线以来","每个渠道带来几台新设备、其中几台第二天和一周后还回来。",chanTable(channels(state.data.all,state.app))),
       panel("手机系统","","",side("systems")),
       panel("浏览器","","",side("browsers")))));
   root.append(h("section",{class:"panel wide"}, h("details",null, h("summary",null,"全部事件明细（"+D.raw.length+" 种）"),

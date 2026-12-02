@@ -749,11 +749,15 @@ const stats=(()=>{
     const now=Date.now(), today=day(now), fresh=!st.first;
     /* Khách mới (dev-new): mỗi thiết bị chỉ tính một lần cho cả hai ứng dụng. Thiết bị đã từng mở trước khi có bản ghi này
        thì không tính lại. Trang trước vừa ghi mà chưa kịp gửi đã chuyển trang (pend) thì trang này gửi bù trong 5 phút. */
+    /* Kênh: liên kết có ?utm_campaign=tên thì ghi vào bản ghi thiết bị, tỉ lệ quay lại cũng tính theo kênh này */
+    const src=(()=>{ try{ const q=new URLSearchParams(location.search); return (q.get("utm_campaign")||q.get("campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24); }catch(e){ return ""; } })();
+    const sendNew=d=>{ ev("dev-new"); if(d.src) ev("src-"+d.src); };
     const dev=devRead();
     if(!dev){
-      const seen=!fresh||has("viqibu_st");
-      if(devWrite(seen||!on?{first:st.first||now}:{first:now,pend:1})&&!seen&&on) ev("dev-new");
-    } else if(dev.pend&&on&&now-dev.first<3e5){ delete dev.pend; if(devWrite(dev)) ev("dev-new"); }
+      const seen=!fresh||has("viqibu_st"), rec=seen||!on?{first:st.first||now}:{first:now,pend:1};
+      if(src&&!seen&&on) rec.src=src;
+      if(devWrite(rec)&&!seen&&on) sendNew(rec);
+    } else if(dev.pend&&on&&now-dev.first<3e5){ delete dev.pend; if(devWrite(dev)) sendNew(dev); }
     /* Lần đầu mở ứng dụng học tiếng Trung trên thiết bị này (app-new); thiết bị đã mở từ trước thì đánh dấu là đã tính */
     st.once=st.once||{};
     if(canStore&&!st.once["app-new"]){ st.once["app-new"]=1; if(fresh) ev("app-new"); }
@@ -761,6 +765,10 @@ const stats=(()=>{
     if(st.last!==today){
       st.last=today; const n=Math.round((today-day(st.first))/864e5);
       ev("day-"+(n<=1?n:n<7?"2-6":n<14?"7-13":"14-plus"));
+      /* Giữ chân: ngày thứ hai quay lại (ret-1), sau một tuần vẫn quay lại (ret-7); mỗi thiết bị chỉ tính một lần, có kênh thì tính thêm theo kênh */
+      const tag=(devRead()||{}).src;
+      if(n===1&&!st.once["ret-1"]){ st.once["ret-1"]=1; ev("ret-1"); if(tag) ev("r1-"+tag); }
+      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); }
     }
     write(st);
     if(!on) return;

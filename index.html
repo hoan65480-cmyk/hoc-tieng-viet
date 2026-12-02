@@ -669,18 +669,26 @@ const stats=(()=>{
     /* 新访客：这台设备第一次打开两个应用里的任何一页时记一次 dev-new，之后打开哪个应用、打开多少次都不再记。
        有这条记录之前就来过的设备不补记（旧数据里算过了），本应用的 app-new 也直接记为算过。
        上一页刚记下新访客、还没发出去就跳走了（pend），由下一页在 5 分钟内补发。 */
+    /* 渠道：链接后面带 ?utm_campaign=名字 时，记在设备记录里，之后的留存也按这个来源算 */
+    const src=(()=>{ try{ const q=new URLSearchParams(location.search); return (q.get("utm_campaign")||q.get("campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24); }catch(e){ return ""; } })();
+    const sendNew=d=>{ ev("dev-new"); if(d.src) ev("src-"+d.src); };
     const dev=devRead();
     if(!dev){
-      const seen=!!st.first||has("zhdilam_st");
-      if(devWrite(seen||!on?{first:st.first||now}:{first:now,pend:1})){
-        if(!seen&&on) ev("dev-new");
+      const seen=!!st.first||has("zhdilam_st"), rec=seen||!on?{first:st.first||now}:{first:now,pend:1};
+      if(src&&!seen&&on) rec.src=src;
+      if(devWrite(rec)){
+        if(!seen&&on) sendNew(rec);
         if(st.first){ st.once=st.once||{}; st.once["app-new"]=1; }
       }
-    } else if(dev.pend&&on&&now-dev.first<3e5){ delete dev.pend; if(devWrite(dev)) ev("dev-new"); }
+    } else if(dev.pend&&on&&now-dev.first<3e5){ delete dev.pend; if(devWrite(dev)) sendNew(dev); }
     if(!st.first) st.first=now;
     if(st.last!==today){
       st.last=today; const n=Math.round((today-day(st.first))/864e5);
       ev("day-"+(n<=1?n:n<7?"2-6":n<14?"7-13":"14-plus"));
+      /* 留存：第一次打开的第二天又来（ret-1）、一周以后还来（ret-7），每台设备各只记一次；有渠道的再按渠道记一次 */
+      st.once=st.once||{}; const tag=(devRead()||{}).src;
+      if(n===1&&!st.once["ret-1"]){ st.once["ret-1"]=1; ev("ret-1"); if(tag) ev("r1-"+tag); }
+      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); }
     }
     write(st);
     if(!on) return;
