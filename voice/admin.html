@@ -76,9 +76,17 @@ async function main(){
   const clean=h("button",{onclick:async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="清理中…"; try{ const r=await rpc("vx_admin_expired"); await removeFiles(r.paths); b.textContent="清掉了 "+(r.paths||[]).length+" 个过期文件"; }catch(x){ b.textContent=x.message; } }},"清理过期语音");
   root.replaceChildren(h("h1",null,"纠音管理"),
     h("div",{class:"card"}, h("div",{class:"row"}, h("span",null,"用过的人 "+q.totals.people), h("span",null,"· 求纠音 "+q.totals.clips), h("span",null,"· 回复 "+q.totals.replies), h("span",null,"· 已封禁 "+q.totals.banned)),
+      speedLines(q.speed),
       h("div",{class:"row"}, h("button",{class:"pri",onclick:main},"刷新"), clean, out), h("p",{class:"muted"},"语音满 30 天自动从列表里消失；文件本身要点「清理过期语音」才会真正删掉，每次打开顺手点一下。")),
     h("h2",null,"被举报的求纠音（"+q.clips.length+"）"), q.clips.length?q.clips.map(x=>item("clip",x,main)):h("p",{class:"muted"},"没有。"),
     h("h2",null,"被举报的回复（"+q.replies.length+"）"), q.replies.length?q.replies.map(x=>item("reply",x,main)):h("p",{class:"muted"},"没有。"));
+}
+/* 有没有人及时回：目标是 80% 的求纠音 24 小时内有人回 */
+function speedLines(sp){
+  if(!sp) return null;
+  const mins=m=>m<60?m+" 分钟":m<1440?Math.round(m/60)+" 小时":Math.round(m/1440)+" 天";
+  const line=(k,name)=>{ const s=sp[k]||{}; return h("p",{class:"muted"}, name+"：在等人听 "+(s.open||0)+" 条（没人听过的 "+(s.unanswered||0)+" 条）。最近两周发出满 24 小时的 "+(s.old||0)+" 条里，"+(s.in24||0)+" 条 24 小时内有人回"+(s.old?"（"+Math.round(100*s.in24/s.old)+"%）":"")+(s.median_min!=null?"，一般 "+mins(s.median_min)+"有人回":"")+"。"); };
+  return h("div",null, line("vi","学越南语的人发的（等越南人听）"), line("zh","学中文的人发的（等中国人听）"));
 }
 main();
 </script>

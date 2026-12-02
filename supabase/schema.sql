@@ -11,6 +11,8 @@ create table if not exists public.profiles(
   banned boolean not null default false,
   is_admin boolean not null default false,
   created_at timestamptz not null default now());
+-- 2026-12 加：第一次用之前要勾选同意隐私说明，记下同意的时间（以前起过昵称的人，下次用时补勾一次）
+alter table public.profiles add column if not exists consented_at timestamptz;
 create table if not exists public.clips(
   id uuid primary key default gen_random_uuid(),
   author uuid not null references public.profiles(id) on delete cascade,
@@ -69,13 +71,15 @@ end $$;
 create or replace function public.vx_is_admin() returns boolean language sql security definer stable set search_path = '' as
 $$ select exists(select 1 from public.profiles where id = auth.uid() and is_admin) $$;
 
--- 起昵称 / 改昵称
-create or replace function public.vx_set_profile(p_nick text, p_learn text) returns json language plpgsql security definer set search_path = '' as $$
+-- 起昵称 / 改昵称。p_consent = true 表示这次勾选了同意隐私说明（同意过的不会被清掉）。
+-- 旧版只有两个参数，先删掉旧的，否则两个版本并存，接口分不清该调哪个。
+drop function if exists public.vx_set_profile(text, text);
+create or replace function public.vx_set_profile(p_nick text, p_learn text, p_consent boolean default false) returns json language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'not signed in' using errcode = 'P0001'; end if;
   p_nick := btrim(regexp_replace(coalesce(p_nick, ''), '\s+', ' ', 'g'));
-  insert into public.profiles(id, nick, learn) values (auth.uid(), p_nick, p_learn)
-    on conflict (id) do update set nick = excluded.nick, learn = excluded.learn;
+  insert into public.profiles(id, nick, learn, consented_at) values (auth.uid(), p_nick, p_learn, case when p_consent then now() end)
+    on conflict (id) do update set nick = excluded.nick, learn = excluded.learn, consented_at = coalesce(public.profiles.consented_at, excluded.consented_at);
   return public.vx_status();
 end $$;
 
@@ -85,7 +89,7 @@ declare p public.profiles; L json := public.vx_limits();
 begin
   select * into p from public.profiles where id = auth.uid();
   if p.id is null then return json_build_object('profile', null); end if;
-  return json_build_object('profile', json_build_object('nick', p.nick, 'learn', p.learn, 'banned', p.banned, 'is_admin', p.is_admin),
+  return json_build_object('profile', json_build_object('nick', p.nick, 'learn', p.learn, 'banned', p.banned, 'is_admin', p.is_admin, 'consented', p.consented_at is not null),
     'clips_left', greatest(0, (L->>'clips_per_day')::int - (select count(*) from public.clips where author = p.id and created_at > now() - interval '24 hours')),
     'replies_left', greatest(0, (L->>'replies_per_day')::int - (select count(*) from public.replies where author = p.id and created_at > now() - interval '24 hours')),
     'unseen', (select count(*) from public.replies r join public.clips c on c.id = r.clip_id where c.author = p.id and not r.seen and not r.hidden
@@ -104,6 +108,7 @@ create or replace function public.vx_post_clip(p_learn text, p_lesson text, p_ph
 declare p public.profiles := public.vx_me(); v_id uuid;
 begin
   if p.learn <> p_learn then raise exception 'wrong app' using errcode = 'P0004'; end if;
+  if p.consented_at is null then raise exception 'no consent' using errcode = 'P0009'; end if;
   if not public.vx_own_upload(p_path) then raise exception 'upload missing' using errcode = 'P0005'; end if;
   if (select count(*) from public.clips where author = p.id and created_at > now() - interval '24 hours') >= (public.vx_limits()->>'clips_per_day')::int then
     raise exception 'daily limit' using errcode = 'P0006'; end if;
@@ -132,6 +137,7 @@ begin
   select * into c from public.clips where id = p_clip and not hidden;
   if c.id is null then raise exception 'clip gone' using errcode = 'P0007'; end if;
   if c.author = p.id or c.learn = p.learn then raise exception 'not for you' using errcode = 'P0004'; end if;
+  if p.consented_at is null then raise exception 'no consent' using errcode = 'P0009'; end if;
   if not public.vx_own_upload(p_path) then raise exception 'upload missing' using errcode = 'P0005'; end if;
   if (select count(*) from public.replies where author = p.id and created_at > now() - interval '24 hours') >= (public.vx_limits()->>'replies_per_day')::int then
     raise exception 'daily limit' using errcode = 'P0006'; end if;
@@ -164,6 +170,49 @@ begin
   return json_build_object('path', v_path);
 end $$;
 
+-- 删除我的全部数据：昵称、发出去的求纠音（连同别人给它的回复）、我回复别人的、举报记录，最后删掉匿名账号。
+-- 返回存储里属于我的文件，应用随后用存储接口删掉（没删成的，管理员「清理过期语音」时也会清掉）。
+create or replace function public.vx_delete_me() returns json language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); v_paths json;
+begin
+  if v_uid is null then raise exception 'not signed in' using errcode = 'P0001'; end if;
+  select coalesce(json_agg(o.name), '[]'::json) into v_paths from storage.objects o where o.bucket_id = 'voice' and o.name like v_uid::text || '/%';
+  update public.clips c set answers = greatest(0, c.answers - 1) where exists(select 1 from public.replies r where r.clip_id = c.id and r.author = v_uid);
+  delete from public.profiles where id = v_uid;
+  begin delete from auth.users where id = v_uid; exception when others then null; end;
+  return json_build_object('paths', v_paths);
+end $$;
+
+-- 公开的数字（不用登录也能看）：每边有几条在等人听、最近两周发出的一般多久有人回、满 24 小时的里面几条 24 小时内有人回。
+-- 首页卡片和发完以后的提示用；vi = 学越南语的人发的（等越南人听），zh = 学中文的人发的（等中国人听）。
+create or replace function public.vx_public_counts() returns json language sql security definer stable set search_path = '' as $$
+  with lim as (select (public.vx_limits()->>'answers_per_clip')::int as apc, (public.vx_limits()->>'keep_days')::int as kd),
+  waiting as (
+    select c.learn, count(*) filter (where c.answers = 0) as unanswered, count(*) as open_n
+    from public.clips c join public.profiles a on a.id = c.author cross join lim
+    where not c.hidden and not a.banned and c.answers < lim.apc and c.created_at > now() - make_interval(days => lim.kd)
+    group by c.learn),
+  firsts as (
+    select c.id, c.learn, c.created_at, min(r.created_at) as fr
+    from public.clips c join public.replies r on r.clip_id = c.id
+    where c.created_at > now() - interval '14 days' and not c.hidden
+    group by c.id, c.learn, c.created_at),
+  speed as (
+    select learn, round((percentile_cont(0.5) within group (order by extract(epoch from fr - created_at)) / 60)::numeric) as median_min, count(*) as replied
+    from firsts group by learn),
+  d24 as (
+    select c.learn, count(*) as old_n,
+      count(*) filter (where exists(select 1 from public.replies r where r.clip_id = c.id and r.created_at <= c.created_at + interval '24 hours')) as in24
+    from public.clips c where c.created_at > now() - interval '14 days' and c.created_at < now() - interval '24 hours' and not c.hidden
+    group by c.learn)
+  select json_object_agg(s.learn, json_build_object(
+      'unanswered', coalesce(w.unanswered, 0), 'open', coalesce(w.open_n, 0),
+      'median_min', sp.median_min, 'replied', coalesce(sp.replied, 0),
+      'old', coalesce(d.old_n, 0), 'in24', coalesce(d.in24, 0)))
+  from (values ('vi'), ('zh')) as s(learn)
+  left join waiting w on w.learn = s.learn left join speed sp on sp.learn = s.learn left join d24 d on d.learn = s.learn
+$$;
+
 -- 举报。举报人立刻看不到这条；一条求纠音被两个人举报就下架，一条回复被举报一次就下架（它本来只有一个人能听）。
 create or replace function public.vx_report(p_kind text, p_target uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare p public.profiles := public.vx_me(); n int;
@@ -190,7 +239,8 @@ begin
     'replies', coalesce((select json_agg(t) from (select r.id, c.learn, c.phrase, r.path, r.verdict, r.reports, r.hidden, r.created_at, a.nick, a.id as author, a.banned
        from public.replies r join public.clips c on c.id = r.clip_id join public.profiles a on a.id = r.author where r.reports > 0 or r.hidden order by r.created_at desc limit 100) t), '[]'::json),
     'totals', json_build_object('people', (select count(*) from public.profiles), 'clips', (select count(*) from public.clips), 'replies', (select count(*) from public.replies),
-       'banned', (select count(*) from public.profiles where banned)));
+       'banned', (select count(*) from public.profiles where banned)),
+    'speed', public.vx_public_counts());
 end $$;
 
 -- 管理员：恢复、删除、封禁、解封
@@ -247,6 +297,7 @@ do $$ declare f text; begin
     execute 'grant execute on function ' || f || ' to authenticated';
   end loop;
 end $$;
+grant execute on function public.vx_public_counts() to anon;   -- 首页给没用过这个功能的人看「有几条在等人听」，不用登录
 
 -- 语音文件：私有的桶，每个文件最大 400KB，只收音频
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)

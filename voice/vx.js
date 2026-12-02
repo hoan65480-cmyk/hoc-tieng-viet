@@ -7,7 +7,9 @@
    真正的权限全在后台的规则里。带 sb_secret_ 的钥匙和数据库密码绝不能出现在这个仓库。
 
    身份：第一次用这个功能时才匿名登录（不是一打开应用就登录），记在本地存储 hoc_vx 里。清掉浏览器数据就等于换了一个人，以前发的收不到回复。
-   应用这边的用法：VX.init({learn, t, ev}) → VX.askButton({phrase, gloss, lesson}) 放在每个词条下面，VX.homeCard() 放在首页。 */
+   应用这边的用法：VX.init({learn, t, ev}) → VX.askButton({phrase, gloss, lesson}) 放在每个词条下面，VX.homeCard() 放在首页。
+   第一次用（或者旧用户第一次用新版）要先勾选同意隐私说明；「我发出去的」最下面可以删除自己的全部数据。
+   首页卡片对没用过的人也显示「有几条在等人听」：这个数字来自不用登录的公开接口 vx_public_counts，不会因此匿名登录。 */
 (function(){
 "use strict";
 const URL_="https://pqkcofyfcgsbcmgjqhrk.supabase.co", KEY="sb_publishable_T2ddCkpg28QdaDLkx4hqzg_b4UQR26f", STORE="hoc_vx", MAX_SEC=15;
@@ -52,9 +54,19 @@ async function audioUrl(path){
   if(!r.ok) throw new Error("audio "+r.status);
   const u=URL.createObjectURL(await r.blob()); blobs.set(path,u); return u;
 }
+/* 公开的数字（不用登录）：每边有几条在等人听、最近两周一般多久有人回。一分钟内重复打开用缓存。 */
+let pubC=null, pubT=0;
+async function pub(){
+  if(pubC&&Date.now()-pubT<60000) return pubC;
+  const r=await fetch(URL_+"/rest/v1/rpc/vx_public_counts",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"});
+  if(!r.ok) throw new Error("http "+r.status);
+  pubC=await r.json(); pubT=Date.now(); return pubC;
+}
+const other=()=>cfg.learn==="vi"?"zh":"vi";
+const waitText=m=>m==null?null:m<=60?T("tHour").replace("{n}",1):m<1440?T("tHour").replace("{n}",Math.ceil(m/60)):T("tDay").replace("{n}",Math.ceil(m/1440));
 function errText(e){
   const c=e&&e.code;
-  return c==="P0003"?T("eBanned"):c==="P0006"?T("eLimit"):c==="P0007"?T("eGone"):c==="P0004"?T("eNotYours"):(e&&e.message==="mic")?T("eMic"):T("eNet");
+  return c==="P0003"?T("eBanned"):c==="P0009"?T("eConsent"):c==="P0006"?T("eLimit"):c==="P0007"?T("eGone"):c==="P0004"?T("eNotYours"):(e&&e.message==="mic")?T("eMic"):T("eNet");
 }
 
 /* ---------- 播放和录音 ---------- */
@@ -114,18 +126,28 @@ function close(){ if(rec) rec.stop(); stopPlay(); const w=document.getElementByI
 const busy=(el,txt)=>el.replaceChildren(h("p",{class:"vx-muted"},txt||T("loading")));
 const fail=(el,e,retry)=>el.replaceChildren(h("p",{class:"vx-err"},errText(e)), retry?h("button",{class:"btn",type:"button",onclick:retry},T("retry")):null);
 
-/* 进任何功能前：有昵称才往下走 */
+/* 隐私说明：点开才展开，不跳走 */
+function privacyBox(){ const t=T("privacy"); return h("details",{class:"vx-privacy"}, h("summary",null,T("privacyLink")), (Array.isArray(t)?t:[t]).map(p=>h("p",null,p))); }
+/* 起昵称并记下同意。后台还是旧版（没有 p_consent 这个参数）时，退回旧的调用方式 */
+async function setProfile(nick){
+  try{ return await rpc("vx_set_profile",{p_nick:nick,p_learn:cfg.learn,p_consent:true}); }
+  catch(e){ if(e.code==="PGRST202"||e.status===404) return await rpc("vx_set_profile",{p_nick:nick,p_learn:cfg.learn}); throw e; }
+}
+/* 进任何功能前：有昵称、而且同意过隐私说明才往下走。以前起过昵称、还没同意过的，只补一次勾选。 */
 async function needProfile(body,then){
   busy(body);
   try{ status=await rpc("vx_status"); }catch(e){ return fail(body,e,()=>needProfile(body,then)); }
   if(status.profile&&status.profile.banned) return body.replaceChildren(h("p",{class:"vx-err"},T("eBanned")));
-  if(status.profile&&status.profile.learn===cfg.learn) return then();
+  const known=status.profile&&status.profile.learn===cfg.learn;
+  if(known&&status.profile.consented!==false) return then();
   const inp=h("input",{id:"vxNick",type:"text",maxlength:"20",autocomplete:"off",placeholder:T("nickPh"),value:status.profile?status.profile.nick:""}), msg=h("p",{class:"vx-err"});
-  const go=async()=>{ const v=inp.value.trim(); if(!v){ msg.textContent=T("nickNeed"); return; } busy(body);
-    try{ status=await rpc("vx_set_profile",{p_nick:v,p_learn:cfg.learn}); cfg.ev("vx-join"); then(); }catch(e){ fail(body,e,()=>needProfile(body,then)); } };
+  const agree=h("input",{type:"checkbox",id:"vxAgree"});
+  const go=async()=>{ const v=inp.value.trim(); if(!v){ msg.textContent=T("nickNeed"); return; } if(!agree.checked){ msg.textContent=T("consentNeed"); return; } busy(body);
+    try{ status=await setProfile(v); if(!known) cfg.ev("vx-join"); cfg.ev("vx-consent"); then(); }catch(e){ fail(body,e,()=>needProfile(body,then)); } };
   inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
-  body.replaceChildren(h("p",null,T("intro")), h("ul",{class:"vx-rules"},[T("rule1"),T("rule2"),T("rule3")].map(x=>h("li",null,x))),
-    h("label",{for:"vxNick",class:"vx-muted"},T("nickLabel")), inp, msg, h("button",{class:"btn pri",type:"button",onclick:go},T("nickGo")));
+  body.replaceChildren(h("p",null,known?T("consentAgain"):T("intro")), h("ul",{class:"vx-rules"},[T("rule1"),T("rule2"),T("rule3")].map(x=>h("li",null,x))), privacyBox(),
+    known?null:h("label",{for:"vxNick",class:"vx-muted"},T("nickLabel")), known?null:inp,
+    h("label",{class:"vx-agree",for:"vxAgree"}, agree, h("span",null,T("consent"))), msg, h("button",{class:"btn pri",type:"button",onclick:go},T("nickGo")));
 }
 
 /* 发一条求纠音 */
@@ -139,7 +161,11 @@ function ask(item){
     send.onclick=async()=>{ const blob=r.blob(); if(!blob) return; send.disabled=true; send.textContent=T("sending"); msg.textContent="";
       let path=null;
       try{ path=await upload(blob); await rpc("vx_post_clip",{p_learn:cfg.learn,p_lesson:item.lesson||"",p_phrase:item.phrase,p_gloss:item.gloss||"",p_path:path}); cfg.ev("vx-sent");
-        body.replaceChildren(h("p",{class:"vx-ok"},T("sent")), h("p",{class:"vx-muted"},T("sentHint")), h("button",{class:"btn pri",type:"button",onclick:close},T("ok"))); }
+        const wait=h("p",{class:"vx-wait"},T("loading"));
+        body.replaceChildren(h("p",{class:"vx-ok"},T("sent")), wait, h("p",{class:"vx-muted"},T("sentHint")), h("button",{class:"btn pri",type:"button",onclick:close},T("ok")));
+        /* 一般多久有人回：最近两周有 3 条以上被回过才报时间，不然如实说可能要等 */
+        pub().then(c=>{ const m=c&&c[cfg.learn], w=m&&m.replied>=3?waitText(m.median_min):null; wait.textContent=w?T("waitTypical").replace("{t}",w):T("waitUnknown"); })
+          .catch(()=>{ wait.textContent=T("waitUnknown"); }); }
       catch(e){ if(path) remove(path); msg.textContent=errText(e); send.disabled=false; send.textContent=T("send"); } };
     body.replaceChildren(h("div",{class:"vx-phrase"}, h("b",{lang:cfg.learn==="vi"?"vi":"zh-CN","data-raw":""},item.phrase), h("span",null,item.gloss||"")),
       h("p",{class:"vx-muted"},T("askHint").replace("{n}",status.clips_left)), r.el, send, msg);
@@ -151,7 +177,8 @@ function mine(){
   const body=sheet(T("mineTitle"));
   needProfile(body,async function show(){
     busy(body); let list; try{ list=await rpc("vx_mine"); }catch(e){ return fail(body,e,show); }
-    if(!list.length) return body.replaceChildren(h("p",{class:"vx-muted"},T("mineEmpty")));
+    const foot=h("div",{class:"vx-foot"}, privacyBox(), h("button",{class:"btn vx-quiet",type:"button",onclick:()=>deleteMe(body)},T("delMe")));
+    if(!list.length) return body.replaceChildren(h("p",{class:"vx-muted"},T("mineEmpty")), foot);
     body.replaceChildren(...list.map(c=>{
       const box=h("div",{class:"vx-card"}, h("div",{class:"vx-phrase"}, h("b",{lang:cfg.learn==="vi"?"vi":"zh-CN","data-raw":""},c.phrase), h("span",null,c.gloss||"")),
         h("div",{class:"vx-row"}, playBtn(T("myRec"),c.path), h("button",{class:"btn vx-quiet",type:"button",onclick:async e=>{ e.currentTarget.disabled=true; try{ const r=await rpc("vx_delete_clip",{p_clip:c.id}); if(r&&r.path) remove(r.path); box.remove(); }catch(x){ e.currentTarget.disabled=false; } }},T("del"))),
@@ -163,8 +190,29 @@ function mine(){
           return row; })
         :h("p",{class:"vx-muted"},T("noReply")));
       if(c.replies.some(r=>!r.seen)) rpc("vx_seen",{p_clip:c.id}).catch(()=>{});
-      return box; }));
+      return box; }), foot);
   });
+}
+/* 删除我的全部数据：后台删掉昵称、录音记录和匿名账号，再用这次的登录把存储里的文件删掉，最后忘掉本机的登录。
+   删文件时直接用手上的登录，不走 session()：账号已经删了，刷新登录会失败，失败后又会新建一个匿名账号。 */
+function deleteMe(body){
+  const yes=h("button",{class:"btn vx-danger",type:"button",onclick:async()=>{
+    busy(body);
+    try{
+      const r=await rpc("vx_delete_me"), paths=(r&&r.paths)||[], tok=sess&&sess.access;
+      if(paths.length&&tok){
+        const hd={apikey:KEY,Authorization:"Bearer "+tok};
+        let ok=false; try{ ok=(await fetch(URL_+"/storage/v1/object/voice",{method:"DELETE",headers:Object.assign({"Content-Type":"application/json"},hd),body:JSON.stringify({prefixes:paths})})).ok; }catch(e){}
+        if(!ok) for(const p of paths){ try{ await fetch(URL_+"/storage/v1/object/voice/"+p,{method:"DELETE",headers:hd}); }catch(e){} }
+      }
+      cfg.ev("vx-delete-me");
+      sess=null; status=null; try{ localStorage.removeItem(STORE); }catch(e){}
+      for(const u of blobs.values()) try{ URL.revokeObjectURL(u); }catch(e){}
+      blobs.clear();
+      body.replaceChildren(h("p",{class:"vx-ok"},T("delMeDone")), h("button",{class:"btn pri",type:"button",onclick:close},T("ok")));
+    }catch(e){ fail(body,e,()=>deleteMe(body)); }
+  }},T("delMeYes"));
+  body.replaceChildren(h("p",null,T("delMeAsk")), h("div",{class:"vx-row"}, yes, h("button",{class:"btn",type:"button",onclick:mine},T("delMeNo"))));
 }
 
 /* 帮对面的人纠音 */
@@ -198,10 +246,18 @@ function homeCard(){
   cards=cards.filter(c=>c.card.isConnected).concat([{card,sub}]); setTimeout(refreshCards,0); return card;
 }
 async function refreshCards(){
-  cards=cards.filter(c=>c.card.isConnected); if(!cards.length||!load()) return;      /* 没用过这个功能的人不联网 */
-  try{ status=await rpc("vx_status"); }catch(e){ return; }
-  if(!status.profile) return;
-  for(const c of cards){ c.sub.textContent=T("cardCounts").replace("{new}",status.unseen).replace("{wait}",status.waiting); c.card.classList.toggle("on",status.unseen>0); }
+  cards=cards.filter(c=>c.card.isConnected); if(!cards.length) return;
+  if(load()){
+    try{ status=await rpc("vx_status"); }catch(e){ status=null; }
+    if(status&&status.profile){
+      for(const c of cards){ c.sub.textContent=T("cardCounts").replace("{new}",status.unseen).replace("{wait}",status.waiting); c.card.classList.toggle("on",status.unseen>0||status.waiting>0); }
+      return;
+    }
+  }
+  /* 没用过这个功能的人：不登录，只看公开的数字（对面应用的人发的、还在等人听的） */
+  let c; try{ c=await pub(); }catch(e){ return; }
+  const o=c&&c[other()], n=o?(o.unanswered||o.open||0):0;
+  if(n>0) for(const x of cards){ x.sub.textContent=T("cardPublic").replace("{n}",n); x.card.classList.add("on"); }
 }
 function askButton(item){ return h("button",{class:"btn vx-ask",type:"button",onclick:()=>ask(item)},T("askBtn")); }
 
@@ -226,7 +282,13 @@ const CSS=`
 .vx-reply{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed var(--line,#ddd);padding-top:10px}
 .vx-badge{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff;background:var(--good,#1a7f45)}.vx-badge.again{background:var(--warn,#b26a00)}
 .vx-quiet{border-color:transparent!important;background:none!important;color:var(--muted,#666)!important;text-decoration:underline;min-height:34px}
-.btn[disabled]{opacity:.5}`;
+.btn[disabled]{opacity:.5}
+.vx-body input[type=checkbox]{width:auto;padding:0;margin:3px 0 0;flex:none;accent-color:var(--accent,#246)}
+.vx-agree{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.vx-privacy{align-self:stretch;font-size:13.5px;color:var(--muted,#666)}.vx-privacy summary{cursor:pointer;color:var(--accent,#246);font-weight:600}.vx-privacy p{margin:6px 0 0}
+.vx-wait{margin:0;font-weight:600}
+.vx-foot{align-self:stretch;border-top:1px solid var(--line,#ddd);padding-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.vx-danger{background:var(--bad,#c0392b)!important;color:#fff!important;border-color:transparent!important;font-weight:600}`;
 function init(c){ cfg=Object.assign(cfg,c); if(!document.getElementById("vxCss")) document.head.append(h("style",{id:"vxCss"},CSS)); load(); }
-window.VX={init,askButton,homeCard,ask,mine,help,_rpc:rpc};
+window.VX={init,askButton,homeCard,ask,mine,help,_rpc:rpc,_pub:pub};
 })();
