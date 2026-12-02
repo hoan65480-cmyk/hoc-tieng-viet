@@ -112,7 +112,7 @@ function h(tag,attrs,...kids){ const e=document.createElement(tag);
   return e; }
 const fmt=n=>Number(n||0).toLocaleString("zh-CN");
 const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
-const state={range:"today", app:"all", data:null, demo:false, err:"", last:0, timer:null, tick:null, names:{vi:{},zh:{}}, tz:""};
+const state={range:"today", app:"all", data:null, demo:false, err:"", last:0, timer:null, tick:null, names:{vi:{},zh:{}}, cards:{vi:{},zh:{}}, tz:""};
 function token(){ try{ return localStorage.getItem(TOKEN_KEY)||""; }catch(e){ return ""; } }
 
 /* ---------- 取数 ---------- */
@@ -157,7 +157,8 @@ async function load(){
 async function loadNames(){
   /* 课程名直接从两个应用的页面里读，加了新课这里自动跟上 */
   const grab=async(url,key)=>{ try{ const t=await (await fetch(url,{cache:"no-cache"})).text();
-    for(const m of t.matchAll(/\{id:"([a-z0-9]+)",\s*stage:"[^"]*",\s*title:"([^"]+)"/g)) state.names[key][m[1]]=m[2]; }catch(e){} };
+    for(const m of t.matchAll(/\{id:"([a-z0-9]+)",\s*stage:"[^"]*",\s*title:"([^"]+)"/g)) state.names[key][m[1]]=m[2];
+    for(const m of t.matchAll(/\{id:"([a-z0-9]+)",\s*name:"([^"]+)",\s*say:/g)) state.cards[key][m[1]]=m[2]; }catch(e){} };
   await Promise.all([grab("../index.html","vi"),grab("../tieng-trung/index.html","zh")]);
 }
 
@@ -175,8 +176,9 @@ function demoData(){
    ["rate-good-greet",.4],["rate-ok-nums",.15],["rate-bad-tones",.08],["inapp-wechat",1.5],["inapp-other",.3],
    ["zh-day-0",2.2],["zh-day-1",.8],["zh-day-2-6",.4],["zh-who-factory",.9],["zh-who-office",.6],["zh-who-service",.3],["zh-open-tones",1.5],["zh-done-tones",.7],["zh-open-greet",1.1],["zh-done-greet",.6],["zh-open-boss",.8],["zh-done-boss",.3],
    ["zh-use-record",1.2],["zh-use-spell",1.6],["zh-voice-m",.3],["zh-name",.9],["zh-name-share",.2],["zh-rate-good-greet",.2],
-   ["dev-new",3.1],["app-new",2.2],["zh-dev-new",.9],["zh-app-new",1.7],["ret-1",.8],["zh-ret-1",.5],["ret-7",.4],["zh-ret-7",.2],
-   ["src-wx-dianshang",1.2],["src-fb-group",.8],["r1-wx-dianshang",.4],["r7-wx-dianshang",.2],["zh-r1-fb-group",.3]].forEach(([n,s])=>ev(n,s));
+   ["dev-new",3.1],["app-new",2.2],["zh-dev-new",.9],["zh-app-new",1.7],["ret-1",.8],["zh-ret-1",.5],["ret-7",1.1],["zh-ret-7",.7],
+   ["src-wx-dianshang",1.2],["src-fb-group",.8],["r1-wx-dianshang",.4],["r7-wx-dianshang",.2],["zh-r1-fb-group",.3],
+   ["cards-open",.9],["card-express",.7],["card-intro",.4],["card-food",.3],["cards-play",.8],["cards-big",.2],["cards-new",.9],["cards-r7",.5],["zh-cards-open",.5],["zh-card-boss",.5],["zh-card-factory",.4],["zh-cards-play",.5],["zh-cards-new",.6],["zh-cards-r7",.4]].forEach(([n,s])=>ev(n,s));
   const tot=mk(11), list=a=>a.map(([name,count])=>({name,count,id:name}));
   return {total:{total:hits.reduce((a,x)=>a+x.count,0),total_events:hits.filter(x=>x.event).reduce((a,x)=>a+x.count,0),stats:tot},hits,all,
     side:{locations:list([["Vietnam",120*days],["China",44*days],["Taiwan",12*days],["Thailand",5*days]]),languages:list([["Chinese (zh-CN)",96*days],["Vietnamese (vi)",61*days],["Chinese (zh-TW)",11*days],["English",7*days]]),
@@ -234,7 +236,7 @@ const dayStr=(t,add)=>{ const d=new Date(t.getFullYear(),t.getMonth(),t.getDate(
    一周后还回来：上线以来所有满 7 天的新设备里，第 7 天以后又打开过的比例。两个应用分开算再相加。 */
 function retention(hits,app){
   const m=dayMap(hits), apps=app==="all"?["vi","zh"]:[app], now=new Date();
-  let c1=0,r1=0,c7=0,r7=0;
+  let c1=0,r1=0,c7=0,r7=0,cc=0,rc=0;
   for(let k=2;k<=8;k++){ const c=dayStr(now,-k); if(c<CUTOVER) continue; const nx=dayStr(now,-k+1);
     for(const a of apps){ c1+=newOn(m,a,c); r1+=(m[a]["ret-1"]||{})[nx]||0; } }
   const last=dayStr(now,-7);
@@ -242,8 +244,11 @@ function retention(hits,app){
     const days=new Set(); for(const n of ["day-0","app-new","pick-zh"]) for(const d in (m[a][n]||{})) days.add(d);
     for(const d of days) if(d<=last) c7+=newOn(m,a,d);
     for(const d in (m[a]["ret-7"]||{})) r7+=m[a]["ret-7"][d];
+    /* 用过现场卡片的：第一周内用过卡片、而且已经满 7 天的设备（cards-new 在 7 天前或更早），其中满 7 天后又来的（cards-r7） */
+    for(const d in (m[a]["cards-new"]||{})) if(d<=last) cc+=m[a]["cards-new"][d];
+    for(const d in (m[a]["cards-r7"]||{})) rc+=m[a]["cards-r7"][d];
   }
-  return {c1,r1,c7,r7};
+  return {c1,r1,c7,r7,cc,rc};
 }
 function channels(hits,app){
   const m=dayMap(hits), apps=app==="all"?["vi","zh"]:[app], tot=(a,n)=>Object.values(m[a][n]||{}).reduce((x,y)=>x+y,0), out={};
@@ -255,7 +260,10 @@ function channels(hits,app){
 function retBox(r){
   const one=(label,hit,base,wait)=>h("div",{class:"kpi",style:"--c:var(--good)"}, h("div",{class:"l"},label), h("div",{class:"v"},base?pct(hit,base):"—"),
     h("div",{class:"s"},base?fmt(base)+" 台里回来了 "+fmt(hit)+" 台":wait));
-  return h("div",{class:"retg"}, one("第 2 天回来",r.r1,r.c1,"前天和更早的新设备过完第二天才有数"), one("一周后还回来",r.r7,r.c7,"第一批设备满一周后才有数"));
+  const rest=Math.max(0,r.c7-r.cc), restHit=Math.max(0,r.r7-r.rc);
+  return h("div",{class:"retg"}, one("第 2 天回来",r.r1,r.c1,"前天和更早的新设备过完第二天才有数"), one("一周后还回来",r.r7,r.c7,"第一批设备满一周后才有数"),
+    one("用过现场卡片的，一周后回来",r.rc,r.cc,"第一周用过卡片的设备满 7 天后才有数"),
+    one("没用过现场卡片的，一周后回来",restHit,rest,"第一批设备满一周后才有数"));
 }
 function chanTable(list){
   if(!list.length) return h("p",{class:"empty"},"还没有带渠道标记的新设备。发链接时在后面加 ?utm_campaign=名字。");
@@ -265,7 +273,7 @@ function chanTable(list){
 
 /* ---------- 画面 ---------- */
 const ROUTES={vi:{trip:"来越南旅游",live:"在越南生活",biz:"来做生意或上班",all:"先看全部课程"},zh:{factory:"工厂、车间",office:"办公室",service:"服务、销售",china:"去中国",all:"先看全部课程"}};
-const FEATURES=[["use-record","录音对比"],["use-check","语音识别校对"],["rec-ok","录音成功"],["use-spell","拼读（学中文）"],["dlg-listen","听整段对话"],["dlg-","开始情景演练",/^dlg-(?!listen|done-)/],["dlg-done-","演练做完"],["review","开始复习"],["drill","开始强化记忆"],["trial","看到试读页"],["trial-try","试读页开口读了"],["voice-m","切到男声"],["voice-f","切回女声"],["name","打开中文名工具"],["name-share","分享中文名"],["script-t","切到繁体"],["feedback-copy","复制反馈联系方式"],["to-entry","从学中文切回入口"],["vx-ask","纠音：点了请母语者听"],["vx-join","纠音：起了昵称"],["vx-sent","纠音：发出求纠音"],["vx-help","纠音：打开帮人听"],["vx-replied","纠音：回了一条"],["vx-report","纠音：举报"]];
+const FEATURES=[["use-record","录音对比"],["use-check","语音识别校对"],["rec-ok","录音成功"],["use-spell","拼读（学中文）"],["dlg-listen","听整段对话"],["dlg-","开始情景演练",/^dlg-(?!listen|done-)/],["dlg-done-","演练做完"],["review","开始复习"],["drill","开始强化记忆"],["trial","看到试读页"],["trial-try","试读页开口读了"],["voice-m","切到男声"],["voice-f","切回女声"],["name","打开中文名工具"],["name-share","分享中文名"],["script-t","切到繁体"],["feedback-copy","复制反馈联系方式"],["to-entry","从学中文切回入口"],["vx-ask","纠音：点了请母语者听"],["vx-join","纠音：起了昵称"],["vx-sent","纠音：发出求纠音"],["vx-help","纠音：打开帮人听"],["vx-replied","纠音：回了一条"],["vx-report","纠音：举报"],["cards-open","打开现场卡片"],["cards-play","现场卡片放录音"],["cards-big","现场卡片放大给人看"]];
 function rows(list,opt){ opt=opt||{};
   if(!list.length) return h("p",{class:"empty"},opt.empty||"这段时间还没有数据。");
   const max=Math.max(...list.map(x=>Math.max(x.count||0,x.open||0)),1);
@@ -342,12 +350,13 @@ function render(){
   root.append(h("div",{class:"grid"},
     h("div",{class:"col"},
       panel("课程热度","打开 / 学完","亮条是打开次数，细黄线是学完次数。差得多的课，说明很多人中途走了。",rows(D.lessons,{limit:14,empty:"这段时间还没有人打开课程。"})),
-      panel("功能使用","次数","",rows(feats,{limit:14}))),
+      panel("功能使用","次数","",rows(feats,{limit:14})),
+      panel("现场卡片","打开了哪个场景","在真实场景里打开、拿给对方看或放给对方听的大字卡片。",rows(D.group("card-",(a,n)=>state.cards[a][n]||n),{limit:12,empty:"这段时间还没有人打开现场卡片。"}))),
     h("div",{class:"col"},
       panel("入口选择","学越南语 / 学中文","第一次打开主链接时选了哪一边。",split(D.ev.vi["pick-vi"]||0,D.ev.vi["pick-zh"]||0,"我要学越南语","Tôi muốn học tiếng Trung")),
       panel("新访客与回访","按设备","新访客每台设备只算一次；回访按天算，同一台设备隔天又来，每天算一次。回访多说明真的在用。",
         split2(fresh,back), rows(D.group("day-",(a,n)=>({"1":"第 2 天回来","2-6":"第 3–7 天回来","7-13":"第 2 周回来","14-plus":"两周后还在用"}[n])).filter(x=>x.name!=="0"),{limit:10,empty:"这段时间还没有人隔天回来。"})),
-      panel("留存率","按设备","第 2 天回来：最近一周的新设备里，第二天又打开的比例。一周后还回来：满 7 天的新设备里，第 7 天以后又打开过的比例。",retBox(retention(state.data.all,state.app))),
+      panel("留存率","按设备","第 2 天回来：最近一周的新设备里，第二天又打开的比例。一周后还回来：满 7 天的新设备里，第 7 天以后又打开过的比例。下面两格把第一周用过现场卡片的设备单独拿出来比。",retBox(retention(state.data.all,state.app))),
       panel("学习路线","选了哪条","",rows(D.group("who-",(a,n)=>ROUTES[a][n]),{limit:10,empty:"这段时间还没有人选路线。"})),
       panel("课后评价","有用 / 一般 / 没用","",rateBox(D.rate)),
       panel("在别的应用里打开","微信等内嵌浏览器","这些人会看到「换到浏览器打开」的提醒。",rows(D.group("inapp-",(a,n)=>n==="wechat"?"微信里打开":"其他应用里打开"),{limit:4,empty:"这段时间没有人在内嵌浏览器里打开。"}))),

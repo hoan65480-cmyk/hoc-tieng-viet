@@ -145,6 +145,21 @@ audio{width:100%;height:36px}
 .opt.who{display:flex;flex-direction:column;gap:2px;padding:13px 14px}
 .opt.who b{font-size:16.5px}
 .opt.who span{font-size:13.5px;color:var(--muted)}
+/* Thẻ dùng tại chỗ: đưa cho người kia xem. Chữ to hơn trong bài, bấm cả câu để phát tiếng */
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cgrid .lesson{padding:12px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 10px 4px 4px}
+.card.on{border-color:var(--accent);background:var(--accent-soft)}
+.cplay{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:none;border-radius:10px;padding:8px 12px}
+.cplay .han{font-size:30px;line-height:2}
+.cplay .cz{font-size:16px;color:var(--muted)}
+.czoom{flex:none}
+.big{position:fixed;inset:0;z-index:50;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.big .bv{background:none;border:none;padding:0;max-width:100%}
+.big .bv .han{font-size:clamp(40px,13vw,88px);line-height:1.9}
+.big .bz{font-size:19px;color:var(--muted)}
+@media (min-width:900px){ .cgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
 .fine{font-size:12.5px;color:var(--muted)}
 .dlg{display:flex;flex-direction:column;gap:8px}
 .bub{max-width:92%;align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px 8px;display:flex;flex-direction:column;gap:1px}
@@ -805,7 +820,7 @@ const stats=(()=>{
       /* Giữ chân: ngày thứ hai quay lại (ret-1), sau một tuần vẫn quay lại (ret-7); mỗi thiết bị chỉ tính một lần, có kênh thì tính thêm theo kênh */
       const tag=(devRead()||{}).src;
       if(n===1&&!st.once["ret-1"]){ st.once["ret-1"]=1; ev("ret-1"); if(tag) ev("r1-"+tag); }
-      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); }
+      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); if(st.once["cards-new"]) ev("cards-r7"); }
     }
     write(st);
     if(!on) return;
@@ -814,7 +829,9 @@ const stats=(()=>{
     s.onload=()=>{ ready=true; queue.splice(0).forEach(send); };
     document.head.append(s);
   }
-  return {ev, init, on:()=>on};
+  /* Thẻ dùng tại chỗ: thiết bị dùng thẻ trước lần quay lại sau 7 ngày thì ghi cards-new một lần; khi thiết bị đó quay lại sau 7 ngày thì ghi thêm cards-r7, để so với người không dùng */
+  function card(){ const st=read(); st.once=st.once||{}; if(st.once["ret-7"]||st.once["cards-new"]) return; st.once["cards-new"]=1; write(st); if((read().once||{})["cards-new"]) ev("cards-new"); }
+  return {ev, card, init, on:()=>on};
 })();
 
 /* ============ Chuẩn bị dữ liệu ============ */
@@ -822,6 +839,24 @@ const isHan=c=>/[一-鿿]/.test(c);
 const mk=a=>({zh:a[0],py:a[1],vi:a[2],note:a[3]||"",hv:a[4]||""});
 const LESSONS=RAW_LESSONS.map(l=>Object.assign({},l,{items:l.items.map(mk)}));
 function who(){ const w=(store.get().cfg||{}).who; return TRACKS[w]?w:null; }
+/* ============ Thẻ dùng tại chỗ: gặp người Trung Quốc thì mở ra, đưa chữ to cho họ xem hoặc bấm để phát tiếng cho họ nghe ============
+   Mỗi tình huống 5–8 câu hay dùng nhất. Câu phải có sẵn trong bài (dùng luôn ghi âm của bài đó); id là bài có nút «Dùng tại chỗ».
+   Thứ tự dưới đây là thứ tự mặc định ở trang chủ; tình huống nào đã dùng sẽ được xếp lên trước. */
+const CARDS=[
+  {id:"intro", name:"Khi nghe không hiểu", say:["我听不懂","请再说一遍","请说慢一点","我的中文不太好","这个用中文怎么说？"]},
+  {id:"boss", name:"Trả lời sếp", say:["好的","马上做","做完了","还没做完","我明白了","没问题","我不会"]},
+  {id:"factory", name:"Trong xưởng", say:["机器坏了","材料不够","这个放哪里？","质量有问题","请帮我一下","注意安全"]},
+  {id:"salary", name:"Xin nghỉ, hỏi lương", say:["我想请一天假","我身体不舒服","我家里有事","对不起，我迟到了","什么时候发工资？"]},
+  {id:"office", name:"Văn phòng", say:["您好","请您看一下","我发给您了","我马上处理","收到了","好的"]},
+  {id:"phone", name:"Điện thoại, WeChat", say:["喂，你好","请稍等","他不在","我听不清楚","加个微信吧","发个位置给我"]},
+  {id:"restaurant", name:"Nhà hàng", say:["欢迎光临","请问几位？","请坐","这是菜单","您要喝什么？","要不要香菜？","现在买单吗？","可以扫码"]},
+  {id:"hotel", name:"Lễ tân khách sạn", say:["您预订了吗？","请出示护照","这是您的房卡","早餐七点到十点","退房时间是十二点","无线网密码在这里"]},
+  {id:"shop", name:"Bán hàng", say:["您想买什么？","随便看看","可以试一下","这是最低价了","买两个便宜一点","现金还是扫码？"]},
+  {id:"guide", name:"Dẫn khách", say:["请跟我来","请上车","我们到了","厕所在那边","小心台阶","在这里集合"]},
+  {id:"trade", name:"Mua bán, đặt hàng", say:["有现货吗？","多少钱？","便宜一点","什么时候交货？","质量有问题","一共多少？"]},
+  {id:"interview", name:"Phỏng vấn", say:["我来面试","我有三年工作经验","我会说一点中文","我可以加班","我学得很快","我明天就可以上班"]},
+  {id:"travel", name:"Đi lại ở Trung Quốc", say:["我要去这个地方","怎么走？","多少钱？","可以用现金吗？","太贵了","我迷路了","请帮我一下","我的护照丢了"]}
+];
 const hanOf=it=>[...it.zh].filter(isHan);
 const sylOf=it=>it.py.trim().split(/\s+/);
 /* Thanh điệu của một âm tiết pinyin: 1 đến 4, 0 là thanh nhẹ. */
@@ -1031,14 +1066,14 @@ async function playParts(parts, onPart, gap, fallback){
 /* alt: đọc bằng giọng còn lại (vai của máy trong hội thoại). */
 /* Chữ đơn (một âm tiết) thì phát bản thu người thật trong audio/h/: giọng tổng hợp đọc một âm tiết đứng riêng nghe máy móc và
    sai thanh, nhất là ở ba bài phát âm. Từ hai chữ trở lên mới dùng giọng nữ/nam đã chọn. */
-function speak(text, alt){
-  const it=ALL[text];
+function speak(text, alt, onPart){
+  const it=ALL[text], cb=onPart||(()=>{});
   if(it && hanOf(it).length===1){
     const name=pyParts(it.py,it.zh,TONE0).clips.slice(-1)[0];
-    playParts([{v:"h", pack:pyPack(name), key:name}], ()=>{}, 0, ()=>speakNative(text));
+    playParts([{v:"h", pack:pyPack(name), key:name}], cb, 0, ()=>speakNative(text));
     return;
   }
-  playParts([{v:alt?otherVoice():voice(), pack:PACK_OF[text], key:text}], ()=>{}, 0, ()=>speakNative(text));
+  playParts([{v:alt?otherVoice():voice(), pack:PACK_OF[text], key:text}], cb, 0, ()=>speakNative(text));
 }
 function speakSeq(lines, onLine){
   playParts(lines.map(ln=>({v:ln.who==="a"?otherVoice():voice(), pack:PACK_OF[ln.zh], key:ln.zh})), onLine, 280, ()=>speakSeqNative(lines,onLine));
@@ -1417,6 +1452,9 @@ function home(){
   app.append(h("div",{class:"review"},
     h("div",{class:"t"}, h("b",null,"Tên tiếng Trung của bạn"), h("span",null,nm?"Xem lại tên và câu tự giới thiệu của bạn, luyện đọc trước khi phỏng vấn.":"Nhập họ tên, xem tên mình viết bằng chữ Hán, nghe cách sếp Trung Quốc sẽ gọi bạn, và có ngay câu tự giới thiệu để đi phỏng vấn.")),
     h("button",{class:"btn pri",onclick:nameTool},nm?"Mở lại":"Xem tên tôi")));
+  app.append(h("div",{class:"review"},
+    h("div",{class:"t"}, h("b",null,"Thẻ dùng tại chỗ"), h("span",null,"Báo cáo sếp, xin nghỉ, đón khách… Đến lúc cần thì mở ra, đưa chữ to cho người Trung Quốc xem, hoặc bấm để phát tiếng cho họ nghe.")),
+    h("button",{class:"btn pri",onclick:cardsHome},"Mở")));
   statusEl=h("div",{class:"status"}); app.append(statusEl);
   const seg=h("div",{class:"seg",role:"group","aria-label":"Độ khó khi máy chấm"}, h("span",null,"Máy chấm"),
     Object.keys(LEVELS).map(k=>h("button",{class:"btn"+(k===level()?" pri":""),"aria-pressed":String(k===level()),onclick:()=>{ setCfg("level",k); home(); }},LEVELS[k].name)));
@@ -1481,6 +1519,7 @@ function lesson(l){
   app.replaceChildren();
   app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
   app.append(h("div",null,h("h2",null,l.title),muted(l.sub)));
+  { const C=CARDS.find(c=>c.id===l.id); if(C) app.append(h("button",{class:"btn wide",onclick:()=>cardView(C,()=>lesson(l))},"Dùng tại chỗ: thẻ chữ to, bấm là phát tiếng")); }
   app.append(h("div",{class:"intro",html:l.intro}));
   const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
   const packs=l.start?[...new Set(l.items.map(it=>PACK_OF[it.zh]).filter(Boolean))]:[l.id];   /* bài khởi động dùng gói của bài gốc */
@@ -1543,6 +1582,54 @@ function rehearse(l){
     if(i) card.scrollIntoView({block:"center"}); else window.scrollTo(0,0);
   }
   step();
+}
+/* ============ Thẻ dùng tại chỗ ============ */
+function cardList(){ const cu=store.get().cu||{}; return CARDS.map((c,i)=>({c,i,t:cu[c.id]||0})).sort((a,b)=>b.t-a.t||a.i-b.i).map(x=>x.c); }
+function cardsHome(){
+  stats.ev("cards-open",true);
+  stopAll(); statusEl=null; app.replaceChildren();
+  app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
+  app.append(h("div",null,h("h2",null,"Thẻ dùng tại chỗ"),muted("Cần nói với người Trung Quốc thì mở ở đây: đưa màn hình cho họ xem, hoặc bấm vào câu để phát tiếng cho họ nghe. Tình huống đã dùng được xếp lên trước.")));
+  app.append(h("div",{class:"cgrid"}, cardList().map(c=>h("button",{class:"lesson",onclick:()=>cardView(c,cardsHome)},
+    h("span",{class:"t"},h("b",null,c.name),h("span",null,c.say.length+" câu")), h("span",{class:"go","aria-hidden":"true"},"›")))));
+  window.scrollTo(0,0);
+}
+function cardView(c, back){
+  stats.ev("card-"+c.id,true); stats.card();
+  { const st=store.get(); st.cu=st.cu||{}; st.cu[c.id]=Date.now(); store.set(st); }
+  const items=c.say.map(t=>ALL[t]).filter(Boolean), l=LESSONS.find(x=>x.id===c.id);
+  [...new Set(items.map(it=>PACK_OF[it.zh]).filter(Boolean))].forEach(p=>loadPack(voice(),p));
+  stopAll(); statusEl=null; app.replaceChildren();
+  app.append(h("button",{class:"back",onclick:back},"‹ Quay lại"));
+  app.append(h("div",null,h("h2",null,"Thẻ dùng tại chỗ · "+c.name),muted("Bấm vào câu để phát tiếng cho người kia nghe. Bấm «Phóng to» để cả màn hình chỉ hiện một câu, đứng xa vẫn đọc được.")));
+  const box=h("div",{class:"cards"});
+  for(const it of items){
+    const card=h("div",{class:"card"});
+    card.append(h("button",{class:"cplay",onclick:()=>cardPlay(it.zh,card,box)}, han(it), h("span",{class:"cz"},it.vi)),
+      h("button",{class:"btn czoom",onclick:()=>cardBig(it)},"Phóng to"));
+    box.append(card);
+  }
+  app.append(box);
+  if(l) app.append(h("button",{class:"back",onclick:()=>lesson(l)},"Vào bài «"+l.title+"» để luyện ›"));
+  window.scrollTo(0,0);
+}
+function cardPlay(text, card, box){
+  stats.ev("cards-play",true);
+  box.querySelectorAll(".card.on").forEach(x=>x.classList.remove("on"));
+  card.classList.add("on"); clearTimeout(card._t); card._t=setTimeout(()=>card.classList.remove("on"),6000);
+  speak(text,false,i=>{ if(i<0) card.classList.remove("on"); });
+}
+/* Cả màn hình chỉ hiện một câu, chữ to hết cỡ; bấm vào chữ hoặc nút để phát tiếng */
+function cardBig(it){
+  stats.ev("cards-big",true);
+  const close=()=>{ stopAll(); ov.remove(); document.removeEventListener("keydown",esc); };
+  const esc=e=>{ if(e.key==="Escape") close(); };
+  const ov=h("div",{class:"big",role:"dialog","aria-modal":"true","aria-label":it.vi},
+    h("button",{class:"bv",onclick:()=>speak(it.zh)},han(it)),
+    h("div",{class:"bz"},it.vi),
+    h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(it.zh)},"Phát cho họ nghe"), h("button",{class:"btn",onclick:close},"Đóng")));
+  document.body.append(ov); document.addEventListener("keydown",esc);
+  ov.querySelector(".btn.pri").focus();
 }
 /* ============ Chọn lộ trình xong: thử ngay một câu, để phút đầu tiên đã thấy máy chấm phát âm ============ */
 function trial(k){
