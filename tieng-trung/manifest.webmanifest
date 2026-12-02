@@ -1,0 +1,18 @@
+{
+  "id": "/hoc-tieng-viet/tieng-trung/",
+  "name": "Tiếng Trung đi làm",
+  "short_name": "Tiếng Trung",
+  "description": "Tiếng Trung giao tiếp cho người Việt đi làm: nghe hiểu sếp, công xưởng, phục vụ khách, thẻ dùng tại chỗ.",
+  "lang": "vi",
+  "start_url": "./?utm_campaign=homescreen-zh",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3f0",
+  "theme_color": "#2a4a9c",
+  "icons": [
+    {"src": "icons/zh-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/zh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/zh-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/zh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

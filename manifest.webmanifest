@@ -1,0 +1,18 @@
+{
+  "id": "/hoc-tieng-viet/",
+  "name": "越南语起步",
+  "short_name": "越南语起步",
+  "description": "给中国人的零基础越南语课：发音、日常会话、现场卡片。",
+  "lang": "zh-CN",
+  "start_url": "./?utm_campaign=homescreen",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f2",
+  "theme_color": "#0d6b57",
+  "icons": [
+    {"src": "icons/vi-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/vi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/vi-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/vi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//hoc-tieng-viet//remind//VI
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vi-0800@hoan65480-cmyk.github.io
+DTSTAMP:20261202T000000Z
+DTSTART:20261203T080000
+DURATION:PT5M
+RRULE:FREQ=DAILY
+SUMMARY:越南语 5 分钟
+DESCRIPTION:复习到期的词，再学一句新句子。点这里打开越
+ 南语起步：https://hoan65480-cmyk.github.io/hoc-tieng-viet/?utm_campai
+ gn=remind
+URL:https://hoan65480-cmyk.github.io/hoc-tieng-viet/?utm_campaign=remind
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:越南语 5 分钟
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

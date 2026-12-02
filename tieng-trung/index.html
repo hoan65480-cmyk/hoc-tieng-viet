@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiếng Trung đi làm</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/zh-192.png">
+<link rel="apple-touch-icon" href="icons/zh-180.png">
+<meta name="apple-mobile-web-app-title" content="Tiếng Trung">
+<meta name="theme-color" content="#2a4a9c">
 <meta name="description" content="Học tiếng Trung giao tiếp cho người Việt đi làm: nghe hiểu sếp, phỏng vấn, công xưởng, phục vụ khách Trung Quốc. Máy chấm thanh điệu từng chữ. Miễn phí, không cần tải.">
 <meta property="og:title" content="Tiếng Trung đi làm">
 <meta property="og:description" content="Học đúng câu sếp và khách Trung Quốc hay nói. Máy nghe bạn đọc, chấm thanh điệu từng chữ. Miễn phí, không cần tải, không cần đăng ký.">
@@ -160,6 +165,21 @@ audio{width:100%;height:36px}
 .big .bv .han{font-size:clamp(40px,13vw,88px);line-height:1.9}
 .big .bz{font-size:19px;color:var(--muted)}
 @media (min-width:900px){ .cgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* 5 phút hôm nay: thẻ đầu trang chủ */
+.today{background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.today .th{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.today .th b{font-size:17px}
+.streak{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.today .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.today .row .t{flex:1;min-width:180px;display:flex;flex-direction:column;font-size:14.5px}
+.today .row .t small{color:var(--muted);font-size:13px}
+.today .tw .han{font-size:24px;line-height:1.9}
+.today .ok{color:var(--good);font-weight:600;font-size:14px;align-self:center}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.rrow:first-of-type{border-top:none;padding-top:0}
+.rrow.cur b::after{content:" ✓";color:var(--good)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .fine{font-size:12.5px;color:var(--muted)}
 .dlg{display:flex;flex-direction:column;gap:8px}
 .bub{max-width:92%;align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px 8px;display:flex;flex-direction:column;gap:1px}
@@ -805,7 +825,12 @@ const stats=(()=>{
     const src=(()=>{ try{ const q=new URLSearchParams(location.search); return (q.get("utm_campaign")||q.get("campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24); }catch(e){ return ""; } })();
     const sendNew=d=>{ ev("dev-new"); if(d.src) ev("src-"+d.src); };
     const dev=devRead();
-    if(!dev){
+    /* iPhone mở từ biểu tượng ngoài màn hình chính thì bộ nhớ tách riêng khỏi Safari, trông như thiết bị mới. Thật ra máy này đã được tính trong Safari:
+       không tính là khách mới, bản ghi này cũng không tính giữ chân, chỉ ghi pwa-new một lần. (Android dùng chung bộ nhớ với trình duyệt nên không vào đây.) */
+    if(PWA&&!dev&&fresh&&!has("viqibu_st")){
+      st.once=st.once||{}; st.once["app-new"]=st.once["ret-1"]=st.once["ret-7"]=1;
+      devWrite({first:now,pwa:1}); ev("pwa-new");
+    } else if(!dev){
       const seen=!fresh||has("viqibu_st"), rec=seen||!on?{first:st.first||now}:{first:now,pend:1};
       if(src&&!seen&&on) rec.src=src;
       if(devWrite(rec)&&!seen&&on) sendNew(rec);
@@ -814,13 +839,14 @@ const stats=(()=>{
     st.once=st.once||{};
     if(canStore&&!st.once["app-new"]){ st.once["app-new"]=1; if(fresh) ev("app-new"); }
     if(!st.first) st.first=now;
+    if(PWA&&st.pday!==today){ st.pday=today; ev("standalone"); }   /* mở từ biểu tượng ngoài màn hình chính, mỗi ngày ghi một lần */
     if(st.last!==today){
       st.last=today; const n=Math.round((today-day(st.first))/864e5);
       ev("day-"+(n<=1?n:n<7?"2-6":n<14?"7-13":"14-plus"));
       /* Giữ chân: ngày thứ hai quay lại (ret-1), sau một tuần vẫn quay lại (ret-7); mỗi thiết bị chỉ tính một lần, có kênh thì tính thêm theo kênh */
       const tag=(devRead()||{}).src;
       if(n===1&&!st.once["ret-1"]){ st.once["ret-1"]=1; ev("ret-1"); if(tag) ev("r1-"+tag); }
-      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); if(st.once["cards-new"]) ev("cards-r7"); }
+      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); for(const f of WEEK1) if(st.once[f+"-new"]) ev(f+"-r7"); }
     }
     write(st);
     if(!on) return;
@@ -829,9 +855,11 @@ const stats=(()=>{
     s.onload=()=>{ ready=true; queue.splice(0).forEach(send); };
     document.head.append(s);
   }
-  /* Thẻ dùng tại chỗ: thiết bị dùng thẻ trước lần quay lại sau 7 ngày thì ghi cards-new một lần; khi thiết bị đó quay lại sau 7 ngày thì ghi thêm cards-r7, để so với người không dùng */
-  function card(){ const st=read(); st.once=st.once||{}; if(st.once["ret-7"]||st.once["cards-new"]) return; st.once["cards-new"]=1; write(st); if((read().once||{})["cards-new"]) ev("cards-new"); }
-  return {ev, card, init, on:()=>on};
+  /* Tính năng dùng trong tuần đầu (thẻ dùng tại chỗ cards, nhắc mỗi ngày remind): dùng trước lần quay lại sau 7 ngày thì ghi <tính năng>-new một lần;
+     khi thiết bị đó quay lại sau 7 ngày thì ghi thêm <tính năng>-r7, trang thống kê đem so với toàn bộ thiết bị mới */
+  const WEEK1=["cards","remind"];
+  function firstWeek(f){ const st=read(); st.once=st.once||{}; const k=f+"-new"; if(st.once["ret-7"]||st.once[k]) return; st.once[k]=1; write(st); if((read().once||{})[k]) ev(k); }
+  return {ev, firstWeek, init, on:()=>on};
 })();
 
 /* ============ Chuẩn bị dữ liệu ============ */
@@ -932,6 +960,8 @@ function showHelp(text){
   b.hidden=false;
 }
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+/* Mở từ biểu tượng ngoài màn hình chính (sau khi thêm vào màn hình chính) */
+const PWA=(()=>{ try{ return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){ return false; } })();
 function speakNative(text){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
@@ -1436,6 +1466,9 @@ function home(){
   app.append(h("div",{class:"top"}, h("h1",null,BRAND), h("small",null,"Đã xong "+cnt+" / "+LESSONS.length+" bài")));
   app.append(h("p",{class:"note"},"Tiếng Trung giao tiếp cho người Việt đi làm. Câu nào cũng nghe được giọng chuẩn, đọc theo, và để máy chấm phát âm của bạn."));
   const w=who(), track=w?TRACKS[w].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean):[];
+  { const pn=pwaNote(); if(pn) app.append(pn); }
+  const fresh=!cnt&&!Object.keys(st.rev||{}).length, tc=todayCard();   /* người chưa học gì thì xem lộ trình trước, người đã học thì xem 5 phút hôm nay trước */
+  if(!fresh) app.append(tc);
   if(w){
     const n=track.filter(l=>done[l.id]).length, next=track.find(l=>!done[l.id]);
     app.append(h("div",{class:"review on"},
@@ -1448,6 +1481,7 @@ function home(){
       h("div",{class:"t"}, h("b",null,"Chưa biết bắt đầu từ bài nào?"), h("span",null,"Cho biết bạn học tiếng Trung để làm gì, trang sẽ xếp sẵn thứ tự bài cho bạn.")),
       h("button",{class:"btn pri",onclick:welcome},"Chọn lộ trình")));
   }
+  if(fresh) app.append(tc);
   const nm=(st.cfg||{}).name;
   app.append(h("div",{class:"review"},
     h("div",{class:"t"}, h("b",null,"Tên tiếng Trung của bạn"), h("span",null,nm?"Xem lại tên và câu tự giới thiệu của bạn, luyện đọc trước khi phỏng vấn.":"Nhập họ tên, xem tên mình viết bằng chữ Hán, nghe cách sếp Trung Quốc sẽ gọi bạn, và có ngay câu tự giới thiệu để đi phỏng vấn.")),
@@ -1460,11 +1494,6 @@ function home(){
     Object.keys(LEVELS).map(k=>h("button",{class:"btn"+(k===level()?" pri":""),"aria-pressed":String(k===level()),onclick:()=>{ setCfg("level",k); home(); }},LEVELS[k].name)));
   app.append(voiceToggle(), IOS?null:seg, pyToggle(), scriptToggle());
   app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"Máy chưa có giọng đọc tiếng Trung. "),"Android: Cài đặt → Chuyển văn bản thành giọng nói → cài dữ liệu giọng nói Tiếng Trung. iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung. Máy tính: mở trang bằng Edge."));
-  const due=dueList(), total=Object.keys(st.rev||{}).length;
-  app.append(h("div",{class:"review"+(due.length?" on":"")},
-    h("div",{class:"t"}, h("b",null,due.length?"Ôn tập hôm nay: ":"Ôn tập hôm nay", due.length?h("span",{class:"score"},due.length+" câu đến hạn"):null),
-      h("span",null, due.length?"Ôn trước rồi hãy học bài mới. Mỗi lượt tối đa 20 câu.":total?"Hiện chưa có câu nào đến hạn. Đã xếp "+total+" câu quay lại trong những ngày tới.":"Qua bài kiểm tra cuối bài, các câu đã học sẽ quay lại sau 1, 3, 7, 14, 30 ngày; câu trả lời sai và câu đọc chưa chuẩn sẽ hiện ngay trong ngày.")),
-    due.length?h("button",{class:"btn pri",onclick:review},"Bắt đầu ôn"):null));
   app.append(h("div",{class:"review"},
     h("div",{class:"t"}, h("b",null,"Luyện nhớ"), h("span",null,"Mỗi lượt 8 câu: nghe rồi chọn nghĩa, sau đó nhìn tiếng Việt chọn chữ Hán hoặc xếp chữ thành câu. Câu sai sẽ hiện lại đến khi đúng hết.")),
     h("button",{class:"btn pri",onclick:drill},"Luyện ngay")));
@@ -1492,6 +1521,7 @@ function welcome(){
   statusEl=null; app.replaceChildren();
   if(cfg.who) app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
   app.append(h("div",{class:"top"}, h("h1",null,BRAND)));
+  { const pn=pwaNote(); if(pn) app.append(pn); }
   app.append(h("div",{class:"q"}, h("h2",null,"Tiếng Trung để đi làm, làm riêng cho người Việt"),
     h("ul",{class:"pts"},
       h("li",null,h("b",null,"Học đúng câu sếp và khách Trung Quốc hay nói"),h("span",null,"Phỏng vấn, công xưởng, văn phòng, bán hàng. Mỗi bài là một tình huống thật, có hội thoại để bạn đóng vai trả lời.")),
@@ -1557,7 +1587,7 @@ function rehearse(l){
     if(i) app.append(h("div",{class:"dlg"},D.lines.slice(0,i).map(ln=>bubble(D,ln))));
     let card;
     if(i>=n){
-      stats.ev("dlg-done-"+l.id);
+      stats.ev("dlg-done-"+l.id); studied();
       card=h("div",{class:"q"}, h("h2",null,"Bạn đã nói xong cả đoạn"),
         h("p",null,"Mọi câu vừa rồi đều do chính bạn nói ra. Muốn trôi chảy hơn thì làm lại lần nữa, hoặc quay về luyện từng câu của bài."),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>lesson(l)},"Về bài học"), h("button",{class:"btn",onclick:()=>rehearse(l)},"Làm lại")), rateRow("dlg-"+l.id));
@@ -1583,6 +1613,103 @@ function rehearse(l){
   }
   step();
 }
+/* ============ 5 phút hôm nay: thẻ đầu trang chủ. Ôn câu đến hạn, học một câu mới, chuỗi ngày liên tiếp; nhắc mỗi ngày, thêm vào màn hình chính ============ */
+function dayKey(add){ const d=new Date(); d.setDate(d.getDate()+(add||0)); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+/* Hôm nay đã học: qua bài kiểm tra, ôn xong một lượt, luyện nhớ xong một lượt, đóng vai xong, hoặc thuộc câu hôm nay. Tính theo ngày lịch, bỏ một ngày thì đếm lại từ 1. */
+function studied(){
+  const st=store.get(), s=st.streak||{}, today=dayKey();
+  if(s.last===today) return;
+  s.n=s.last===dayKey(-1)?(s.n||0)+1:1; s.last=today; st.streak=s; store.set(st);
+  if(s.n===3||s.n===7) stats.ev("streak-"+s.n);
+}
+function streakNow(){ const s=store.get().streak||{}; return s.last===dayKey()||s.last===dayKey(-1)?(s.n||0):0; }
+/* Câu hôm nay: lấy một câu chưa học trong thẻ dùng tại chỗ; đã chọn lộ trình thì ưu tiên tình huống trong lộ trình. Cả ngày không đổi. */
+function pickToday(){
+  const rev=store.get().rev||{}, w=who(), order=w?TRACKS[w].ids:[], rank=c=>{ const i=order.indexOf(c.id); return i<0?999:i; };
+  for(const {c} of CARDS.map((c,i)=>({c,i})).sort((a,b)=>rank(a.c)-rank(b.c)||a.i-b.i)) for(const t of c.say) if(ALL[t]&&!rev[t]) return t;
+  return "";
+}
+function todayCard(){
+  const st=store.get(), today=dayKey(), due=dueList(), total=Object.keys(st.rev||{}).length, n=streakNow(), doneToday=(st.streak||{}).last===today;
+  if(!st.today||st.today.d!==today){ st.today={d:today,t:pickToday()}; store.set(st); }
+  const T=st.today, it=T.t?ALL[T.t]:null, rt=REMIND.find(r=>r[0]===(st.cfg||{}).remind);
+  const box=h("div",{class:"today"});
+  box.append(h("div",{class:"th"}, h("b",null,"5 phút hôm nay"), n?h("span",{class:"streak"},"Chuỗi "+n+" ngày"+(doneToday?" · hôm nay đã học":" · hôm nay chưa học")):null));
+  box.append(h("div",{class:"row"},
+    h("div",{class:"t"}, h("b",null,due.length?"Ôn "+due.length+" câu đến hạn":"Ôn tập"),
+      h("small",null,due.length?"Mỗi lượt tối đa 20 câu, câu sai sẽ hiện lại ngay trong hôm nay.":total?"Hôm nay không có câu đến hạn. Đã xếp "+total+" câu quay lại trong những ngày tới.":"Học xong một bài, các câu đã học sẽ quay lại sau 1, 3, 7, 14, 30 ngày để kiểm tra bạn.")),
+    due.length?h("button",{class:"btn pri",onclick:review},"Ôn ngay"):null));
+  if(it) box.append(h("div",{class:"row"},
+    h("div",{class:"t"}, h("small",null,"Câu hôm nay"), h("span",{class:"tw"},han(it)), h("span",null,it.vi)),
+    h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(it.zh)},"Nghe"),
+      T.done?h("span",{class:"ok"},"✓ Mai kiểm tra"):h("button",{class:"btn pri",onclick:()=>{
+        const s=store.get(); s.rev=s.rev||{}; if(!s.rev[it.zh]) s.rev[it.zh]={lvl:1,due:Date.now()+DAY}; s.today.done=1; store.set(s);
+        stats.ev("today-learn",true); studied(); home(); }},"Đã thuộc"))));
+  box.append(h("div",{class:"btns"},
+    h("button",{class:"btn",onclick:remind},rt?"Nhắc lúc "+rt[1].toLowerCase()+" mỗi ngày ›":"Nhắc tôi mỗi ngày"),
+    PWA?null:h("button",{class:"btn",onclick:a2hs},"Thêm vào màn hình chính")));
+  return box;
+}
+/* Nhắc mỗi ngày: thêm vào lịch điện thoại một lịch hẹn 5 phút lặp lại hằng ngày (tệp trong remind/, do tools/build_remind.py tạo).
+   iPhone mở thẳng tệp .ics; Google Lịch trên Android không mở được .ics, nên Android ưu tiên trang thêm sự kiện của Google Lịch, .ics để dự phòng. */
+const REMIND=[["0800","Sáng 8:00"],["1230","Trưa 12:30"],["2000","Tối 8:00"]];
+function gcalLink(k){
+  const d=dayKey(1).replace(/-/g,""), end=k.slice(0,2)+String(+k.slice(2)+5).padStart(2,"0");
+  const url=location.origin+location.pathname.replace(/index\.html$/,"")+"?utm_campaign=remind-zh";
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("5 phút tiếng Trung")+
+    "&details="+encodeURIComponent("Ôn các câu đến hạn, học thêm một câu mới. Bấm vào đây để mở Tiếng Trung đi làm: "+url)+"&dates="+d+"T"+k+"00/"+d+"T"+end+"00&recur="+encodeURIComponent("RRULE:FREQ=DAILY");
+}
+const INAPP=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|musical_ly|BytedanceWebview|TikTok|Line\/|MicroMessenger/i;   /* giống inAppNotice() */
+function remind(){
+  stats.ev("remind-open",true);
+  stopAll(); statusEl=null; app.replaceChildren();
+  const ua=navigator.userAgent, andr=/Android/i.test(ua), cur=(store.get().cfg||{}).remind;
+  const pick=k=>{ setCfg("remind",k); stats.ev("remind-"+k); stats.firstWeek("remind"); setTimeout(remind,400); };
+  app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
+  app.append(h("div",null,h("h2",null,"Nhắc tôi học 5 phút mỗi ngày"),muted("Chọn một giờ: lịch trong điện thoại sẽ có một lịch hẹn 5 phút lặp lại mỗi ngày, đến giờ sẽ nhắc bạn. Bấm vào đường link trong lịch hẹn là quay lại đây.")));
+  if(INAPP.test(ua)) app.append(h("p",{class:"note"},h("b",null,"Trong Zalo, Facebook hay WeChat không thêm được. "),"Bấm nút ··· hoặc ⋮ ở góc trên, chọn «Mở bằng trình duyệt», rồi quay lại trang này."));
+  app.append(h("div",{class:"q"}, REMIND.map(([k,name])=>h("div",{class:"rrow"+(k===cur?" cur":"")}, h("b",null,name),
+    h("div",{class:"btns"},
+      IOS?null:h("a",{class:"btn pri",href:gcalLink(k),target:"_blank",rel:"noopener",onclick:()=>pick(k)},"Thêm vào Google Lịch"),
+      h("a",{class:"btn"+(IOS?" pri":""),href:"remind/zh-"+k+".ics",onclick:()=>pick(k)},IOS?"Thêm vào Lịch":"Tải tệp lịch"))))));
+  app.append(muted(IOS?"iPhone: bấm xong, trong cửa sổ lịch hiện ra hãy chọn «Thêm tất cả».":andr?"Android: dùng Google Lịch là nhanh nhất. Nếu ứng dụng lịch của máy mở được tệp lịch thì cũng có thể bấm «Tải tệp lịch».":"Trên máy tính: có thể thêm thẳng vào Google Lịch, tệp lịch tải về cũng nhập được vào Outlook hoặc Lịch Apple."));
+  app.append(muted("Không muốn nhắc nữa: xóa lịch hẹn này trong ứng dụng lịch. Muốn đổi giờ: xóa lịch hẹn cũ rồi chọn giờ mới ở đây."));
+  window.scrollTo(0,0);
+}
+/* Thêm vào màn hình chính. Chrome trên Android hiện được hộp cài đặt (beforeinstallprompt); iPhone chỉ thêm tay trong menu Chia sẻ.
+   Trên iPhone, mở từ biểu tượng và mở trong Safari lưu tiến độ riêng, nên nhắc có thể dùng mã tiến độ để chuyển sang. */
+let installEv=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEv=e; });
+function a2hs(){
+  stats.ev("a2hs-open",true);
+  stopAll(); statusEl=null; app.replaceChildren();
+  const ua=navigator.userAgent, andr=/Android/i.test(ua);
+  app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
+  app.append(h("div",null,h("h2",null,"Thêm «Tiếng Trung đi làm» vào màn hình chính"),muted("Thêm xong, màn hình điện thoại sẽ có biểu tượng chữ «中» màu xanh, bấm một cái là mở, không cần tìm lại đường link.")));
+  if(INAPP.test(ua)) app.append(h("p",{class:"note"},h("b",null,"Trong Zalo, Facebook hay WeChat không thêm được. "),"Bấm nút ··· hoặc ⋮ ở góc trên, chọn «Mở bằng trình duyệt», rồi làm theo các bước dưới đây."));
+  if(installEv) app.append(h("button",{class:"btn pri wide",onclick:()=>{ const e=installEv; installEv=null;
+    e.prompt(); e.userChoice.then(r=>{ if(r.outcome==="accepted") stats.ev("a2hs-ok"); }).catch(()=>{}); }},"Thêm vào màn hình chính ngay"));
+  const ios=h("div",{class:"q"}, h("h2",null,"iPhone (Safari)"), h("ol",{class:"steps"},
+      h("li",null,"Mở trang này bằng Safari."),
+      h("li",null,"Bấm nút Chia sẻ (hình vuông có mũi tên hướng lên). iOS mới thì bấm «···» cạnh thanh địa chỉ trước, rồi bấm «Chia sẻ»."),
+      h("li",null,"Kéo xuống tìm «Thêm vào MH chính», bấm vào rồi bấm «Thêm».")),
+    muted("Lưu ý: trên iPhone, mở từ biểu tượng ngoài màn hình chính và mở trong Safari là hai nơi lưu tiến độ riêng. Nếu đã học trong Safari, lần đầu mở từ biểu tượng hãy dùng «Chuyển tiến độ» ở cuối trang chủ để mang tiến độ sang."));
+  const and=h("div",{class:"q"}, h("h2",null,"Android"), h("ol",{class:"steps"},
+      h("li",null,"Mở trang này bằng Chrome."),
+      h("li",null,"Bấm «⋮» ở góc trên bên phải."),
+      h("li",null,"Chọn «Thêm vào màn hình chính» hoặc «Cài đặt ứng dụng», rồi bấm «Thêm».")),
+    muted("Trình duyệt khác (Cốc Cốc, Samsung Internet…) cũng thường có mục «Thêm vào màn hình chính» trong menu."));
+  if(IOS) app.append(ios); else if(andr) app.append(and); else app.append(ios,and);
+  window.scrollTo(0,0);
+}
+/* iPhone mở lần đầu từ biểu tượng ngoài màn hình chính, ở đây chưa có tiến độ: nhắc có thể chuyển tiến độ từ Safari sang */
+function pwaNote(){
+  if(!(PWA&&IOS)) return null;
+  const st=store.get(); if(Object.keys(st.done||{}).length||Object.keys(st.rev||{}).length) return null;
+  return h("div",{class:"review"}, h("div",{class:"t"}, h("b",null,"Đã học trong Safari?"),
+    h("span",null,"Trên iPhone, biểu tượng ngoài màn hình chính và Safari lưu tiến độ riêng. Mở trang này trong Safari, bấm «Chuyển tiến độ» ở cuối trang chủ để chép mã tiến độ, rồi dán vào đây.")),
+    h("button",{class:"btn",onclick:transfer},"Nhập tiến độ"));
+}
 /* ============ Thẻ dùng tại chỗ ============ */
 function cardList(){ const cu=store.get().cu||{}; return CARDS.map((c,i)=>({c,i,t:cu[c.id]||0})).sort((a,b)=>b.t-a.t||a.i-b.i).map(x=>x.c); }
 function cardsHome(){
@@ -1595,7 +1722,7 @@ function cardsHome(){
   window.scrollTo(0,0);
 }
 function cardView(c, back){
-  stats.ev("card-"+c.id,true); stats.card();
+  stats.ev("card-"+c.id,true); stats.firstWeek("cards");
   { const st=store.get(); st.cu=st.cu||{}; st.cu[c.id]=Date.now(); store.set(st); }
   const items=c.say.map(t=>ALL[t]).filter(Boolean), l=LESSONS.find(x=>x.id===c.id);
   [...new Set(items.map(it=>PACK_OF[it.zh]).filter(Boolean))].forEach(p=>loadPack(voice(),p));
@@ -1760,7 +1887,7 @@ function quiz(l){
   runQuiz({qs:shuffle(l.items).slice(0,Math.min(l.quiz||6,l.items.length)), pool:l.items, back:()=>lesson(l), backLabel:"‹ Quay lại bài học",
     end(right,total){
       const short=total<=3, pass=short?right>=total-1:right/total>=0.8;   /* bài khởi động chỉ 3 câu, sai một câu vẫn đạt */
-      if(pass){ const st=store.get(); st.done=st.done||{}; if(!st.done[l.id]) stats.ev("done-"+l.id); st.done[l.id]=true; store.set(st); seed(l); }
+      if(pass){ const st=store.get(); st.done=st.done||{}; if(!st.done[l.id]) stats.ev("done-"+l.id); st.done[l.id]=true; store.set(st); seed(l); studied(); }
       return h("div",{class:"q"}, h("h2",null,pass?"Đạt":"Luyện thêm chút nữa"), h("p",null,"Đúng "+right+" / "+total+". "+(pass?"Bài này đã được đánh dấu hoàn thành; các câu trong bài sẽ vào phần ôn tập từ ngày mai.":(short?"Đúng "+(total-1)+" câu là đạt. ":"Đúng từ 80% mới tính là đạt. ")+"Câu trả lời sai đã được đưa vào phần ôn tập.")),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:home},"Về danh sách bài"), h("button",{class:"btn",onclick:()=>quiz(l)},"Kiểm tra lại")), pass?rateRow(l.id):null);
     }});
@@ -1770,6 +1897,7 @@ function review(){
   stats.ev("review",true);
   runQuiz({qs:shuffle(due.slice(0,20)).map(k=>ALL[k]), pool:Object.values(ALL), back:home, backLabel:"‹ Tất cả bài học",
     end(right,total){
+      studied();
       const left=dueList().length;
       return h("div",{class:"q"}, h("h2",null,"Xong lượt ôn này"), h("p",null,"Đúng "+right+" / "+total+". Câu đúng sẽ lâu hơn mới hiện lại, câu sai ở lại hôm nay. "+(left?"Còn "+left+" câu đến hạn.":"Hôm nay đã ôn hết.")),
         h("div",{class:"btns"}, left?h("button",{class:"btn pri",onclick:review},"Ôn lượt nữa"):null, h("button",{class:"btn",onclick:home},"Về danh sách bài")));
@@ -1800,6 +1928,7 @@ function drill(){
     app.replaceChildren();
     app.append(h("button",{class:"back",onclick:home},"‹ Tất cả bài học"));
     if(!queue.length){
+      studied();
       app.append(h("div",{class:"q"}, h("h2",null,"Xong lượt luyện này"),
         h("p",null,"Tất cả "+its.length+" câu, mỗi câu luyện hai kiểu. Đúng ngay lần đầu "+first+" / "+total+" câu"+(retries?", làm lại "+retries+" lần sau khi sai, cuối cùng đúng hết.":".")),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:drill},"Luyện lượt nữa"), h("button",{class:"btn",onclick:home},"Về danh sách bài"))));
@@ -1883,6 +2012,8 @@ function transfer(){
         if(v.cfg&&LEVELS[v.cfg.level]) clean.cfg.level=v.cfg.level;
         if(v.cfg&&(TRACKS[v.cfg.who]||v.cfg.who==="all")) clean.cfg.who=v.cfg.who; else if(keep.who) clean.cfg.who=keep.who;
         for(const k of ["script","py","name"]) if(keep[k]) clean.cfg[k]=keep[k];
+        if(v.cfg&&REMIND.some(r=>r[0]===v.cfg.remind)) clean.cfg.remind=v.cfg.remind;
+        if(v.streak&&typeof v.streak.last==="string") clean.streak={n:Math.max(0,v.streak.n|0),last:v.streak.last.slice(0,10)};
         store.set(clean); msg2.textContent="Nhập thành công: đã xong "+Object.keys(clean.done).length+" bài, đang ôn "+Object.keys(clean.rev).length+" câu.";
       }catch(e){ msg2.textContent="Mã này thiếu hoặc không đúng. Hãy sao chép lại cả đoạn rồi thử lần nữa."; }
     }},"Nhập tiến độ")), msg2));

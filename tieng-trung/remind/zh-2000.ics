@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//hoc-tieng-viet//remind//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:zh-2000@hoan65480-cmyk.github.io
+DTSTAMP:20261202T000000Z
+DTSTART:20261203T200000
+DURATION:PT5M
+RRULE:FREQ=DAILY
+SUMMARY:5 phút tiếng Trung
+DESCRIPTION:Ôn các câu đến hạn\, học thêm một câu mới. Bấ
+ m vào đây để mở Tiếng Trung đi làm: https://hoan65480-cmyk.git
+ hub.io/hoc-tieng-viet/tieng-trung/?utm_campaign=remind-zh
+URL:https://hoan65480-cmyk.github.io/hoc-tieng-viet/tieng-trung/?utm_campai
+ gn=remind-zh
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:5 phút tiếng Trung
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

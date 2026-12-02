@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>越南语起步</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/vi-192.png">
+<link rel="apple-touch-icon" href="icons/vi-180.png">
+<meta name="apple-mobile-web-app-title" content="越南语起步">
+<meta name="theme-color" content="#0d6b57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -152,6 +157,21 @@ audio{width:100%;height:36px}
 .big .bv{font-family:var(--vi);font-size:clamp(36px,11vw,76px);font-weight:700;line-height:1.25;overflow-wrap:anywhere;background:none;border:none;padding:0;max-width:100%}
 .big .bz{font-size:19px;color:var(--muted)}
 @media (min-width:900px){ .cgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* 今日 5 分钟：首页顶上的一张卡 */
+.today{background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.today .th{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.today .th b{font-size:17px}
+.streak{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.today .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.today .row .t{flex:1;min-width:180px;display:flex;flex-direction:column;font-size:14.5px}
+.today .row .t small{color:var(--muted);font-size:13px}
+.today .tw{font-family:var(--vi);font-size:20px;font-weight:700;line-height:1.35}
+.today .ok{color:var(--good);font-weight:600;font-size:14px;align-self:center}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.rrow:first-of-type{border-top:none;padding-top:0}
+.rrow.cur b::after{content:" ✓";color:var(--good)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .opt.who b{font-size:17px}
 .opt.who span{font-size:13.5px;color:var(--muted)}
 .fine{font-size:12.5px;color:var(--muted)}
@@ -626,7 +646,7 @@ function setCfg(k,v){ const st=store.get(); st.cfg=st.cfg||{}; st.cfg[k]=v; stor
    表由 tools/build_zh_tw.py 用 OpenCC 生成：c 是逐字对照，x 是逐字转会出错、需要整词替换的词。
    改了任何中文（加课、改文案）之后要重新运行那个脚本。 */
 /* ZH-T:BEGIN */
-const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個临臨为為举舉么麼义義乌烏乐樂习習书書买買于於亲親仅僅从從仓倉们們价價优優会會伞傘传傳体體余餘侧側储儲儿兒关關兴興内內册冊写寫冲衝况況准準几幾击擊刘劉则則刚剛创創删刪别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國图圖圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將尽盡属屬岘峴币幣师師带帶帮幫干幹并並广廣库庫应應开開异異张張强強当當录錄径徑忆憶态態惯慣户戶托託扩擴扫掃扬揚扰擾护護报報拦攔拨撥择擇换換据據数數断斷无無旧舊时時昵暱显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊满滿灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電画畫盘盤着著码碼础礎确確礼禮离離种種称稱稳穩签籤简簡类類粤粵粮糧紧緊纠糾红紅约約线線练練组組终終绍紹经經结結给給络絡统統继繼续續绿綠缓緩缩縮网網联聯肤膚脑腦脚腳脸臉腭顎节節苹蘋范範药藥营營蓝藍虚虛补補装裝见見规規视視览覽计計订訂认認让讓议議记記讲講许許设設访訪证證评評识識诉訴词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹败敗账賬货貨质質购購贱賤贴貼贵貴费費资資赖賴车車转轉轮輪软軟轻輕载載较較辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀链鏈锁鎖锐銳错錯键鍵长長门門闭閉问問间間队隊阳陽际際险險随隨难難霉黴静靜韵韻页頁顶頂项項顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓馈饋马馬驾駕验驗骚騷鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","今日复习":"今日複習","他们用语音回复":"他們用語音回覆","先复习再学新课":"先複習再學新課","先花半分钟试一句":"先花半分鐘試一句","出入境与签证":"出入境與簽證","分钟内补发":"分鐘內補發","刮胡子":"刮鬍子","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","听回复":"聽回覆","周末你做什么":"週末你做什麼","回复会留着等你":"回覆會留著等你","在这台设备上复制进度码":"在這台設備上複製進度碼","备注":"備註","复习中":"複習中","复习安排":"複習安排","复制失败":"複製失敗","复制微信号":"複製微信號","复制结果":"複製結果","复制网址":"複製網址","复制进度码":"複製進度碼","复用识别器":"複用識別器","大约四十分钟":"大約四十分鐘","天后自动删除":"天后自動刪除","天回来复习":"天回來複習","字尽量大":"字儘量大","宽松":"寬鬆","尽量用本课已经教过的句子":"儘量用本課已經教過的句子","已复制":"已複製","已复制网址":"已複製網址","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","很多国行手机干脆没有":"很多國行手機乾脆沒有","微信号已复制":"微信號已複製","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","摩托":"摩托","摩托车":"摩托車","整句可以反复对比着听":"整句可以反覆對比著聽","新回复":"新回覆","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","有人回复后":"有人回覆後","染发":"染髮","没关系":"沒關係","没填联系方式时是空的":"沒填聯繫方式時是空的","没能自动复制":"沒能自動複製","现在没人在线也没关系":"現在沒人在線也沒關係","理发":"理髮","的句子当天会进复习":"的句子當天會進複習","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","让人第一分钟就体验到发音校对":"讓人第一分鐘就體驗到發音校對","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","请长按这个网址复制":"請長按這個網址複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","还没有人回复":"還沒有人回覆","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","这句已放进今天的复习":"這句已放進今天的複習","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
+const ZH_T={"c":"万萬与與丑醜专專业業东東丢丟两兩严嚴个個临臨为為举舉么麼义義乌烏乐樂习習书書买買于於亲親仅僅从從仓倉们們价價优優会會伞傘传傳体體余餘侧側储儲儿兒关關兴興内內册冊写寫冲衝况況准準几幾击擊刘劉则則刚剛创創删刪别別办辦务務动動劳勞区區医醫华華单單卖賣卫衛却卻厂廠历歷厕廁参參双雙发發变變叶葉号號叹嘆后後吗嗎听聽启啟员員咙嚨响響国國图圖圆圓场場坏壞坟墳声聲处處备備复復头頭妈媽学學实實宽寬宾賓对對导導将將尽盡属屬岘峴币幣师師带帶帮幫干幹并並广廣库庫应應开開异異张張弹彈强強当當录錄径徑忆憶态態惯慣户戶托託扩擴扫掃扬揚扰擾护護报報拦攔拨撥择擇换換据據数數断斷无無旧舊时時昵暱显顯暂暫机機权權条條来來标標栈棧栏欄树樹样樣梦夢检檢楼樓欢歡气氣汇匯汉漢没沒浊濁测測济濟浏瀏涨漲游遊满滿灵靈点點烧燒热熱爱愛爷爺状狀猪豬环環现現电電画畫监監盘盤着著码碼础礎确確礼禮离離种種称稱稳穩签籤简簡类類粤粵粮糧紧緊纠糾红紅约約线線练練组組终終绍紹经經结結给給络絡统統继繼续續绿綠缓緩缩縮网網联聯肤膚脑腦脚腳脸臉腭顎节節苹蘋范範药藥营營蓝藍虚虛补補装裝见見规規视視览覽计計订訂认認让讓议議记記讲講许許设設访訪证證评評识識诉訴词詞译譯试試话話语語说說请請读讀课課谁誰调調谈談谢謝谨謹败敗账賬货貨质質购購贱賤贴貼贵貴费費资資赖賴车車转轉轮輪软軟轻輕载載较較辅輔辈輩输輸边邊过過运運还還这這进進远遠连連选選递遞邮郵邻鄰里裡钟鍾钥鑰钮鈕钱錢铃鈴银銀链鏈锁鎖锐銳错錯键鍵长長门門闭閉问問间間队隊阳陽际際险險随隨难難霉黴静靜韵韻页頁顶頂项項顺順须須顿頓领領颊頰频頻题題颜顏额額风風飞飛饭飯饮飲饱飽饿餓馈饋马馬驾駕验驗骚騷骤驟鱼魚鲜鮮鸡雞鹅鵝麦麥黄黃龄齡龙龍","x":{"下周":"下週","下载日历文件":"下載日曆文件","下载的日历文件也能导入":"下載的日曆文件也能導入","不用注册":"不用註冊","今天到期的都复习完了":"今天到期的都複習完了","他们用语音回复":"他們用語音回覆","先花半分钟试一句":"先花半分鐘試一句","出入境与签证":"出入境與簽證","分钟":"分鐘","分钟内补发":"分鐘內補發","分钟日程":"分鐘日程","刮胡子":"刮鬍子","加到手机日历":"加到手機日曆","十分钟后我打回去":"十分鐘後我打回去","台风":"颱風","听回复":"聽回覆","周末你做什么":"週末你做什麼","回复会留着等你":"回覆會留著等你","在手机日历里删掉这个日程就行":"在手機日曆裡刪掉這個日程就行","在手机日历里加一个每天重复的":"在手機日曆裡加一個每天重複的","在这台设备上复制进度码":"在這台設備上複製進度碼","备注":"備註","复习":"複習","复习中":"複習中","复习到期的词":"複習到期的詞","复习安排":"複習安排","复习完一轮":"複習完一輪","复制失败":"複製失敗","复制微信号":"複製微信號","复制结果":"複製結果","复制网址":"複製網址","复制进度码":"複製進度碼","复用识别器":"複用識別器","大约四十分钟":"大約四十分鐘","天后自动删除":"天后自動刪除","字尽量大":"字儘量大","宽松":"寬鬆","尽量用本课已经教过的句子":"儘量用本課已經教過的句子","已复制":"已複製","已复制网址":"已複製網址","布局思路":"佈局思路","干杯":"乾杯","延签":"延簽","开始复习":"開始複習","很多国行手机干脆没有":"很多國行手機乾脆沒有","微信号已复制":"微信號已複製","我想延签":"我想延簽","我想理发":"我想理髮","我想租摩托车":"我想租摩托車","或苹果日历":"或蘋果日曆","手机日历里会加一个每天重复的":"手機日曆裡會加一個每天重複的","手机自带的日历能打开日历文件的话":"手機自帶的日曆能打開日曆文件的話","摩托":"摩托","摩托车":"摩托車","整句可以反复对比着听":"整句可以反覆對比著聽","新回复":"新回覆","日历":"日曆","日历加最省事":"日曆加最省事","日历打不开":"日曆打不開","日历的添加页面":"日曆的添加頁面","最省事的办法是给理发师看照片":"最省事的辦法是給理髮師看照片","有人回复后":"有人回覆後","染发":"染髮","没关系":"沒關係","没填联系方式时是空的":"沒填聯繫方式時是空的","没能自动复制":"沒能自動複製","点了以后在弹出的日历窗口里点":"點了以後在彈出的日曆窗口裡點","现在没人在线也没关系":"現在沒人在線也沒關係","理发":"理髮","的句子当天会进复习":"的句子當天會進複習","第一周用过的功能":"第一週用過的功能","等我五分钟":"等我五分鐘","答错的词会在本组里反复出现":"答錯的詞會在本組裡反覆出現","答错的词已放进复习":"答錯的詞已放進複習","老板":"老闆","胡须":"鬍鬚","让人第一分钟就体验到发音校对":"讓人第一分鐘就體驗到發音校對","词汇扩展":"詞彙擴展","词汇捷径":"詞彙捷徑","词汇量涨得很快":"詞彙量漲得很快","请重新复制整段再试":"請重新複製整段再試","请长按上面的文字手动复制":"請長按上面的文字手動複製","请长按这个网址复制":"請長按這個網址複製","越南是摩托车的国家":"越南是摩托車的國家","越南语约六成词汇来自古汉语":"越南語約六成詞彙來自古漢語","越南语约六成词汇来自汉语":"越南語約六成詞彙來自漢語","还没有人回复":"還沒有人回覆","这一轮复习完了":"這一輪複習完了","这串字符包含你已完成的课程和复习安排":"這串字符包含你已完成的課程和複習安排","这句已放进今天的复习":"這句已放進今天的複習","邻里寒暄":"鄰里寒暄","里面的词明天起会出现在复习里":"裡面的詞明天起會出現在複習裡","间隔重复":"間隔重複","页面上出现的中文在显示前按下面的表转换":"頁面上出現的中文在顯示前按下面的錶轉換"}};
 /* ZH-T:END */
 const zhChar=new Map(); for(let i=0;i<ZH_T.c.length;i+=2) zhChar.set(ZH_T.c[i],ZH_T.c[i+1]);
 const zhWord=new Map(Object.entries(ZH_T.x)); for(const v of Object.values(ZH_T.x)) if(!zhWord.has(v)) zhWord.set(v,v);
@@ -701,8 +721,10 @@ const stats=(()=>{
   }
   /* 每台设备只记一次的事件。记号存在本地：清掉浏览器数据或换个浏览器打开，会重新算一次。 */
   function evDevice(name){ const st=read(); st.once=st.once||{}; if(st.once[name]) return; st.once[name]=1; write(st); if((read().once||{})[name]) ev(name); }
-  /* 现场卡片：在满七天回访之前用过卡片的设备记一次 cards-new；这些设备满七天后回来时多记一次 cards-r7，好和没用过的比 */
-  function card(){ const st=read(); st.once=st.once||{}; if(st.once["ret-7"]) return; evDevice("cards-new"); }
+  /* 第一周用过的功能（现场卡片 cards、每日提醒 remind）：满七天回访之前用过的设备记一次 <功能>-new；
+     这些设备满七天后回来时多记一次 <功能>-r7，监控台拿来和全部新设备比 */
+  const WEEK1=["cards","remind"];
+  function firstWeek(f){ const st=read(); st.once=st.once||{}; if(st.once["ret-7"]) return; evDevice(f+"-new"); }
   function init(){
     const st=read();
     if(location.hash==="#nostats") st.off=1; else if(location.hash==="#stats") delete st.off;
@@ -717,7 +739,12 @@ const stats=(()=>{
     const src=(()=>{ try{ const q=new URLSearchParams(location.search); return (q.get("utm_campaign")||q.get("campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24); }catch(e){ return ""; } })();
     const sendNew=d=>{ ev("dev-new"); if(d.src) ev("src-"+d.src); };
     const dev=devRead();
-    if(!dev){
+    /* 苹果手机上从主屏幕图标打开时，存储和 Safari 是分开的，看起来像一台新设备。这台手机其实已经在 Safari 里算过了：
+       不算新访客，这份记录也不算留存，只记一次 pwa-new。（安卓的图标和浏览器共用存储，不会走到这里。） */
+    if(PWA&&!dev&&!st.first&&!has("zhdilam_st")){
+      st.once=st.once||{}; st.once["app-new"]=st.once["ret-1"]=st.once["ret-7"]=1;
+      devWrite({first:now,pwa:1}); ev("pwa-new");
+    } else if(!dev){
       const seen=!!st.first||has("zhdilam_st"), rec=seen||!on?{first:st.first||now}:{first:now,pend:1};
       if(src&&!seen&&on) rec.src=src;
       if(devWrite(rec)){
@@ -726,13 +753,14 @@ const stats=(()=>{
       }
     } else if(dev.pend&&on&&now-dev.first<3e5){ delete dev.pend; if(devWrite(dev)) sendNew(dev); }
     if(!st.first) st.first=now;
+    if(PWA&&st.pday!==today){ st.pday=today; ev("standalone"); }   /* 从主屏幕图标打开，每天记一次 */
     if(st.last!==today){
       st.last=today; const n=Math.round((today-day(st.first))/864e5);
       ev("day-"+(n<=1?n:n<7?"2-6":n<14?"7-13":"14-plus"));
       /* 留存：第一次打开的第二天又来（ret-1）、满七天后还来（ret-7），每台设备各只记一次；有渠道的再按渠道记一次 */
       st.once=st.once||{}; const tag=(devRead()||{}).src;
       if(n===1&&!st.once["ret-1"]){ st.once["ret-1"]=1; ev("ret-1"); if(tag) ev("r1-"+tag); }
-      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); if(st.once["cards-new"]) ev("cards-r7"); }
+      if(n>=7&&!st.once["ret-7"]){ st.once["ret-7"]=1; ev("ret-7"); if(tag) ev("r7-"+tag); for(const f of WEEK1) if(st.once[f+"-new"]) ev(f+"-r7"); }
     }
     write(st);
     if(!on) return;
@@ -741,7 +769,7 @@ const stats=(()=>{
     s.onload=()=>{ ready=true; queue.splice(0).forEach(send); };
     document.head.append(s);
   }
-  return {ev, evDevice, card, init, log, on:()=>on};
+  return {ev, evDevice, firstWeek, init, log, on:()=>on};
 })();
 
 /* ============ 学习路线：按来越南的目的排好先学哪几课 ============ */
@@ -823,6 +851,8 @@ function showHelp(text){
 /* iPhone 和 iPad 对语速的理解和别的设备不同：实测要求 0.55 只比 0.9 慢 18%，要求 0.1 才慢到约 1.5 倍。
    所以慢速在苹果手机上用 0.1，其他设备仍用 0.55，两边听起来的放慢程度才差不多。 */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+/* 从手机主屏幕图标打开（加到主屏幕以后） */
+const PWA=(()=>{ try{ return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){ return false; } })();
 function speakNative(text, slow){
   const native = "speechSynthesis" in window && (tts.voice || !tts.claude);
   if(native){
@@ -1214,6 +1244,9 @@ function home(){
   app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), h("small",null,"已完成 "+cnt+" / "+LESSONS.length+" 课")));
   app.append(h("p",{class:"note"},"给中国人的零基础越南语课。先练声调和字母，再学日常会话。每个词都能听标准音、跟读、让手机校对你的发音。"));
   const w=who(), track=w?TRACKS[w].ids.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean):[];
+  { const pn=pwaNote(); if(pn) app.append(pn); }
+  const fresh=!cnt&&!Object.keys(st.rev||{}).length, tc=todayCard();   /* 还没学过的人先看路线，学过的先看今日 5 分钟 */
+  if(!fresh) app.append(tc);
   if(w){
     const n=track.filter(l=>done[l.id]).length, next=track.find(l=>!done[l.id]);
     app.append(h("div",{class:"review on"},
@@ -1226,6 +1259,7 @@ function home(){
       h("div",{class:"t"}, h("b",null,"不知道从哪一课开始？"), h("span",null,"说说你为什么学越南语，按你的情况排好先学哪几课。")),
       h("button",{class:"btn pri",onclick:welcome},"选一条路线")));
   }
+  if(fresh) app.append(tc);
   app.append(h("div",{class:"review"},
     h("div",{class:"t"}, h("b",null,"现场卡片"), h("span",null,"取快递、点餐、打车、看病……到了现场打开，大字给对方看，点一下放录音给对方听。")),
     h("button",{class:"btn pri",onclick:cardsHome},"打开")));
@@ -1234,11 +1268,6 @@ function home(){
     Object.keys(LEVELS).map(k=>h("button",{class:"btn"+(k===level()?" pri":""),"aria-pressed":String(k===level()),onclick:()=>{ const st=store.get(); st.cfg=st.cfg||{}; st.cfg.level=k; store.set(st); home(); }},LEVELS[k].name)));
   app.append(voiceToggle(), IOS?null:seg, scriptToggle());
   app.append(h("p",{class:"note",id:"ttsTip",hidden:""},h("b",null,"手机没有越南语语音。"),"安卓：设置 → 语言和输入法 → 文字转语音，安装越南语语音数据。苹果：设置 → 辅助功能 → 朗读内容 → 声音 → 越南语。电脑：用 Edge 浏览器打开本页，它自带越南语声音。"));
-  const due=dueList(), total=Object.keys(st.rev||{}).length;
-  app.append(h("div",{class:"review"+(due.length?" on":"")},
-    h("div",{class:"t"}, h("b",null,due.length?"今日复习：":"今日复习", due.length?h("span",{class:"score"},due.length+" 条到期"):null),
-      h("span",null, due.length?"先复习再学新课。每轮最多 20 条。":total?"现在没有到期的词，已安排 "+total+" 条在之后几天回来。":"通过课后测验后，学过的词会隔 1、3、7、14、30 天回来复习；答错和读不准的词当天就会出现。")),
-    due.length?h("button",{class:"btn pri",onclick:review},"开始复习"):null));
   app.append(h("div",{class:"review"},
     h("div",{class:"t"}, h("b",null,"强化记忆"), h("span",null,"每组 8 个词，先只听声音选意思，再看中文回忆越南语或把句子拼出来。答错的词会在本组里反复出现，直到全部答对。")),
     h("button",{class:"btn pri",onclick:drill},"开始强化")));
@@ -1266,6 +1295,7 @@ function welcome(){
   statusEl=null; app.replaceChildren();
   if(cfg.who) app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
   app.append(h("div",{class:"top"}, h("h1",null,"越南语起步"), scriptToggle()));
+  { const pn=pwaNote(); if(pn) app.append(pn); }
   app.append(h("div",{class:"q"}, h("h2",null,"专门给中国人做的越南语课"),
     h("ul",{class:"pts"},
       h("li",null,h("b",null,"学的是明天就要用的话"),h("span",null,"快递员来电、菜市场砍价、跟房东谈租金。每一课是一个真实场景。")),
@@ -1341,7 +1371,7 @@ function rehearse(l){
     if(i) app.append(h("div",{class:"dlg"},D.lines.slice(0,i).map(ln=>bubble(D,ln))));
     let card;
     if(i>=n){
-      stats.ev("dlg-done-"+l.id);
+      stats.ev("dlg-done-"+l.id); studied();
       card=h("div",{class:"q"}, h("h2",null,"这段对话你说完了"),
         h("p",null,"刚才每一句都是你自己开口说的。想更熟就再来一遍，或者回去把这一课的词句练完。"),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>lesson(l)},"回到这一课"), h("button",{class:"btn",onclick:()=>rehearse(l)},"再来一遍")), rateRow("dlg-"+l.id));
@@ -1379,7 +1409,7 @@ function cardsHome(){
   window.scrollTo(0,0);
 }
 function cardView(c, back){
-  stats.ev("card-"+c.id,true); stats.card();
+  stats.ev("card-"+c.id,true); stats.firstWeek("cards");
   { const st=store.get(); st.cu=st.cu||{}; st.cu[c.id]=Date.now(); store.set(st); }
   const items=c.say.map(t=>ALL[t]).filter(Boolean), l=LESSONS.find(x=>x.id===c.id);
   [...new Set(items.map(it=>PACK_OF[it.vi]).filter(Boolean))].forEach(p=>loadPack(voice(),p));
@@ -1414,6 +1444,102 @@ function cardBig(it){
     h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:()=>speak(it.vi)},"放给对方听"), h("button",{class:"btn",onclick:close},"关闭")));
   document.body.append(ov); document.addEventListener("keydown",esc);
   ov.querySelector(".btn.pri").focus();
+}
+/* ============ 今日 5 分钟：首页顶上一张卡。复习到期的词、学一句新句子、连续天数；加每日提醒、加到主屏幕 ============ */
+function dayKey(add){ const d=new Date(); d.setDate(d.getDate()+(add||0)); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+/* 今天学过：通过小测验、复习完一轮、强化完一组、演练完一段、学会今日一句，都算。按自然日连续算，断一天从 1 重新数。 */
+function studied(){
+  const st=store.get(), s=st.streak||{}, today=dayKey();
+  if(s.last===today) return;
+  s.n=s.last===dayKey(-1)?(s.n||0)+1:1; s.last=today; st.streak=s; store.set(st);
+  if(s.n===3||s.n===7) stats.ev("streak-"+s.n);
+}
+function streakNow(){ const s=store.get().streak||{}; return s.last===dayKey()||s.last===dayKey(-1)?(s.n||0):0; }
+/* 今日一句：从现场卡片里挑一句还没学过的；选了路线的，先挑路线里那几课的场景。一天之内不换。 */
+function pickToday(){
+  const rev=store.get().rev||{}, w=who(), order=w?TRACKS[w].ids:[], rank=c=>{ const i=order.indexOf(c.id); return i<0?999:i; };
+  for(const {c} of CARDS.map((c,i)=>({c,i})).sort((a,b)=>rank(a.c)-rank(b.c)||a.i-b.i)) for(const t of c.say) if(ALL[t]&&!rev[t]) return t;
+  return "";
+}
+function todayCard(){
+  const st=store.get(), today=dayKey(), due=dueList(), total=Object.keys(st.rev||{}).length, n=streakNow(), doneToday=(st.streak||{}).last===today;
+  if(!st.today||st.today.d!==today){ st.today={d:today,t:pickToday()}; store.set(st); }
+  const T=st.today, it=T.t?ALL[T.t]:null, rt=REMIND.find(r=>r[0]===(st.cfg||{}).remind);
+  const box=h("div",{class:"today"});
+  box.append(h("div",{class:"th"}, h("b",null,"今日 5 分钟"), n?h("span",{class:"streak"},"连续 "+n+" 天"+(doneToday?" · 今天学过了":" · 今天还没学")):null));
+  box.append(h("div",{class:"row"},
+    h("div",{class:"t"}, h("b",null,due.length?"复习 "+due.length+" 条到期的词":"复习"),
+      h("small",null,due.length?"每轮最多 20 条，答错的今天会再出现。":total?"今天没有到期的词，已安排 "+total+" 条在之后几天回来。":"学完一课，学过的词会隔 1、3、7、14、30 天回来考你。")),
+    due.length?h("button",{class:"btn pri",onclick:review},"开始复习"):null));
+  if(it) box.append(h("div",{class:"row"},
+    h("div",{class:"t"}, h("small",null,"今日一句"), h("span",{class:"tw",lang:"vi"},it.vi), h("span",null,it.zh)),
+    h("div",{class:"btns"}, h("button",{class:"btn",onclick:()=>speak(it.vi)},"听"),
+      T.done?h("span",{class:"ok"},"✓ 明天考你"):h("button",{class:"btn pri",onclick:()=>{
+        const s=store.get(); s.rev=s.rev||{}; if(!s.rev[it.vi]) s.rev[it.vi]={lvl:1,due:Date.now()+DAY}; s.today.done=1; store.set(s);
+        stats.ev("today-learn",true); studied(); home(); }},"学会了"))));
+  box.append(h("div",{class:"btns"},
+    h("button",{class:"btn",onclick:remind},rt?"每天"+rt[1]+" 提醒 ›":"每天提醒我"),
+    PWA?null:h("button",{class:"btn",onclick:a2hs},"加到主屏幕")));
+  return box;
+}
+/* 每天提醒：在手机日历里加一个每天重复的 5 分钟日程（文件在 remind/，由 tools/build_remind.py 生成）。
+   苹果手机直接打开 .ics；安卓的 Google 日历打不开 .ics，所以安卓先给 Google 日历的添加页面，.ics 留作备用。 */
+const REMIND=[["0800","早上 8:00"],["1230","中午 12:30"],["2000","晚上 8:00"]];
+function gcalLink(k){
+  const d=dayKey(1).replace(/-/g,""), end=k.slice(0,2)+String(+k.slice(2)+5).padStart(2,"0");
+  const url=location.origin+location.pathname.replace(/index\.html$/,"")+"?utm_campaign=remind";
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("越南语 5 分钟")+
+    "&details="+encodeURIComponent("复习到期的词，再学一句新句子。点这里打开越南语起步："+url)+"&dates="+d+"T"+k+"00/"+d+"T"+end+"00&recur="+encodeURIComponent("RRULE:FREQ=DAILY");
+}
+function remind(){
+  stats.ev("remind-open",true);
+  stopAll(); statusEl=null; app.replaceChildren();
+  const ua=navigator.userAgent, andr=/Android/i.test(ua), wx=/MicroMessenger/i.test(ua), cur=(store.get().cfg||{}).remind;
+  const pick=k=>{ setCfg("remind",k); stats.ev("remind-"+k); stats.firstWeek("remind"); setTimeout(remind,400); };
+  app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
+  app.append(h("div",null,h("h2",null,"每天提醒我学 5 分钟"),h("p",{class:"n",style:"color:var(--muted)"},"选一个时间，手机日历里会加一个每天重复的 5 分钟日程，到点提醒你。点开日程里的链接就回到这里。")));
+  if(wx) app.append(h("p",{class:"note"},h("b",null,"微信里加不了提醒。"),"先点右上角的「···」，选「在浏览器打开」，再回到这一页。"));
+  app.append(h("div",{class:"q"}, REMIND.map(([k,name])=>h("div",{class:"rrow"+(k===cur?" cur":"")}, h("b",null,name),
+    h("div",{class:"btns"},
+      IOS?null:h("a",{class:"btn pri",href:gcalLink(k),target:"_blank",rel:"noopener",onclick:()=>pick(k)},"加到 Google 日历"),
+      h("a",{class:"btn"+(IOS?" pri":""),href:"remind/vi-"+k+".ics",onclick:()=>pick(k)},IOS?"加到手机日历":"下载日历文件"))))));
+  app.append(h("p",{class:"fine"}, IOS?"苹果手机：点了以后在弹出的日历窗口里点「全部添加」。":andr?"安卓手机：用 Google 日历加最省事。手机自带的日历能打开日历文件的话，也可以点「下载日历文件」。":"电脑上：可以直接加到 Google 日历，下载的日历文件也能导入 Outlook 或苹果日历。"));
+  app.append(h("p",{class:"fine"},"不想要提醒了：在手机日历里删掉这个日程就行。换时间：先删掉旧的，再在这里选新的。"));
+  window.scrollTo(0,0);
+}
+/* 加到主屏幕。安卓 Chrome 能直接弹出安装框（beforeinstallprompt）；苹果手机只能在分享菜单里手动加。
+   苹果手机上，从主屏幕图标打开的和 Safari 里的学习记录是分开存的，所以要提醒一句可以用进度码搬过去。 */
+let installEv=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEv=e; });
+function a2hs(){
+  stats.ev("a2hs-open",true);
+  stopAll(); statusEl=null; app.replaceChildren();
+  const ua=navigator.userAgent, wx=/MicroMessenger/i.test(ua), andr=/Android/i.test(ua);
+  app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
+  app.append(h("div",null,h("h2",null,"把「越南语起步」加到主屏幕"),h("p",{class:"n",style:"color:var(--muted)"},"加好以后，手机桌面上会有一个绿色的「越」字图标，点一下就打开，不用再找链接。")));
+  if(wx) app.append(h("p",{class:"note"},h("b",null,"微信里加不了。"),"先点右上角的「···」，选「在浏览器打开」，再按下面的步骤做。"));
+  if(installEv) app.append(h("button",{class:"btn pri wide",onclick:()=>{ const e=installEv; installEv=null;
+    e.prompt(); e.userChoice.then(r=>{ if(r.outcome==="accepted") stats.ev("a2hs-ok"); }).catch(()=>{}); }},"一键加到主屏幕"));
+  const ios=h("div",{class:"q"}, h("h2",null,"苹果手机（Safari）"), h("ol",{class:"steps"},
+      h("li",null,"用 Safari 打开本页。"),
+      h("li",null,"点分享按钮（一个方框，箭头朝上）。新版 iOS 要先点地址栏旁边的「···」，再点「分享」。"),
+      h("li",null,"往下找到「添加到主屏幕」，点它，再点「添加」。")),
+    h("p",{class:"fine"},"注意：苹果手机上，从主屏幕图标打开的和在 Safari 里打开的，学习记录是分开存的。已经学过的话，第一次从图标打开以后，用首页最下面的「转移进度」把进度搬过去。"));
+  const and=h("div",{class:"q"}, h("h2",null,"安卓手机"), h("ol",{class:"steps"},
+      h("li",null,"用 Chrome 打开本页。"),
+      h("li",null,"点右上角的「⋮」。"),
+      h("li",null,"选「添加到主屏幕」或「安装应用」，再点「添加」。")),
+    h("p",{class:"fine"},"别的浏览器，菜单里一般也有「添加到桌面」或「添加到主屏幕」。"));
+  if(IOS) app.append(ios); else if(andr) app.append(and); else app.append(ios,and);
+  window.scrollTo(0,0);
+}
+/* 苹果手机从主屏幕图标第一次打开时，这里还没有学习记录：提醒可以把 Safari 里的进度搬过来 */
+function pwaNote(){
+  if(!(PWA&&IOS)) return null;
+  const st=store.get(); if(Object.keys(st.done||{}).length||Object.keys(st.rev||{}).length) return null;
+  return h("div",{class:"review"}, h("div",{class:"t"}, h("b",null,"在 Safari 里学过？"),
+    h("span",null,"苹果手机上，主屏幕图标和 Safari 的学习记录是分开存的。在 Safari 里打开本页，点首页最下面的「转移进度」复制进度码，再到这里粘贴导入。")),
+    h("button",{class:"btn",onclick:transfer},"导入进度"));
 }
 /* ============ 选完路线后：先试一句，让人第一分钟就体验到发音校对 ============ */
 function trial(k){
@@ -1486,7 +1612,7 @@ function quiz(l){
   runQuiz({qs:shuffle(l.items).slice(0,Math.min(l.quiz||6,l.items.length)), pool:l.items, back:()=>lesson(l), backLabel:"‹ 返回课程",
     end(right,total){
       const short=total<=3, pass=short?right>=total-1:right/total>=0.8;   /* 起步课只测 3 题，错一题也算通过 */
-      if(pass){ const st=store.get(); st.done=st.done||{}; if(!st.done[l.id]) stats.ev("done-"+l.id); st.done[l.id]=true; store.set(st); seed(l); }
+      if(pass){ const st=store.get(); st.done=st.done||{}; if(!st.done[l.id]) stats.ev("done-"+l.id); st.done[l.id]=true; store.set(st); seed(l); studied(); }
       return h("div",{class:"q"}, h("h2",null,pass?"通过":"再练一练"), h("p",null,"答对 "+right+" / "+total+"。"+(pass?"这一课已标记为完成，里面的词明天起会出现在复习里。":(short?"答对 "+(total-1)+" 题就算通过。":"答对八成才算通过。")+"答错的词已放进复习。")),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:home},"回到课程表"), h("button",{class:"btn",onclick:()=>quiz(l)},"重新测验")), pass?rateRow(l.id):null);
     }});
@@ -1496,6 +1622,7 @@ function review(){
   stats.ev("review",true);
   runQuiz({qs:shuffle(due.slice(0,20)).map(k=>ALL[k]), pool:Object.values(ALL), back:home, backLabel:"‹ 全部课程",
     end(right,total){
+      studied();
       const left=dueList().length;
       return h("div",{class:"q"}, h("h2",null,"这一轮复习完了"), h("p",null,"答对 "+right+" / "+total+"。答对的词会隔更久再出现，答错的留在今天。"+(left?"还有 "+left+" 条到期。":"今天到期的都复习完了。")),
         h("div",{class:"btns"}, left?h("button",{class:"btn pri",onclick:review},"再来一轮"):null, h("button",{class:"btn",onclick:home},"回到课程表")));
@@ -1525,6 +1652,7 @@ function drill(){
     app.replaceChildren();
     app.append(h("button",{class:"back",onclick:home},"‹ 全部课程"));
     if(!queue.length){
+      studied();
       app.append(h("div",{class:"q"}, h("h2",null,"这一组强化完了"),
         h("p",null,"共 "+its.length+" 个词，每个练了听辨和回忆两种题。第一次就答对 "+first+" / "+total+" 题"+(retries?"，答错后重练了 "+retries+" 次，最后全部答对。":"。")),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:drill},"再来一组"), h("button",{class:"btn",onclick:home},"回到课程表"))));
@@ -1608,6 +1736,8 @@ function transfer(){
         if(v.cfg&&LEVELS[v.cfg.level]) clean.cfg.level=v.cfg.level;
         if(v.cfg&&(TRACKS[v.cfg.who]||v.cfg.who==="all")) clean.cfg.who=v.cfg.who; else if(keep.who) clean.cfg.who=keep.who;
         if(keep.script) clean.cfg.script=keep.script;
+        if(v.cfg&&REMIND.some(r=>r[0]===v.cfg.remind)) clean.cfg.remind=v.cfg.remind;
+        if(v.streak&&typeof v.streak.last==="string") clean.streak={n:Math.max(0,v.streak.n|0),last:v.streak.last.slice(0,10)};
         store.set(clean); msg2.textContent="导入成功：已完成 "+Object.keys(clean.done).length+" 课，复习中 "+Object.keys(clean.rev).length+" 条。";
       }catch(e){ msg2.textContent="这串进度码不完整或不对，请重新复制整段再试。"; }
     }},"导入进度")), msg2));
@@ -1796,6 +1926,7 @@ if(getLang()==="zh" && !location.hash){ location.replace("tieng-trung/"); }
 else{
   stats.init(); zhStart(); inAppNotice();
   if(location.hash==="#diag") diag();
+  else if(PWA && !getLang() && location.hash!=="#chon"){ setLang("vi"); startApp(); }   /* 从主屏幕图标打开的就是越南语起步 */
   else if(location.hash==="#chon" || !getLang()) entry();
   else startApp();
 }
