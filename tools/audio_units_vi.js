@@ -5,6 +5,7 @@ const a=html.indexOf("const LESSONS = ["), b=html.indexOf("const TRACKS=");
 const o=new Function(html.slice(a,b)+";return {LESSONS,DIALOGS};")();
 const sent={};
 for(const l of o.LESSONS){
+  if(l.start) continue;   // 起步课的句子都在后面的课里，不单独录
   for(const it of l.items) if(!sent[it.vi]) sent[it.vi]={pack:l.id,text:it.vi};
   const d=o.DIALOGS[l.id]; if(d) for(const ln of d.lines) if(!sent[ln[1]]) sent[ln[1]]={pack:l.id,text:ln[1]};
 }

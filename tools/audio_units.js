@@ -10,6 +10,7 @@ const sent={}, human={};   // 句子 -> {pack, text}；真人拼读片段名 -> 
 function addChars(zh,pinyin){ const C=[...zh].filter(isHan), S=pinyin.trim().split(/\s+/);
   C.forEach((c,i)=>{ for(const name of py.pyParts(S[i],c,tone0).clips) human[name]=py.pyPack(name); }); }
 for(const l of o.RAW_LESSONS){
+  if(l.start) continue;   // 起步课的句子都在后面的课里，不单独录
   for(const it of l.items){ if(!sent[it[0]]) sent[it[0]]={pack:l.id,text:it[0]}; addChars(it[0],it[1]); }
   const d=o.RAW_DIALOGS[l.id]; if(d) for(const ln of d.lines){ if(!sent[ln[1]]) sent[ln[1]]={pack:l.id,text:ln[1]}; addChars(ln[1],ln[2]); }
 }

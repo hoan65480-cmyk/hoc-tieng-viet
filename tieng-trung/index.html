@@ -191,6 +191,43 @@ const TONES = {
   4:{name:"Thanh 4", ex:"mà", mark:"à dấu huyền", cmp:"rơi mạnh từ cao xuống thấp, ngắn và dứt khoát như khi quát “Này!”; không phải dấu huyền, cũng không đọc ngang", f:t=>-8*t, base:3.5}
 };
 const RAW_LESSONS = [
+ /* Bài khởi động: bài đầu tiên của mỗi lộ trình, 5 câu dùng ngay; kiểm tra 3 câu, đúng 2 là đạt. Câu lấy từ các bài sau, ghi âm cũng dùng của các bài đó (bài start:true không có gói ghi âm riêng). */
+ {id:"startfactory", stage:"Dùng ngay", title:"5 câu dùng ngay: công xưởng", sub:"Sếp gọi, báo làm xong, báo máy hỏng", start:true, quiz:3,
+  intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
+  items:[
+   ["过来一下","guò lái yí xià","Lại đây một chút"],
+   ["马上做","mǎ shàng zuò","Làm ngay","马上 nghĩa là ngay lập tức.","mã thượng"],
+   ["做完了","zuò wán le","Làm xong rồi"],
+   ["机器坏了","jī qì huài le","Máy hỏng rồi"],
+   ["注意安全","zhù yì ān quán","Chú ý an toàn","Đọc lên gần như tiếng Việt.","chú ý an toàn"]
+  ]},
+ {id:"startoffice", stage:"Dùng ngay", title:"5 câu dùng ngay: văn phòng", sub:"Chào sếp, gửi tài liệu, nhận việc", start:true, quiz:3,
+  intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
+  items:[
+   ["您好","nín hǎo","Chào ông/bà (lịch sự)","Dùng với sếp, khách, người lớn tuổi."],
+   ["请您看一下","qǐng nín kàn yí xià","Mời anh/chị xem qua"],
+   ["我发给您了","wǒ fā gěi nín le","Tôi gửi cho anh/chị rồi"],
+   ["我马上处理","wǒ mǎ shàng chǔ lǐ","Tôi xử lý ngay","","xử lý"],
+   ["好的","hǎo de","Vâng, được ạ"]
+  ]},
+ {id:"startservice", stage:"Dùng ngay", title:"5 câu dùng ngay: phục vụ khách", sub:"Chào khách, hỏi mấy người, thanh toán", start:true, quiz:3,
+  intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
+  items:[
+   ["欢迎光临","huān yíng guāng lín","Kính chào quý khách","","hoan nghênh quang lâm"],
+   ["请问几位？","qǐng wèn jǐ wèi","Xin hỏi mấy người ạ?"],
+   ["这是菜单","zhè shì cài dān","Đây là thực đơn"],
+   ["现金还是扫码？","xiàn jīn hái shi sǎo mǎ","Tiền mặt hay quét mã ạ?"],
+   ["欢迎下次再来","huān yíng xià cì zài lái","Hẹn gặp lại quý khách"]
+  ]},
+ {id:"startchina", stage:"Dùng ngay", title:"5 câu dùng ngay: sang Trung Quốc", sub:"Chào, cảm ơn, hỏi giá, hỏi đường, nhờ giúp", start:true, quiz:3,
+  intro:`<p>5 câu này dùng được ngay hôm nay. Mỗi câu bấm «Nghe» rồi nói theo một lần. Học xong kiểm tra 3 câu, đúng 2 câu là hoàn thành.</p>`,
+  items:[
+   ["你好","nǐ hǎo","Xin chào","Hai thanh 3 liền nhau: chữ đầu đọc thành thanh 2 (ní hǎo)."],
+   ["谢谢","xiè xie","Cảm ơn","","tạ tạ"],
+   ["多少钱？","duō shao qián","Bao nhiêu tiền?"],
+   ["怎么走？","zěn me zǒu","Đi thế nào?"],
+   ["请帮我一下","qǐng bāng wǒ yí xià","Xin giúp tôi một chút"]
+  ]},
  {id:"tones", stage:"Phát âm", title:"Bốn thanh điệu", sub:"Thanh 4 là chỗ người Việt sai nhiều nhất",
   intro:`<p>Tiếng Việt có 6 thanh, tiếng Trung phổ thông chỉ có <b>4 thanh</b> và một thanh nhẹ. Bạn đã quen nghe thanh điệu nên học nhanh hơn người nước khác nhiều.</p><div id="toneChart" class="tonechart"></div><p><b>Bẫy của người Việt:</b> thanh 4 hay bị đọc thành ngang hoặc thành dấu huyền. Thanh 4 phải bắt đầu thật cao rồi rơi nhanh xuống. Thanh 3 thì cứ đọc thấp như dấu hỏi là được.</p><p>Cách luyện: bấm “Nghe”, rồi bấm “Ghi âm xem thanh điệu” và đọc theo. Máy vẽ đường cao độ giọng bạn, so với nét đứt là hình chuẩn.</p>`,
   items:[
@@ -628,10 +665,10 @@ const RAW_DIALOGS = {
 
 /* ============ Lộ trình theo mục đích học ============ */
 const TRACKS={
-  factory:{name:"Làm ở công xưởng, nhà máy", sub:"Nghe hiểu sếp, từ vựng dây chuyền, xin nghỉ, hỏi lương", ids:["tones","greet","intro","nums","boss","factory","salary","interview","hanviet"]},
-  office:{name:"Làm văn phòng công ty Trung Quốc, Đài Loan", sub:"Phỏng vấn, báo cáo sếp, điện thoại, WeChat, đặt hàng", ids:["tones","ini2","greet","intro","interview","boss","office","phone","trade","salary","hanviet"]},
-  service:{name:"Phục vụ, bán hàng cho khách Trung Quốc", sub:"Nhà hàng, khách sạn, cửa hàng, dẫn khách", ids:["tones","greet","nums","restaurant","hotel","shop","guide","phone"]},
-  china:{name:"Sang Trung Quốc du lịch, du học, làm việc", sub:"Tự giới thiệu, đi lại, thanh toán, trường lớp", ids:["tones","ini1","ini2","greet","intro","nums","time","travel","study","patterns"]}
+  factory:{name:"Làm ở công xưởng, nhà máy", sub:"Nghe hiểu sếp, từ vựng dây chuyền, xin nghỉ, hỏi lương", ids:["startfactory","tones","greet","intro","nums","boss","factory","salary","interview","hanviet"]},
+  office:{name:"Làm văn phòng công ty Trung Quốc, Đài Loan", sub:"Phỏng vấn, báo cáo sếp, điện thoại, WeChat, đặt hàng", ids:["startoffice","tones","ini2","greet","intro","interview","boss","office","phone","trade","salary","hanviet"]},
+  service:{name:"Phục vụ, bán hàng cho khách Trung Quốc", sub:"Nhà hàng, khách sạn, cửa hàng, dẫn khách", ids:["startservice","tones","greet","nums","restaurant","hotel","shop","guide","phone"]},
+  china:{name:"Sang Trung Quốc du lịch, du học, làm việc", sub:"Tự giới thiệu, đi lại, thanh toán, trường lớp", ids:["startchina","tones","ini1","ini2","greet","intro","nums","time","travel","study","patterns"]}
 };
 
 /* ============ Tên tiếng Trung ============
@@ -928,6 +965,7 @@ function voice(){ return (store.get().cfg||{}).voice==="m"?"m":"f"; }
 const otherVoice=()=>voice()==="m"?"f":"m";
 const PACK_OF={};
 for(const l of LESSONS){
+  if(l.start) continue;   /* bài khởi động dùng gói ghi âm của các bài gốc */
   for(const it of l.items) if(!PACK_OF[it.zh]) PACK_OF[it.zh]=l.id;
   const d=RAW_DIALOGS[l.id]; if(d) for(const ln of d.lines) if(!PACK_OF[ln[1]]) PACK_OF[ln[1]]=l.id;
 }
@@ -1445,10 +1483,11 @@ function lesson(l){
   app.append(h("div",null,h("h2",null,l.title),muted(l.sub)));
   app.append(h("div",{class:"intro",html:l.intro}));
   const tc=$("#toneChart"); if(tc) for(const k in TONES) tc.append(toneFig(k));
-  loadPack(voice(),l.id);
+  const packs=[...new Set(l.items.map(it=>PACK_OF[it.zh]).filter(Boolean))];
+  packs.forEach(p=>loadPack(voice(),p));
   const D=dialogOf(l);
   if(D){
-    loadPack(otherVoice(),l.id);
+    packs.forEach(p=>loadPack(otherVoice(),p));
     const bubs=D.lines.map(ln=>bubble(D,ln));
     app.append(h("div",{class:"q"},
       h("div",null,h("h2",null,"Hội thoại tình huống"),muted(D.scene+". Nghe một lượt, rồi bấm “Đóng vai”: máy làm "+D.a.toLowerCase()+", đến lượt bạn thì nói thành tiếng để máy "+(useSR()?"chấm.":"ghi lại cho bạn so sánh."))),
@@ -1631,11 +1670,11 @@ function runQuiz(cfg){
   show();
 }
 function quiz(l){
-  runQuiz({qs:shuffle(l.items).slice(0,Math.min(6,l.items.length)), pool:l.items, back:()=>lesson(l), backLabel:"‹ Quay lại bài học",
+  runQuiz({qs:shuffle(l.items).slice(0,Math.min(l.quiz||6,l.items.length)), pool:l.items, back:()=>lesson(l), backLabel:"‹ Quay lại bài học",
     end(right,total){
-      const pass=right/total>=0.8;
+      const short=total<=3, pass=short?right>=total-1:right/total>=0.8;   /* bài khởi động chỉ 3 câu, sai một câu vẫn đạt */
       if(pass){ const st=store.get(); st.done=st.done||{}; if(!st.done[l.id]) stats.ev("done-"+l.id); st.done[l.id]=true; store.set(st); seed(l); }
-      return h("div",{class:"q"}, h("h2",null,pass?"Đạt":"Luyện thêm chút nữa"), h("p",null,"Đúng "+right+" / "+total+". "+(pass?"Bài này đã được đánh dấu hoàn thành; các câu trong bài sẽ vào phần ôn tập từ ngày mai.":"Đúng từ 80% mới tính là đạt. Câu trả lời sai đã được đưa vào phần ôn tập.")),
+      return h("div",{class:"q"}, h("h2",null,pass?"Đạt":"Luyện thêm chút nữa"), h("p",null,"Đúng "+right+" / "+total+". "+(pass?"Bài này đã được đánh dấu hoàn thành; các câu trong bài sẽ vào phần ôn tập từ ngày mai.":(short?"Đúng "+(total-1)+" câu là đạt. ":"Đúng từ 80% mới tính là đạt. ")+"Câu trả lời sai đã được đưa vào phần ôn tập.")),
         h("div",{class:"btns"}, h("button",{class:"btn pri",onclick:home},"Về danh sách bài"), h("button",{class:"btn",onclick:()=>quiz(l)},"Kiểm tra lại")), pass?rateRow(l.id):null);
     }});
 }
