@@ -102,7 +102,7 @@ td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}td:las
 /* 学习数据监控台：直接从 GoatCounter 的接口读「越南语起步」和「Tiếng Trung đi làm」两个应用的匿名使用统计，每分钟自动刷新。
    访问令牌只存在打开本页的这台设备的浏览器里（本地存储键 hoc_stats_token），绝不能写进这个文件：仓库是公开的。
    本页自己不计入统计（没有加载统计脚本）。 */
-const SITE="hoctiengviet", API="https://"+SITE+".goatcounter.com/api/v0/", TOKEN_KEY="hoc_stats_token", REFRESH=60;
+const SITE="hoctiengviet", API="https://"+SITE+".goatcounter.com/api/v0/", TOKEN_KEY="hoc_stats_token", CACHE_KEY="hoc_stats_cache", REFRESH=300, ALL_TTL=3600;
 /* 新访客按设备算。两个应用从 CUTOVER 这天（合并上线的那天）之后才有「每台设备只记一次」的事件；
    这天和以前的日子用旧事件估算。SINCE 是累计总访客的起算点，早于上线就行。 */
 const CUTOVER="2026-12-02", SINCE="2026-11-01T00:00:00Z";
@@ -126,14 +126,15 @@ function rangeDates(){
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(path,params){
   const u=new URL(API+path); for(const k in params||{}){ const v=params[k]; if(Array.isArray(v)) v.forEach(x=>u.searchParams.append(k,x)); else if(v!=null) u.searchParams.set(k,v); }
-  for(let i=0;i<3;i++){
-    const r=await fetch(u,{headers:{"Authorization":"Bearer "+token(),"Content-Type":"application/json"}});
-    if(r.status===429){ await sleep(1200); continue; }       /* 接口限速：每秒 4 次 */
-    if(r.status===401||r.status===403) throw new Error("auth");
-    if(!r.ok) throw new Error("接口返回 "+r.status);
-    return r.json();
-  }
-  throw new Error("接口太忙，稍后再试");
+  /* GoatCounter 限速：除了每秒 4 次，请求多了还会整段时间（几分钟）拒绝。被拒时它的回复不带跨域头，
+     浏览器只报 Failed to fetch，看不到 429，所以网络错误也当限速处理，交给 refresh() 拉长间隔重试，不在这里连续重试。 */
+  let r;
+  try{ r=await fetch(u,{headers:{"Authorization":"Bearer "+token(),"Content-Type":"application/json"}}); }
+  catch(e){ throw new Error(navigator.onLine===false?"offline":"rate"); }
+  if(r.status===429) throw new Error("rate");
+  if(r.status===401||r.status===403) throw new Error("auth");
+  if(!r.ok) throw new Error("接口返回 "+r.status);
+  return r.json();
 }
 async function hitsFor(q){            /* 页面和事件都在这里，每页最多 100 条 */
   let hits=[], exclude=[];
@@ -143,11 +144,16 @@ async function hitsFor(q){            /* 页面和事件都在这里，每页最
   }
   return hits;
 }
+/* 读到的数据存在这台设备上：重新打开页面先显示上次的数据；几个标签页同时开着也不重复去读 */
+function readCache(k){ try{ return (JSON.parse(localStorage.getItem(CACHE_KEY)||"{}"))[k]||null; }catch(e){ return null; } }
+function writeCache(k,data){ try{ const o=JSON.parse(localStorage.getItem(CACHE_KEY)||"{}"); o[k]={at:Date.now(),data}; localStorage.setItem(CACHE_KEY,JSON.stringify(o)); }catch(e){} }
 async function load(){
   const d=rangeDates(), q={start:d.start,end:d.end};
   const total=await api("stats/total",q); await sleep(280);
   const hits=await hitsFor(q);
-  const all=await hitsFor({start:SINCE,end:d.end});      /* 上线以来的全部，用来算累计总访客 */
+  /* 上线以来的全部，用来算累计总访客；变化慢，一小时读一次 */
+  const c=readCache("all"), all=(c&&Date.now()-c.at<ALL_TTL*1000)?c.data:await hitsFor({start:SINCE,end:d.end});
+  if(!(c&&c.data===all)) writeCache("all",all);
   const side={};
   for(const p of ["locations","languages","systems","browsers","sizes","toprefs","campaigns"]){
     try{ side[p]=(await api("stats/"+p,Object.assign({limit:12},q))).stats||[]; }catch(e){ if(e.message==="auth") throw e; side[p]=[]; }
@@ -319,11 +325,11 @@ function header(){
   const seg=(key,opts)=>h("div",{class:"seg",role:"group"},opts.map(([k,l])=>h("button",{"aria-pressed":String(state[key]===k),onclick:()=>{ state[key]=k; if(key==="range") refresh(); else render(); }},l)));
   return h("header",null,
     h("h1",null,"学习数据监控台",h("small",null,"HOC-TIENG-VIET · LIVE OPS")),
-    h("div",{class:"live"}, h("span",{class:"dot"+(state.demo?" demo":state.err?" off":""),id:"dot"}), h("span",{id:"clock"},state.demo?"演示数据":state.err?"连接失败":"实时")),
+    h("div",{class:"live"}, h("span",{class:"dot"+(state.demo?" demo":state.err?" off":""),id:"dot"}), h("span",{id:"clock"},state.demo?"演示数据":state.err?(state.rate?"限速中":"连接失败"):"实时")),
     h("span",{class:"sp"}),
     seg("range",[["today","今天"],["7d","近 7 天"],["30d","近 30 天"]]),
     seg("app",[["all","全部"],["vi","越南语起步"],["zh","Tiếng Trung"]]),
-    h("button",{class:"btn",onclick:refresh},"立即刷新"),
+    h("button",{class:"btn",onclick:()=>{ if(Date.now()-(state.tried||0)<60000) return; state.force=true; refresh(); }},"立即刷新"),
     h("button",{class:"btn",onclick:()=>gate(true)},token()?"更换令牌":"连接后台"));
 }
 function render(){
@@ -412,19 +418,32 @@ async function refresh(){
   clearTimeout(state.timer); clearInterval(state.tick);
   if(state.demo){ state.data=demoData(); render(); return; }
   if(!token()){ gate(); return; }
+  const key="r-"+state.range, hit=readCache(key);
+  if(!state.data && hit){ state.data=hit.data; state.last=hit.at; render(); }
+  if(hit && Date.now()-hit.at<(REFRESH-20)*1000 && !state.force){ state.data=hit.data; state.last=hit.at; state.err=""; render(); schedule(REFRESH-(Date.now()-hit.at)/1000); return; }
+  state.force=false; state.tried=Date.now(); state.rate=false; let wait=REFRESH;
   try{
     if(!state.tz){ try{ const me=await api("me"); const z=me&&me.user&&me.user.settings&&me.user.settings.timezone; state.tz=(z&&(z.zone||z.Zone||z.abbr||z.Abbr))||(typeof z==="string"?z:"")||""; }catch(e){ if(e.message==="auth") throw e; } }
-    state.data=await load(); state.err=""; state.last=Date.now();
+    state.data=await load(); state.err=""; state.last=Date.now(); state.fails=0; writeCache(key,state.data);
   }catch(e){
-    if(e.message==="auth"){ state.err="令牌无效或权限不够（需要 Read statistics）。点「更换令牌」重新粘贴。"; }
-    else state.err="读取后台失败："+(e.message||e)+"。一分钟后自动重试。";
+    const when=state.last?"下面是 "+new Date(state.last).toLocaleTimeString("zh-CN",{hour12:false,hour:"2-digit",minute:"2-digit"})+" 的数据。":"";
+    if(e.message==="auth"){ state.err="令牌无效或权限不够（需要 Read statistics）。点「更换令牌」重新粘贴。"; wait=0; }
+    else if(e.message==="rate"||e.message==="offline"){
+      state.fails=(state.fails||0)+1; state.rate=e.message==="rate"; wait=Math.min(300*state.fails,900);
+      state.err=(e.message==="offline"?"这台设备没联网。":"统计后台暂时限速（短时间内读得太多），这不是数据出错。")+Math.round(wait/60)+" 分钟后自动再试。"+when;
+    }
+    else { wait=REFRESH; state.err="读取后台失败："+(e.message||e)+"。"+Math.round(wait/60)+" 分钟后自动重试。"+when; }
   }
-  render();
-  let left=REFRESH; const c=$("#clock");
-  state.tick=setInterval(()=>{ left--; if(c&&!state.err) c.textContent="实时 · "+new Date(state.last).toLocaleTimeString("zh-CN",{hour12:false})+" 更新 · "+Math.max(left,0)+" 秒后刷新"; },1000);
-  state.timer=setTimeout(refresh,REFRESH*1000);
+  render(); if(wait) schedule(wait);
 }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !state.demo && token() && Date.now()-state.last>REFRESH*1000) refresh(); });
+function schedule(sec){
+  clearTimeout(state.timer); clearInterval(state.tick);
+  let left=Math.max(5,Math.round(sec)); const c=$("#clock");
+  state.tick=setInterval(()=>{ left--; if(c&&!state.err) c.textContent="实时 · "+new Date(state.last).toLocaleTimeString("zh-CN",{hour12:false})+" 更新 · "+Math.max(left,0)+" 秒后刷新"; },1000);
+  state.timer=setTimeout(()=>{ if(document.hidden){ state.due=true; return; } refresh(); },left*1000);
+}
+/* 页面在后台（切走、锁屏）时不去读，回来再补 */
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && state.due && !state.demo && token()){ state.due=false; refresh(); } });
 loadNames().then(()=>{ if(state.data) render(); });
 if(location.hash==="#demo"){ state.demo=true; refresh(); } else refresh();
 </script>
